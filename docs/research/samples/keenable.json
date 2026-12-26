@@ -1,0 +1,575 @@
+[
+ {
+  "utc": "2026-12-24T19:56:13+00:00",
+  "args": [
+   "--query",
+   "Node.js fetch API documentation",
+   "--max_results",
+   "10"
+  ],
+  "wall_ms": 8293,
+  "root": {
+   "id": "str",
+   "query": "str",
+   "results": "array:dict",
+   "usage": "dict"
+  },
+  "results": [
+   {
+    "fields": {
+     "id": "str",
+     "title": "str",
+     "url": "str",
+     "snippet": "str",
+     "acquired_at": "str"
+    },
+    "dates": {
+     "acquired_at": "2026-12-15T04:09:21Z"
+    },
+    "snippet_length": 1062,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "nodejs.org"
+   },
+   {
+    "fields": {
+     "id": "str",
+     "title": "str",
+     "url": "str",
+     "snippet": "str",
+     "acquired_at": "str"
+    },
+    "dates": {
+     "acquired_at": "2026-12-07T03:06:24Z"
+    },
+    "snippet_length": 1778,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "other"
+   },
+   {
+    "fields": {
+     "id": "str",
+     "title": "str",
+     "url": "str",
+     "snippet": "str",
+     "published_at": "str",
+     "acquired_at": "str"
+    },
+    "dates": {
+     "published_at": "2026-07-31T19:33:35Z",
+     "acquired_at": "2026-11-27T10:52:27Z"
+    },
+    "snippet_length": 3321,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "other"
+   },
+   {
+    "fields": {
+     "id": "str",
+     "title": "str",
+     "url": "str",
+     "snippet": "str",
+     "published_at": "str",
+     "acquired_at": "str"
+    },
+    "dates": {
+     "published_at": "2024-12-24T13:09:27Z",
+     "acquired_at": "2026-12-14T22:42:13Z"
+    },
+    "snippet_length": 1550,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "other"
+   },
+   {
+    "fields": {
+     "id": "str",
+     "title": "str",
+     "url": "str",
+     "snippet": "str",
+     "published_at": "str",
+     "acquired_at": "str"
+    },
+    "dates": {
+     "published_at": "2026-12-20T23:29:48Z",
+     "acquired_at": "2026-12-22T08:52:42Z"
+    },
+    "snippet_length": 2116,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "other"
+   },
+   {
+    "fields": {
+     "id": "str",
+     "title": "str",
+     "url": "str",
+     "snippet": "str",
+     "acquired_at": "str"
+    },
+    "dates": {
+     "acquired_at": "2026-03-15T01:10:20Z"
+    },
+    "snippet_length": 1975,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "other"
+   },
+   {
+    "fields": {
+     "id": "str",
+     "title": "str",
+     "url": "str",
+     "snippet": "str",
+     "published_at": "str",
+     "acquired_at": "str"
+    },
+    "dates": {
+     "published_at": "2023-11-28T00:00:00Z",
+     "acquired_at": "2026-12-21T06:51:45Z"
+    },
+    "snippet_length": 1944,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "other"
+   },
+   {
+    "fields": {
+     "id": "str",
+     "title": "str",
+     "url": "str",
+     "snippet": "str",
+     "acquired_at": "str"
+    },
+    "dates": {
+     "acquired_at": "2026-12-01T14:42:06Z"
+    },
+    "snippet_length": 2166,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "other"
+   },
+   {
+    "fields": {
+     "id": "str",
+     "title": "str",
+     "url": "str",
+     "snippet": "str",
+     "published_at": "str",
+     "acquired_at": "str"
+    },
+    "dates": {
+     "published_at": "2024-12-11T00:00:00Z",
+     "acquired_at": "2026-12-15T04:53:48Z"
+    },
+    "snippet_length": 1599,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "other"
+   },
+   {
+    "fields": {
+     "id": "str",
+     "title": "str",
+     "url": "str",
+     "snippet": "str",
+     "published_at": "str",
+     "acquired_at": "str"
+    },
+    "dates": {
+     "published_at": "2026-06-03T00:00:00Z",
+     "acquired_at": "2026-12-14T16:55:02Z"
+    },
+    "snippet_length": 1084,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "other"
+   }
+  ],
+  "status": "json"
+ },
+ {
+  "utc": "2026-12-24T19:56:35+00:00",
+  "args": [
+   "--query",
+   "NASA Artemis mission latest news",
+   "--max_results",
+   "10",
+   "--published_after",
+   "30d"
+  ],
+  "wall_ms": 1296,
+  "root": {
+   "id": "str",
+   "query": "str",
+   "results": "array:dict",
+   "usage": "dict"
+  },
+  "results": [
+   {
+    "fields": {
+     "id": "str",
+     "title": "str",
+     "url": "str",
+     "snippet": "str",
+     "published_at": "str",
+     "acquired_at": "str"
+    },
+    "dates": {
+     "published_at": "2026-12-12T00:00:00Z",
+     "acquired_at": "2026-12-22T06:31:18Z"
+    },
+    "snippet_length": 3988,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "nasa.gov"
+   },
+   {
+    "fields": {
+     "id": "str",
+     "title": "str",
+     "url": "str",
+     "snippet": "str",
+     "published_at": "str",
+     "acquired_at": "str"
+    },
+    "dates": {
+     "published_at": "2026-12-23T19:20:32Z",
+     "acquired_at": "2026-12-24T12:00:26Z"
+    },
+    "snippet_length": 1496,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "nasa.gov"
+   },
+   {
+    "fields": {
+     "id": "str",
+     "title": "str",
+     "url": "str",
+     "snippet": "str",
+     "published_at": "str",
+     "acquired_at": "str"
+    },
+    "dates": {
+     "published_at": "2026-12-09T19:59:38Z",
+     "acquired_at": "2026-12-24T12:33:43Z"
+    },
+    "snippet_length": 2178,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "nasa.gov"
+   },
+   {
+    "fields": {
+     "id": "str",
+     "title": "str",
+     "url": "str",
+     "snippet": "str",
+     "published_at": "str",
+     "acquired_at": "str"
+    },
+    "dates": {
+     "published_at": "2026-12-23T00:00:00Z",
+     "acquired_at": "2026-12-23T20:09:27Z"
+    },
+    "snippet_length": 3367,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "other"
+   },
+   {
+    "fields": {
+     "id": "str",
+     "title": "str",
+     "url": "str",
+     "snippet": "str",
+     "published_at": "str",
+     "acquired_at": "str"
+    },
+    "dates": {
+     "published_at": "2026-12-18T04:07:37Z",
+     "acquired_at": "2026-12-20T18:33:53Z"
+    },
+    "snippet_length": 2986,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "other"
+   },
+   {
+    "fields": {
+     "id": "str",
+     "title": "str",
+     "url": "str",
+     "snippet": "str",
+     "published_at": "str",
+     "acquired_at": "str"
+    },
+    "dates": {
+     "published_at": "2026-12-12T15:02:31Z",
+     "acquired_at": "2026-12-16T11:30:41Z"
+    },
+    "snippet_length": 2721,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "nasa.gov"
+   },
+   {
+    "fields": {
+     "id": "str",
+     "title": "str",
+     "url": "str",
+     "snippet": "str",
+     "published_at": "str",
+     "acquired_at": "str"
+    },
+    "dates": {
+     "published_at": "2026-12-24T17:41:22Z",
+     "acquired_at": "2026-12-24T18:10:44Z"
+    },
+    "snippet_length": 2734,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "other"
+   },
+   {
+    "fields": {
+     "id": "str",
+     "title": "str",
+     "url": "str",
+     "snippet": "str",
+     "published_at": "str",
+     "acquired_at": "str"
+    },
+    "dates": {
+     "published_at": "2026-12-19T18:47:56Z",
+     "acquired_at": "2026-12-19T18:47:56Z"
+    },
+    "snippet_length": 1737,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "other"
+   },
+   {
+    "fields": {
+     "id": "str",
+     "title": "str",
+     "url": "str",
+     "snippet": "str",
+     "published_at": "str",
+     "acquired_at": "str"
+    },
+    "dates": {
+     "published_at": "2026-12-14T11:48:37Z",
+     "acquired_at": "2026-12-20T11:16:36Z"
+    },
+    "snippet_length": 2000,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "other"
+   },
+   {
+    "fields": {
+     "id": "str",
+     "title": "str",
+     "url": "str",
+     "snippet": "str",
+     "published_at": "str",
+     "acquired_at": "str"
+    },
+    "dates": {
+     "published_at": "2026-12-04T17:19:41Z",
+     "acquired_at": "2026-12-24T13:15:04Z"
+    },
+    "snippet_length": 1008,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "nasa.gov"
+   }
+  ],
+  "status": "json"
+ },
+ {
+  "utc": "2026-12-24T19:57:47+00:00",
+  "args": [
+   "--query",
+   "Node.js fetch API documentation",
+   "--max_results",
+   "10",
+   "--site",
+   "nodejs.org"
+  ],
+  "wall_ms": 1286,
+  "root": {
+   "id": "str",
+   "query": "str",
+   "results": "array:dict",
+   "usage": "dict"
+  },
+  "results": [
+   {
+    "fields": {
+     "id": "str",
+     "title": "str",
+     "url": "str",
+     "snippet": "str",
+     "acquired_at": "str"
+    },
+    "dates": {
+     "acquired_at": "2026-12-23T02:35:49Z"
+    },
+    "snippet_length": 994,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "nodejs.org"
+   },
+   {
+    "fields": {
+     "id": "str",
+     "title": "str",
+     "url": "str",
+     "snippet": "str",
+     "acquired_at": "str"
+    },
+    "dates": {
+     "acquired_at": "2026-12-14T14:55:34Z"
+    },
+    "snippet_length": 1062,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "nodejs.org"
+   },
+   {
+    "fields": {
+     "id": "str",
+     "title": "str",
+     "url": "str",
+     "snippet": "str",
+     "acquired_at": "str"
+    },
+    "dates": {
+     "acquired_at": "2026-12-15T00:54:51Z"
+    },
+    "snippet_length": 636,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "nodejs.org"
+   },
+   {
+    "fields": {
+     "id": "str",
+     "title": "str",
+     "url": "str",
+     "snippet": "str",
+     "acquired_at": "str"
+    },
+    "dates": {
+     "acquired_at": "2026-12-19T18:39:00Z"
+    },
+    "snippet_length": 1447,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "nodejs.org"
+   },
+   {
+    "fields": {
+     "id": "str",
+     "title": "str",
+     "url": "str",
+     "snippet": "str",
+     "acquired_at": "str"
+    },
+    "dates": {
+     "acquired_at": "2026-12-14T16:47:37Z"
+    },
+    "snippet_length": 940,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "nodejs.org"
+   },
+   {
+    "fields": {
+     "id": "str",
+     "title": "str",
+     "url": "str",
+     "snippet": "str",
+     "acquired_at": "str"
+    },
+    "dates": {
+     "acquired_at": "2026-12-18T21:11:02Z"
+    },
+    "snippet_length": 537,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "nodejs.org"
+   },
+   {
+    "fields": {
+     "id": "str",
+     "title": "str",
+     "url": "str",
+     "snippet": "str",
+     "acquired_at": "str"
+    },
+    "dates": {
+     "acquired_at": "2026-06-24T19:29:08Z"
+    },
+    "snippet_length": 384,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "nodejs.org"
+   },
+   {
+    "fields": {
+     "id": "str",
+     "title": "str",
+     "url": "str",
+     "snippet": "str",
+     "acquired_at": "str"
+    },
+    "dates": {
+     "acquired_at": "2026-11-27T17:34:23Z"
+    },
+    "snippet_length": 1101,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "nodejs.org"
+   },
+   {
+    "fields": {
+     "id": "str",
+     "title": "str",
+     "url": "str",
+     "snippet": "str",
+     "acquired_at": "str"
+    },
+    "dates": {
+     "acquired_at": "2026-11-27T06:19:10Z"
+    },
+    "snippet_length": 2501,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "nodejs.org"
+   },
+   {
+    "fields": {
+     "id": "str",
+     "title": "str",
+     "url": "str",
+     "snippet": "str",
+     "acquired_at": "str"
+    },
+    "dates": {
+     "acquired_at": "2026-11-30T14:00:07Z"
+    },
+    "snippet_length": 924,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "nodejs.org"
+   }
+  ],
+  "status": "json"
+ }
+]

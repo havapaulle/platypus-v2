@@ -1,0 +1,61 @@
+{
+  "utc": "2026-12-25T06:11:51.177359+00:00",
+  "method": "POST",
+  "endpoint": "https://api.linkup.so/v1/search",
+  "test": "before",
+  "params": {
+    "q": "嫦娥六号 月背样品 返回地球",
+    "depth": "fast",
+    "outputType": "searchResults",
+    "maxResults": 2,
+    "toDate": "2024-06-26",
+    "excludeDomains": [
+      "gov.cn",
+      "news.cn"
+    ]
+  },
+  "status": 200,
+  "ms": 1900,
+  "bytes": 5226,
+  "root_fields": [
+    "results"
+  ],
+  "response_selection": {
+    "results": [
+      {
+        "fields": [
+          "name",
+          "url",
+          "content",
+          "favicon",
+          "publishedAt",
+          "type"
+        ],
+        "name": "2024年6月25日新闻联播 文字版",
+        "publishedAt": "2024-06-25",
+        "type": "text",
+        "url": "https://cn.govopendata.com/xinwenlianbo/20240625/",
+        "url_sha256": "9454632152f85573c3feb011214d3f3a21fecef65b84ab988039b1864649c787",
+        "content_chars": 497,
+        "content_excerpt": "6月25日14时7分，嫦娥六号返回器携带来自月背的月球样品安全着陆在内蒙古四子王旗预定区域。\n嫦娥六号任务自发射后历经53天，11个飞行阶段，突破了月球逆行轨道设计与控制、月背智能快速采样、月背起飞上升等关键技术，首次获取月背的月"
+      },
+      {
+        "fields": [
+          "name",
+          "url",
+          "content",
+          "favicon",
+          "publishedAt",
+          "type"
+        ],
+        "name": "嫦娥六号月背取样返回，解析“太空打水漂”返回方式 - 腾讯云开发者社区-腾讯云",
+        "publishedAt": "2024-06-12",
+        "type": "text",
+        "url": "https://cloud.tencent.com/developer/news/1498673",
+        "url_sha256": "355901c0d2825d72955988526689e1914a914dc9084f09cfde9ce8e1048fec24",
+        "content_chars": 1104,
+        "content_excerpt": "嫦娥六号成功从月球背面采集样品，并在月球表面“刻写”了一个醒目的“中”字。\n嫦娥六号的任务不仅仅是“抠字”这么简单，它还携带了大量珍贵的月壤样品返回地球。\n地月距离约为38万公里，这一遥远的旅程不仅考验着航天器的技术水平，还对任务"
+      }
+    ]
+  }
+}

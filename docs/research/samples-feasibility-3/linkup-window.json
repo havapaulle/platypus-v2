@@ -1,0 +1,120 @@
+{
+  "utc": "2026-12-25T06:11:14.337541+00:00",
+  "method": "POST",
+  "endpoint": "https://api.linkup.so/v1/search",
+  "test": "window",
+  "params": {
+    "q": "嫦娥六号 月背样品 返回地球",
+    "depth": "fast",
+    "outputType": "searchResults",
+    "maxResults": 5,
+    "fromDate": "2024-06-25",
+    "toDate": "2024-06-26",
+    "includeDomains": [
+      "gov.cn",
+      "news.cn",
+      "xinhuanet.com",
+      "people.com.cn",
+      "cctv.com",
+      "chinanews.com.cn"
+    ],
+    "excludeDomains": [
+      "finance.people.com.cn"
+    ]
+  },
+  "status": 200,
+  "ms": 1478,
+  "bytes": 8303,
+  "root_fields": [
+    "results"
+  ],
+  "response_selection": {
+    "results": [
+      {
+        "fields": [
+          "name",
+          "url",
+          "content",
+          "favicon",
+          "publishedAt",
+          "type"
+        ],
+        "name": "嫦娥六号返回器安全着陆实现世界首次月球背面采样返回<br>习近平代表党中央、国务院和中央军委致电祝贺探月工程<br>嫦娥六号任务取得圆满成功-中国长安网",
+        "publishedAt": "2024-06-25",
+        "type": "text",
+        "url": "https://chinapeace.gov.cn/chinapeace/c100007/2024-06/25/content_12733610.shtml",
+        "url_sha256": "69a37fcb11e78851b31a41dc24da469ff1624008f86947633789102e66846cf2",
+        "content_chars": 243,
+        "content_excerpt": "**嫦娥六号返回器安全着陆实现世界首次月球背面采样返回**\n新华社北京6月25日电 6月25日14时7分，嫦娥六号返回器携带来自月背的月球样品安全着陆在内蒙古四子王旗预定区域。\n习近平在贺电中指出，嫦娥六号在人类历史上首次实现月球"
+      },
+      {
+        "fields": [
+          "name",
+          "url",
+          "content",
+          "favicon",
+          "publishedAt",
+          "type"
+        ],
+        "name": "习近平代表党中央、国务院和中央军委致电祝贺探月工程嫦娥六号任务取得圆满成功_中共广东省委组织部",
+        "publishedAt": "2024-06-25",
+        "type": "text",
+        "url": "https://www.gdzz.gov.cn/tt/content/post_21182.html",
+        "url_sha256": "1dbfa8f74c29178eaa511d85de57fed58ce6312e932c6640baf6619d21a8dc49",
+        "content_chars": 243,
+        "content_excerpt": "**嫦娥六号返回器安全着陆实现世界首次月球背面采样返回**\n新华社北京6月25日电 6月25日14时7分，嫦娥六号返回器携带来自月背的月球样品安全着陆在内蒙古四子王旗预定区域。\n习近平在贺电中指出，嫦娥六号在人类历史上首次实现月球"
+      },
+      {
+        "fields": [
+          "name",
+          "url",
+          "content",
+          "favicon",
+          "publishedAt",
+          "type"
+        ],
+        "name": "月背“挖土” “广寒”探秘——探月工程嫦娥六号任务纪实-新华网",
+        "publishedAt": "2024-06-25",
+        "type": "text",
+        "url": "http://www.news.cn/tech/20240625/dc04f9c80f214b318d80a12a9d513ab4/c.html",
+        "url_sha256": "545f73e196c397871fb01d4a091421ab56a256e652b4b7c70fd654e0be8293c4",
+        "content_chars": 943,
+        "content_excerpt": "6月25日14时7分，嫦娥六号携带月球背面样品成功返回地球，历时53天、38万公里的太空往返之旅，创造中国航天新的世界纪录。\n从嫦娥四号实现人类首次月背软着陆，到嫦娥六号实现人类首次月背采样返回；从圆满完成“绕、落、回”三步走目标"
+      },
+      {
+        "fields": [
+          "name",
+          "url",
+          "content",
+          "favicon",
+          "publishedAt",
+          "type"
+        ],
+        "name": "嫦娥六号经历回家路上惊心动魄时刻，后续将开展这些工作_热点_福州新闻网",
+        "publishedAt": "2024-06-25",
+        "type": "text",
+        "url": "https://news.fznews.com.cn/gngj/20240625/N8Pyz11634.shtml",
+        "url_sha256": "1775f71cda220a5725211bf5024bd895e882f16beea92f4784434684a96698f2",
+        "content_chars": 690,
+        "content_excerpt": "6月25日14时7分，嫦娥六号返回器准确着陆于内蒙古四子王旗预定区域，工作正常，探月工程嫦娥六号任务取得圆满成功，实现世界首次月球背面采样返回。  \n6月25日13时41分许，嫦娥六号经历了回家路上惊心动魄的时刻——返回器在距地面"
+      },
+      {
+        "fields": [
+          "name",
+          "url",
+          "content",
+          "favicon",
+          "publishedAt",
+          "type"
+        ],
+        "name": "广州市科学技术局网站",
+        "publishedAt": "2024-06-26",
+        "type": "text",
+        "url": "http://kjj.gz.gov.cn/xydt/content/post_9725390.html",
+        "url_sha256": "f0d79dbbc09cf3a4e7d7c3a9154ada1f65f93ca59219b2ab34ce25d4de64d8fb",
+        "content_chars": 242,
+        "content_excerpt": "# 嫦娥六号返回器安全着陆 实现世界首次月球背面采样返回\n2024年6月25日14时7分，嫦娥六号返回器携带来自月背的月球样品安全着陆在内蒙古四子王旗预定区域，探月工程嫦娥六号任务取得圆满成功。\n嫦娥六号在人类历史上首次实现月球背"
+      }
+    ]
+  }
+}

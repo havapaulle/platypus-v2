@@ -1,0 +1,41 @@
+{
+  "utc": "2026-12-25T05:37:58+00:00",
+  "endpoint": "https://ub.api.brightdata.com/request",
+  "method": "POST",
+  "auth_test": "configured",
+  "json": {
+    "zone": "serp_api1",
+    "format": "json",
+    "url": "https://www.bing.com/search?q=python+tutorial&brd_json=1"
+  },
+  "http": 200,
+  "content_type": "application/json; charset=utf-8",
+  "bytes": 3819,
+  "limits": {},
+  "root_fields": [
+    "status_code",
+    "headers",
+    "body"
+  ],
+  "response_selection": {
+    "status_code": 200,
+    "body_type": "string",
+    "body": {
+      "fields": [
+        "general"
+      ],
+      "general_fields": [
+        "search_engine",
+        "mobile",
+        "search_type",
+        "timestamp"
+      ],
+      "general": {
+        "timestamp": "2026-12-25T05:38:02.778Z",
+        "search_engine": "bing",
+        "search_type": "text"
+      }
+    }
+  },
+  "elapsed_ms": 3187
+}

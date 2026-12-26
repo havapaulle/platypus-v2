@@ -1,0 +1,1007 @@
+{
+  "id": "q1_en_tech_error",
+  "category": "英文技术报错",
+  "lang": "en",
+  "query": "Next.js App Router hydration failed mismatch browser extension",
+  "after_date": null,
+  "platypus_after": null,
+  "include_domain": null,
+  "timestamp": "2026-12-25T05:55:53.041Z",
+  "providers": {
+    "anysearch": {
+      "provider": "anysearch",
+      "mode": "platypus_unified_cli",
+      "args_summary": [
+        "--provider-timeout",
+        "45",
+        "--provider",
+        "anysearch",
+        "--search",
+        "Next.js App Router hydration failed mismatch browser extension",
+        "--limit",
+        "10",
+        "--snippet_max_chars",
+        "1500"
+      ],
+      "status": "ok",
+      "http_status": 200,
+      "latency_ms": 4236,
+      "cli_ms": 5255,
+      "error": null,
+      "received": 10,
+      "filtered": 0,
+      "dropped_by_reason": {},
+      "duplicates": 0,
+      "accepted": 10,
+      "count": 10,
+      "time_mapping": {},
+      "items": [
+        {
+          "rank": 1,
+          "title": "Text content does not match server-rendered HTML",
+          "url": "https://www.google.com/goto?url=CAESdAHEIkXXuUaRr2HM21ah2Y-TaT92if3lIvdl3wOZriV8ius6Uf6WS4wFL2s1GGTDozno0SoOzpAp0UPxXdWXrxSGs033cm11Kb1BTlRoSh0eOeyNqK-fTd6HWTsk2Vna4Ej0aWSuVzLiBfGbjcFwWPBH0GUD&gsessionid=x2lIpvIZemfQmvHCDdtDn1Tzd-42HzvazUhVim_YyTBNx3LVSFgyvg",
+          "snippet": "Solution 2: Disabling SSR on specific components. Next.js allows you to disable prerendering on specific components, which can prevent hydration mismatches.",
+          "truncated": false,
+          "published_at": null
+        },
+        {
+          "rank": 2,
+          "title": "Hydration error when installing NextJS 15",
+          "url": "https://www.google.com/goto?url=CAESmQEBxCJF1x9K-Ncj0_BNHjFfXkjzYnvGS-1nY028no4Edm_kXAkwNgWfTQf9stRSLveRtgUhe-YLOkWcmJAyqd_o3PkOKViFCRwrQGxRMy3pLYBbtGjylyBAwN_KRvJ7qvwYaVYvSmdjskUvTosq_7ky4t2imL1VM5BO9DhwPSl8HkAXmUlxxXzPl0vcnp1qrbhcQhUGjkxv8xM&gsessionid=x2lIpvIZemfQmvHCDdtDn1Tzd-42HzvazUhVim_YyTBNx3LVSFgyvg",
+          "snippet": "Hydration failed because the server rendered HTML didn't match the client. It can also happen if the client has a browser extension installed ...",
+          "truncated": false,
+          "published_at": null
+        },
+        {
+          "rank": 3,
+          "title": "How to solve react hydration error in Nextjs",
+          "url": "https://www.google.com/goto?url=CAESlwEBxCJF17HzxQvcYniWy693w2AXYcnP3WvYz0FMD0163lL5lRJqrbt81nSsdVwsLtTcTwzKRFRiR4KlNQipJ7hOqAgTBVjLrKKar9Gq4hTxekn0CSw_lo83K-KoR6oeWy2kPrXv0PtbQXvqdDiTAmOX3T4jjNp-8zuVWXWQPX-RXcrPtvM6P2tTzFG82zDlGZUOLBYyVqxO&gsessionid=x2lIpvIZemfQmvHCDdtDn1Tzd-42HzvazUhVim_YyTBNx3LVSFgyvg",
+          "snippet": "I have created small nextjs page using wordpress REST API, Now react-hydration-error error show this page.I am using react html parser npm. How do I solve ...",
+          "truncated": false,
+          "published_at": null
+        },
+        {
+          "rank": 4,
+          "title": "How to fix RSC hydration mismatches in Next.js",
+          "url": "https://www.google.com/goto?url=CAESggEBxCJF13xLy7u5iP92J2BDachXNXnXhn_nxlZmnLfqk1UL0gr4xW3nuu-19lB_hmKGnonXX7yujcwisLWGDB0hd_i-eXg00u5pvdh2fJj4Jhy1mDlprujhQrOh_hOH-tOrqbUF-tNaC_WnHbJhhPRDW9546XwRQEHxuqycRlVc4c9i&gsessionid=x2lIpvIZemfQmvHCDdtDn1Tzd-42HzvazUhVim_YyTBNx3LVSFgyvg",
+          "snippet": "RSC hydration mismatches. First thing to check Browser-only APIs during render Server and client produce different output #418 or #425 . ...",
+          "truncated": false,
+          "published_at": "2026-07-02T00:00:00Z"
+        },
+        {
+          "rank": 5,
+          "title": "Hydration Error caused by chrome extension. · vercel next.js",
+          "url": "https://www.google.com/goto?url=CAEScQHEIkXX0pOFLx2Nn0iujahRWxUU_rWYXIizbIpS7MnyVazZvm4PM1j8IBJizigXSt3aOXO816KyvK2jJDsaO2-EkJsvHAFU17z9_WMU-hFi0-GdAF7GXoQuMeD_pCHw3tZ1L_MG5sHxRXZanZAd9X1o&gsessionid=x2lIpvIZemfQmvHCDdtDn1Tzd-42HzvazUhVim_YyTBNx3LVSFgyvg",
+          "snippet": "It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.",
+          "truncated": false,
+          "published_at": "2024-10-21T00:00:00Z"
+        },
+        {
+          "rank": 6,
+          "title": "3 Ways to Fix Hydration Error in Next.js 15",
+          "url": "https://www.google.com/goto?url=CAESaQHEIkXXgMHGGQlt0rteLCmqC8yETZtVKQq9EyProcHRbFrmWEpRF0nyKlRoKPGLpsVp21IXYHqkyI41RB0EVuoeYiCVJEglaVEe5GUq8Nw3vMKloxcWezS3RVrMlAWrgsdkigGFkbr0kA&gsessionid=x2lIpvIZemfQmvHCDdtDn1Tzd-42HzvazUhVim_YyTBNx3LVSFgyvg",
+          "snippet": "Hydration errors in next.js are very annoying and in this video, I am going to show to 3 methods with which you can fix hydration errors. First ...",
+          "truncated": false,
+          "published_at": null
+        },
+        {
+          "rank": 7,
+          "title": "Next.js Hydration Error: Causes and Fixes (2026) - rakibulinux",
+          "url": "https://www.google.com/goto?url=CAESegHEIkXXOunKT5zOmixafPHZVbCTAhc7siR_octKwdtFcdtw-sDCi-DVsjQG34DBZfW36dQGh2GPGt_5J3akhhHdEY8exi8FnFC7YDfPVnERK7cXHA_CitBVyzJRTdtJEVB9FgTTMCrqEAGG3rc-2LbfR8HrpYlIlXKK&gsessionid=x2lIpvIZemfQmvHCDdtDn1Tzd-42HzvazUhVim_YyTBNx3LVSFgyvg",
+          "snippet": "A Next.js hydration error means the HTML from the server differs from React's first render in the browser. Find the differing value and make ...",
+          "truncated": false,
+          "published_at": "2026-10-09T00:00:00Z"
+        },
+        {
+          "rank": 8,
+          "title": "Next.js Hydration Errors: Causes and How to Fix Them",
+          "url": "https://www.google.com/goto?url=CAESfwHEIkXXHmidr4DE4O8Uk0_i3_q-5Yt8aydmsnyogcBCqxGlKcOdxmrHKu1Vl6i_B1-NUmx4Ml5lACSMlXu04-awfgJvU4NnmfvyrNgTDbIEruYxdeNIDtgAtux_jvktGymq0WiC8I5tCHLf1BDfuyANp2tCgttItifTllhKNOA&gsessionid=x2lIpvIZemfQmvHCDdtDn1Tzd-42HzvazUhVim_YyTBNx3LVSFgyvg",
+          "snippet": "A Next.js hydration error means the HTML rendered on the server did not match what React produced on the first client render. The fix is to ...",
+          "truncated": false,
+          "published_at": "2026-08-01T00:00:00Z"
+        },
+        {
+          "rank": 9,
+          "title": "How to Fix 'Hydration Mismatch' Errors in Next.js",
+          "url": "https://www.google.com/goto?url=CAESkgEBxCJF1-Kb3CpBxNYL4_nQTFMJnBJ-_dP4uCrpB1SYRPzjF00LOxB79kD_gopHGyZ-QtqLxhqlh3z-WOiAyeP_v11FE_av8UYGJff9iENyy-Ivt_THhjLs0LjOZR-c5w8kt8OQnxvveOvo5QRX50vVuQAoTNVY4lkH1KPXo5ba4e9ZHhtjjgmoG0EBKJuP3xMWBw&gsessionid=x2lIpvIZemfQmvHCDdtDn1Tzd-42HzvazUhVim_YyTBNx3LVSFgyvg",
+          "snippet": "Hydration mismatch errors in Next.js occur when server-rendered HTML differs from client-rendered content. To fix these errors: Move browser- ...",
+          "truncated": false,
+          "published_at": "2026-01-24T00:00:00Z"
+        },
+        {
+          "rank": 10,
+          "title": "Fix: Hydration Failed Because the Initial UI Does Not Match",
+          "url": "https://www.google.com/goto?url=CAESmwEBxCJF17QIN0MHbWnVv3yWXjw78yKsTqNfQlX4BFyUsK6trOsI8m8Nkd2J0zko8s0uIwY_z1f4XxQ1z7_WynDnN4NnyQGBfY4-zX9JUDLCGPlHiZyv91DhnFIv52mNqZvo7au1t6eo3tCtomcgUkRRojKAfgoLPiYhca7pW0d7ryzJTjjc8zNmtQIRuefHV-WCOCrMTCI0wz5khQ&gsessionid=x2lIpvIZemfQmvHCDdtDn1Tzd-42HzvazUhVim_YyTBNx3LVSFgyvg",
+          "snippet": "The hydration failed error in Next.js occurs when the HTML generated by the server does not match the output React produces during its first ...",
+          "truncated": false,
+          "published_at": "2026-12-16T00:00:00Z"
+        }
+      ]
+    },
+    "brave": {
+      "provider": "brave",
+      "mode": "platypus_unified_cli",
+      "args_summary": [
+        "--provider-timeout",
+        "45",
+        "--provider",
+        "brave",
+        "--search",
+        "Next.js App Router hydration failed mismatch browser extension",
+        "--limit",
+        "10",
+        "--snippet_max_chars",
+        "1500"
+      ],
+      "status": "ok",
+      "http_status": 200,
+      "latency_ms": 2368,
+      "cli_ms": 2936,
+      "error": null,
+      "received": 10,
+      "filtered": 0,
+      "dropped_by_reason": {},
+      "duplicates": 0,
+      "accepted": 10,
+      "count": 10,
+      "time_mapping": {},
+      "items": [
+        {
+          "rank": 1,
+          "title": "Debugging Hydration Mismatches in the Next.js App Router - DEV Community",
+          "url": "https://dev.to/ahmed_mahmoud360/debugging-hydration-mismatches-in-the-nextjs-app-router-1em6",
+          "snippet": "Because you cannot control the user's extensions, the accepted fix is suppressHydrationWarning on the <html> and <body> elements in your…",
+          "truncated": false,
+          "published_at": "2026-07-16T10:18:10"
+        },
+        {
+          "rank": 2,
+          "title": "Text content does not match server-rendered HTML | Next.js",
+          "url": "https://nextjs.org/docs/messages/react-hydration-error",
+          "snippet": "Common Causes: Browser extensions modifying the HTML · Incorrectly configured CSS-in-JS libraries",
+          "truncated": false,
+          "published_at": null
+        },
+        {
+          "rank": 3,
+          "title": "Fixing React 19 Hydration Mismatches in Next.js App Router — Abhishek Pandey | RenovateAPI",
+          "url": "https://www.renovateapi.com/blog/react-19-hydration-mismatch-fixes",
+          "snippet": "…like Grammarly, and translation extensions all inject attributes — things like data-grammarly-id or fdprocessedid — directly into your…",
+          "truncated": false,
+          "published_at": "2026-08-20T00:00:00"
+        },
+        {
+          "rank": 4,
+          "title": "Fix: Hydration failed because the initial UI does not match what was rendered on the server (Next.js) - FixDevs",
+          "url": "https://fixdevs.com/blog/nextjs-hydration-failed/",
+          "snippet": "For elements you know extensions will modify (like <body> or <html>), this is a safe workaround.",
+          "truncated": false,
+          "published_at": "2026-05-22T00:00:00"
+        },
+        {
+          "rank": 5,
+          "title": "reactjs - How to handle hydration errors caused by browser extensions - Stack Overflow",
+          "url": "https://stackoverflow.com/questions/75802996/how-to-handle-hydration-errors-caused-by-browser-extensions",
+          "snippet": "This is a known issue that occurs because NextJS uses the html element as it's rendering root and some browser extensions inject elements in to the…",
+          "truncated": false,
+          "published_at": null
+        },
+        {
+          "rank": 6,
+          "title": "Hydration Mismatch in Next.js: Root Causes & Fixes | FaangPrep",
+          "url": "https://faangprep.com/nextjs/traps-anti-patterns/hydration-mismatch-root-causes-and-debugging/",
+          "snippet": "…formatting, invalid HTML nesting (e.g. <p> inside <p> or <div> inside <p>), and browser extensions injecting attributes.",
+          "truncated": false,
+          "published_at": "2026-10-13T00:00:00"
+        },
+        {
+          "rank": 7,
+          "title": "Next.js Hydration Errors: Causes and How to Fix Them",
+          "url": "https://www.matthewswong.com/en/blog/nextjs-hydration-errors-fix/",
+          "snippet": "It works one level deep and stops React from patching the mismatched text, so never wrap whole subtrees with it.",
+          "truncated": false,
+          "published_at": "2026-08-01T00:00:00"
+        },
+        {
+          "rank": 8,
+          "title": "How to Fix 'Hydration Mismatch' Errors in Next.js",
+          "url": "https://oneuptime.com/blog/post/2026-01-24-fix-hydration-mismatch-errors-nextjs/view",
+          "snippet": "To fix these errors: Move browser-only APIs (window, localStorage, etc.) into useEffect hooks",
+          "truncated": false,
+          "published_at": "2026-06-22T00:00:00"
+        },
+        {
+          "rank": 9,
+          "title": "How to fix RSC hydration mismatches in Next.js - LogRocket Blog",
+          "url": "https://blog.logrocket.com/how-fix-rsc-hydration-mismatches-next-js/",
+          "snippet": "Before testing, disable browser extensions. They are also useful for debugging hydration failures.",
+          "truncated": false,
+          "published_at": "2026-07-06T12:39:17"
+        },
+        {
+          "rank": 10,
+          "title": "Fix Hydration Failed Errors in Next.js | InterviewsVector",
+          "url": "https://www.interviewsvector.com/blog/fix-hydration-failed-initial-ui-does-not-match-nextjs",
+          "snippet": "…out of render; pass stable server data; repair invalid HTML; then rule out extensions, CDN transforms, and CSS-in-JS configuration.",
+          "truncated": false,
+          "published_at": "2026-07-28T00:00:00"
+        }
+      ]
+    },
+    "exa": {
+      "provider": "exa",
+      "mode": "platypus_unified_cli",
+      "args_summary": [
+        "--provider-timeout",
+        "45",
+        "--provider",
+        "exa",
+        "--search",
+        "Next.js App Router hydration failed mismatch browser extension",
+        "--limit",
+        "10",
+        "--snippet_max_chars",
+        "1500"
+      ],
+      "status": "ok",
+      "http_status": 200,
+      "latency_ms": 1726,
+      "cli_ms": 2523,
+      "error": null,
+      "received": 10,
+      "filtered": 0,
+      "dropped_by_reason": {},
+      "duplicates": 0,
+      "accepted": 10,
+      "count": 10,
+      "time_mapping": {},
+      "items": [
+        {
+          "rank": 1,
+          "title": "Text content does not match server-rendered HTML | Next.js",
+          "url": "https://nextjs.org/docs/messages/react-hydration-error",
+          "snippet": "# Text content does not match server-rendered HTML\n\n## Why This Error Occurred\n\nWhile rendering your application, there was a difference between the React tree that was prerendered from the server and the React tree that was rendered during the first render in the browser (hydration).\n\nHydration is when React converts the prerendered HTML from the server into a fully interactive application by attaching event handlers.\n\n### Common Causes\n\nHydration errors can occur from:\n\n1. Incorrect nesting of HTML tags \n\n1. `<p>` nested in another `<p>` tag\n2. `<div>` nested in a `<p>` tag\n3. `<ul>` or `<ol>` nested in a `<p>` tag\n4. Interactive Content cannot be nested (`<a>` nested in a `<a>` tag, `<button>` nested in a `<button>` tag, etc.)\n2. Using checks like `typeof window !== 'undefined'` in your rendering logic\n3. Using browser-only APIs like `window` or `localStorage` in your rendering logic\n4. Using time-dependent APIs such as the `Date()` constructor in your rendering logic\n5. Browser extensions modifying the HTML\n6. Incorrectly configured CSS-in-JS libraries\n\n1. Ensure your code is following our official examples\n7. Incorrectly configured Edge/CDN that attempts to modify the html response, such as Cloudflare Auto Minify\n\n## Possible Ways to Fix It\n\nEnsure that the component renders the same content on the server and during the initial client render. The following approaches help when a value differs between them.\n\n### Solution 1: Rendering client-specific values with Suspense\n\n",
+          "truncated": true,
+          "published_at": null
+        },
+        {
+          "rank": 2,
+          "title": "How to handle hydration errors caused by browser extensions",
+          "url": "https://stackoverflow.com/questions/75802996/how-to-handle-hydration-errors-caused-by-browser-extensions",
+          "snippet": "However, using normal Chrome browser window the console is full with errors caused by extensions like LastPass, Grammarly and/or some others.\nThe error message is:\nUncaught Error: Hydration failed because the initial UI does not match what was rendered on the server.",
+          "truncated": false,
+          "published_at": null
+        },
+        {
+          "rank": 3,
+          "title": "Hydration mismatch caused by browser extension injecting DOM before React hydration · vercel/next.js · Discussion #95632 · GitHub",
+          "url": "https://github.com/vercel/next.js/discussions/95632",
+          "snippet": "# Hydration mismatch caused by browser extension injecting DOM before React hydration #95632 \n\n talha959 asked this question in App Router \n\n Hydration mismatch caused by browser extension injecting DOM before React hydration #95632 \n\n talha959 \n\nJul 9, 2026\n\n talha959 \n\nJul 9, 2026\n\nHi everyone,\n\nI'm seeing a hydration mismatch warning in a Next.js application, but after inspecting the React diff, it appears the mismatch is caused by a browser extension rather than my application code.\n\n### Environment\n\n- Next.js 16 (App Router)\n- React 19\n- Chrome\n\n### Error\n\n```\nHydration failed because the server rendered HTML didn't match the client.\nAs a result this tree will be regenerated on the client.\n\n```\n\n### React diff\n\n```\n<img\n- data-ai-detector-processed=\"true\"\n>\n- <div style={{ position: \"absolute\", top: \"4px\", right: \"4px\", zIndex: \"10000\" }}>\n```\n\nThe component itself is simply rendering a `next/image`:\n\n```\n<div className=\"relative aspect-[4/3] overflow-hidden\">\n  <Image\n    src={AUTH_HERO_IMAGE}\n    alt=\"AQ Gimel cosmetics manufacturing\"\n    fill\n    className=\"object-cover\"\n    sizes=\"(max-width: 1024px) 100vw, 50vw\"\n  />\n</div>\n```\n\nI don't use:\n\n- `window`\n- `localStorage`\n- `Date.now()`\n- `Math.random()`\n\nor any client-only branching during the initial render.\n\nThe extra attribute (`data-ai-detector-processed`) and the injected `<div>` do not exist in my source code, which makes me think they're being added by a browser extension before React hydrates.\n\n### Questions\n",
+          "truncated": true,
+          "published_at": "2026-07-09T00:00:00.000Z"
+        },
+        {
+          "rank": 4,
+          "title": "Hydration Error in Next.js 15 with React 19 Due to cz-shortcut-listen=\"true\" Attribute Injection from Colorzilla Extension · vercel/next.js · Discussion #72035 · GitHub",
+          "url": "https://github.com/vercel/next.js/discussions/72035",
+          "snippet": "# Hydration Error in Next.js 15 with React 19 Due to cz-shortcut-listen=\"true\" Attribute Injection from Colorzilla Extension #72035 \n\n Closed Answered by icyJoseph \n\n MonaAghili \n\nOct 29, 2024\n\n MonaAghili \n\nOct 29, 2024\n\n### To Reproduce\n\nDescription:\n\nAfter updating my Next.js application to:\n\n- Next.js: 15.0.2\n- React: 19.0.0-rc-02c0e824-20241028\n- React-DOM: 19.0.0-rc-02c0e824-20241028\n\nI encountered a new hydration error that was not present in previous versions. Through investigation, I discovered that the `cz-shortcut-listen=\"true\"` attribute, added by the Colorzilla browser extension, was causing the issue.\n\nSteps to reproduce:\n\n1. Update Next.js and React versions as mentioned above.\n2. Enable the Colorzilla browser extension.\n3. Run the Next.js application and inspect any hydration errors.\n\nFindings:\n\nThe `cz-shortcut-listen=\"true\"` attribute injected by Colorzilla causes a mismatch during the server-client hydration process in Next.js. When Colorzilla is disabled, the hydration error resolves. However, Colorzilla is a tool we rely on heavily, and disabling it whenever using Next.js is not practical.\n\n### Current vs. Expected behavior\n\nRequest:\n\nCould the Next.js team suggest a solution or workaround to prevent this attribute from interfering with hydration without disabling Colorzilla? This would be immensely helpful for developers who rely on both Next.js and the Colorzilla extension. Thank you!\n\n...\n\nAnswered by icyJoseph \n\nOct 30, 2024\n\nCould you add `suppressHy",
+          "truncated": true,
+          "published_at": "2024-10-29T00:00:00.000Z"
+        },
+        {
+          "rank": 5,
+          "title": "Fix a browser extension hydration error | Hydration Proof",
+          "url": "https://hydration.jscrate.dev/docs/causes/extension",
+          "snippet": "# Fix a browser extension hydration error\n\nNot your code. Confirm it, then move on.\n\nA browser extension hydration error happens when an extension changes the page before React hydrates. React then sees attributes or elements the server did not send. First reproduce the page in a clean browser profile. Ignore the difference only after you have confirmed its source.\n\n## Symptoms\n\nThe warning may name an unfamiliar attribute on `<html>`, `<body>`, or a form field:\n\n```\nWarning: Extra attributes from the server: cz-shortcut-listen\nWarning: Extra attributes from the server: data-new-gr-c-s-check-loaded,data-gr-ext-installed\nA tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up.\n```\n\nCopy\n\nA Grammarly hydration error is one example. `cz-shortcut-listen=\"true\"`? Next.js did not add that attribute; check ColorZilla on `<body>`.\n\n| Attribute or element | Added by |\n| --- | --- |\n| `data-new-gr-c-s-check-loaded`, `data-gr-ext-installed`, `<grammarly-desktop-integration>` | Grammarly |\n| `cz-shortcut-listen=\"true\"` | ColorZilla |\n| `data-lt-installed` | LanguageTool |\n| `bis_skin_checked` | Commonly traced to Bitdefender's browser extension |\n| Their own `data-*` attributes on forms and inputs | Password managers such as LastPass, Dashlane and 1Password |\n| `data-darkreader-*` and inline styles | Dark Reader |\n| `__gchrome_uniqueid` on inputs | Chrome and Edge on iPad, not an extension |\n\nThe `__gchrome_uniqueid` hy",
+          "truncated": true,
+          "published_at": null
+        },
+        {
+          "rank": 6,
+          "title": "What causes NextJS Warning: \"Extra attributes from the server: data-new-gr-c-s-check-loaded... \"",
+          "url": "https://stackoverflow.com/questions/75337953/what-causes-nextjs-warning-extra-attributes-from-the-server-data-new-gr-c-s-c",
+          "snippet": "### Answer by Ahmed Sbai (score: 563)\n\nThis is usually caused by an extension passing these extra attributes with your code when it is executed on the browser trying to interact with the UI, this creates a mismatch between what was rendered on the server and what is rendered on the client.\nExtensions similar to Grammarly, ColorZilla and LanguageTool are therefore the cause of this warning, so you have to find out which one is doing this and then disable/configure it to not run on the ports you usually use for development. This is the straightforward fix for the warning, since it is always recommended to avoid extensions in development. \n\nYou can find those extra attributes if you inspect the app pure HTML in the Elements section of the devTools\n\nAn abbreviation is usually used, like here, lt stands for LanguageTool, gr for Grammaly, and cz for ColorZilla. this can help detect the extension.\n\nGood to know: \nYou can suppress hydration warnings by setting suppressHydrationWarning to true in the opening <body> tag of the RootLayout:\nexport default RootLayout({ children }) {\n return (\n\n...\n\n<body suppressHydrationWarning={true}>\n {children}\n </body>\n </html>\n )\n\n...\n\nsuppresshydrationwarning only works one level deep so if you put it in the <html> element, it won't suppress hydration warnings for the <body> element since it is in a deeper level, that's great! because we don't want to suppress hydration warnings for our server components which are in a deeper level.",
+          "truncated": false,
+          "published_at": null
+        },
+        {
+          "rank": 7,
+          "title": "How We Debug Hydration Mismatches in the Next.js App Router",
+          "url": "https://www.devya.dev/blogs/debugging-hydration-mismatches-nextjs-app-router",
+          "snippet": "A hydration mismatch appears only on the first server-rendered load and never on client-side navigation in the App Router.\n\n...\n\n## When should we use suppressHydrationWarning?\n\nWe reach for suppressHydrationWarning only when the text of a single element is legitimately allowed to differ between server and client, and a timestamp is the canonical case. It suppresses the warning for that one element, one level deep; it does not silence its children and it is not a blanket fix. Using it to hide a real logic mismatch simply trades a visible error for an invisible one, so if it spreads beyond a couple of leaf nodes the real problem lies elsewhere.\n\n...\n\n## Why do browser extensions cause hydration errors on the body element?\n\nBrowser extensions cause hydration errors by mutating the DOM before React hydrates. Grammarly injects data-gramm attributes, password managers add wrappers, and dark-mode extensions rewrite inline styles on the html and body elements. The server sent clean markup, but by the time React hydrates the DOM carries extra attributes, so they mismatch. Because we cannot control a user's extensions, the accepted fix is to add suppressHydrationWarning to the html and body elements in the root layout, which the Next.js documentation recommends. It is safe there because those elements carry no dynamic text of our own to protect.",
+          "truncated": false,
+          "published_at": "2026-07-15T09:00:00.000Z"
+        },
+        {
+          "rank": 8,
+          "title": "Fix Next.js Hydration Errors: 7 Causes & Solutions | Yash Thakur",
+          "url": "https://www.yashthakur.com/blog/fix-hydration-errors-nextjs",
+          "snippet": "The first differing line is the one that matters — everything after it is usually fallout from the same divergence.\n\n...\n\nOne trap: the Elements panel in DevTools shows the DOM after the browser parsed and possibly \"fixed\" your HTML, so it can look correct while still mismatching. To see what the server actually sent, use View Source or the Network tab's response for\n\n...\n\n## Cause 4: browser extensions mutating the DOM\n\nPassword managers, Grammarly, and translation extensions inject attributes (`data-gramm`, `bis_skin_checked`) or wrap text nodes before React hydrates, changing the HTML React expected. This one is maddening because it only reproduces on affected machines and isn't a bug in your code.\n\nConfirm it by loading the page in a clean incognito window with extensions disabled. If the error vanishes, it's an extension — and this is the one legitimate place for `suppressHydrationWarning`, applied narrowly to the specific element the extension touches (commonly `<body>` or a text input), never to the whole tree.\n\n...\n\n`suppressHydrationWarning` tells React \"this element's attributes/text may differ; don't warn.\" It only applies one level deep — to the element you put it on, not its children — and it doesn't make the renders agree; it just stops React from warning you about that one node. Legitimate for: browser extensions mutating the DOM (Cause 4), the `<html>` class a theme script sets before hydration, or a single timestamp you truly can't stabilise. Illegitimate as ",
+          "truncated": true,
+          "published_at": "2026-10-09T00:00:00.000Z"
+        },
+        {
+          "rank": 9,
+          "title": "Next.js App Router の Hydration エラー、原因は ColorZilla 4.1 が body に注入する `cz-shortcut-listen` 属性だった #React - Qiita",
+          "url": "https://qiita.com/kashi-j/items/f8e20c4254975d59bdb3",
+          "snippet": "Last updated at 2026-06-07 Posted at 2026-06-07\n\n## 結論\n\nNext.js App Router で `body` タグに身に覚えのない `cz-shortcut-listen=\"true\"` が混入して Hydration mismatch が出ている場合、原因はあなたのコードではなく ブラウザ拡張機能 ColorZilla です。対処は `src/app/layout.tsx` の `<body>` に `suppressHydrationWarning` を 1 行付けるだけで済みます。\n\n```\n// src/app/layout.tsx\n<body className=\"...\" suppressHydrationWarning>\n  {children}\n</body>\n\n```\n\nただし「`suppressHydrationWarning` をどこに、どれだけの範囲で付けてよいのか」は判断を伴うため、本文の終盤でメリット・デメリットと代替案を整理します。\n\n## 検証環境\n\n| 項目 | バージョン |\n| --- | --- |\n| OS | macOS (Darwin 25.5.0) |\n| Chrome | 149.0.7827.54 (arm64) |\n| ブラウザ拡張 | ColorZilla 4.1 |\n| Next.js | 16.2.5 |\n| React | 19.2.4 |\n\n自分の環境では ColorZilla 4.1 が body に属性を注入していることまで特定できました。Chrome 拡張のうち、ショートカット待受用に body へ属性を差し込む系の拡張(Compose AI、ChatGPT Writer、Grammarly 等)を入れている場合は同じ症状に至る可能性があります。\n\n## エラーメッセージと差分\n\nブラウザのコンソールに出るエラー全文は次のとおりです(検索でこの記事にたどり着いた方のためにコードブロックで貼っておきます)。\n\n```\nA tree hydrated but some attributes of the server rendered HTML didn't match the client properties.\nThis won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n- Date formatting in a user's locale which doesn't match the server.\n- External changing data without sending a snapshot of it along with the HTML.\n- Invalid HTML tag nesting.\n\nIt can also happen if the client has a browser extension installed which messes with the HTML before R",
+          "truncated": true,
+          "published_at": "2026-06-07T02:56:05.000Z"
+        },
+        {
+          "rank": 10,
+          "title": "[solved] on fresh installation: Hydration failed because the server rendered HTML didn't match the client.",
+          "url": "https://github.com/vercel/next.js/issues/78106",
+          "snippet": "**icyJoseph** commented on 2025-04-16T18:33:21Z:\n\n> You are, most likely, using a browser extension that modifies the server's HTML. Try incognito mode to make sure it is the case. Typical extensions that cause this, translations, grammar correction, auto dark theme...\n\n**zakidze** commented on 2025-04-16T20:08:05Z:\n\n> you are right its an extention that made this error thanks !! feel free if you want to close the issue",
+          "truncated": false,
+          "published_at": null
+        }
+      ]
+    },
+    "keenable": {
+      "provider": "keenable",
+      "mode": "platypus_unified_cli",
+      "args_summary": [
+        "--provider-timeout",
+        "45",
+        "--provider",
+        "keenable",
+        "--search",
+        "Next.js App Router hydration failed mismatch browser extension",
+        "--limit",
+        "10",
+        "--snippet_max_chars",
+        "1500"
+      ],
+      "status": "ok",
+      "http_status": 200,
+      "latency_ms": 1700,
+      "cli_ms": 2636,
+      "error": null,
+      "received": 10,
+      "filtered": 0,
+      "dropped_by_reason": {},
+      "duplicates": 0,
+      "accepted": 10,
+      "count": 10,
+      "time_mapping": {},
+      "items": [
+        {
+          "rank": 1,
+          "title": "Text content does not match server-rendered HTML",
+          "url": "https://nextjs.org/docs/messages/react-hydration-error",
+          "snippet": "(`<a>` nested in a `<a>` tag, `<button>` nested in a `<button>` tag, etc.)\n2. Using checks like `typeof window !== 'undefined'` in your rendering logic\n3. Using browser-only APIs like `window` or `localStorage` in your rendering logic\n4. Using time-dependent APIs such as the `Date()` constructor in your rendering logic\n5. [Browser extensions](https://github.com/react/react/issues/24430) modifying the HTML\n6. Incorrectly configured [CSS-in-JS libraries](https://nextjs.org/docs/app/guides/css-in-js)\n1. Ensure your code is following [our official examples](https://github.com/vercel/next.js/tree/canary/examples)\n7.",
+          "truncated": false,
+          "published_at": null
+        },
+        {
+          "rank": 2,
+          "title": "How to Fix Hydration Errors in Next.js?",
+          "url": "https://websolutionmaster.com/blog/how-to-fix-hydration-errors-in-next-js",
+          "snippet": "Two details are important in the App Router:\n- **Server Components do not hydrate as components.** Their code never runs in the browser, so they cannot produce a different output there. But React still compares the DOM against the RSC payload they produced, so anything that modifies their DOM before hydration, such as a browser extension, can still trigger a mismatch.\n- **Client Components render twice on a first visit**: once on the server to produce HTML, and once in the browser during hydration. Any value that differs between those two renders is a potential mismatch.\n\n## Cause 6: Browser Extensions and Third-Party Scripts\nSome hydration errors are not your code. Password managers, translation tools, Grammarly, and ad blockers insert attributes or elements into the page before React hydrates. Typical signs are unfamiliar attributes in the diff, such as `data-gr-ext-installed` or `cz-shortcut-listen`, usually on `html` or `body`.\nTo confirm, reload in a private window with extensions disabled. If the error disappears, it is an extension. Adding `suppressHydrationWarning` to the `body` element silences attribute mismatches on that one element, which is reasonable here because you cannot control the extension.\n\n- **The error appears on `html` or `body` with unknown attributes.** A browser extension. Confirm in a private window, then add `suppressHydrationWarning` to that element.",
+          "truncated": false,
+          "published_at": "2026-10-09T05:00:00Z"
+        },
+        {
+          "rank": 3,
+          "title": "Next.js 15.0.3. Hydration failed because the server rendered HTML didn't match the client",
+          "url": "https://stackoverflow.com/questions/79244952/next-js-15-0-3-hydration-failed-because-the-server-rendered-html-didnt-match-t/79314519",
+          "snippet": "I created the project with `npx create-next-app@latest./` When starting the project, there is an error \"Hydration failed because the server rendered HTML didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used\".\n\nWell, the error was given due to the VPN extension. The VPN itself wasn't enabled, but the error still appeared... I just disabled this extension and everything works as it should.\n\nIn my case it was colorzilla extension, i had no errors anymore after I disabled it\n\nNo need to remove extensions ... in `layout.tsx` add `suppressHydrationWarning` like in the code below and the error will disappear:\n```\nreturn (\n<html lang='en' suppressHydrationWarning>\n```\nSee the [example from the official Material UI doc](https://mui.com/material-ui/customization/css-theme-variables/configuration/#next-js-app-router) for much better explanation.\n\nadd suppressHydrationWarning={true} to the body in your root layout. This will suppress the hydration warnings that are caused by browser extensions modifying the HTML attributes after the page loads.",
+          "truncated": false,
+          "published_at": "2024-12-02T17:04:59Z"
+        },
+        {
+          "rank": 4,
+          "title": "How to Fix Hydration Errors in Next.js",
+          "url": "https://yashthakur.com/blog/fix-hydration-errors-nextjs",
+          "snippet": "**The short answer:** a hydration error means the HTML your server rendered didn't match what React produced in the browser on the first render. Find the thing that differs between server and client — usually a date, a random value, `window`, a browser extension, or invalid HTML nesting — and make the first client render identical to the server's. Don't paper over it with `suppressHydrationWarning` until you know why.\n\nNext.js renders your page to HTML on the server and sends it down so the user sees content immediately. Then React \"hydrates\" that HTML in the browser — it renders your components again and attaches event listeners to the existing DOM, *assuming the output matches*. If React's first browser render produces different markup than the server sent, that assumption breaks, and you get the error. The fix is never \"make\n\n## Cause 4: browser extensions mutating the DOM\nPassword managers, Grammarly, and translation extensions inject attributes (`data-gramm`, `bis_skin_checked`) or wrap text nodes *before* React hydrates, changing the HTML React expected. This one is maddening because it only reproduces on affected machines and isn't a bug in your code.\nConfirm it by loading the page in a clean incognito window with extensions disabled. If the error vanishes, it's an extension — and this is the one legitimate place for `suppressHydrationWarning`, applied narrowly to the specific element the extension touches (commonly `<body>` or a text input), never to the whole tree.",
+          "truncated": false,
+          "published_at": "2026-10-09T00:00:00Z"
+        },
+        {
+          "rank": 5,
+          "title": "How We Debug Hydration Mismatches in the Next.js App Router",
+          "url": "https://devya.dev/blogs/debugging-hydration-mismatches-nextjs-app-router",
+          "snippet": "A hydration mismatch occurs when the HTML rendered by the Next.js server does not match the output of React's first client render, causing React 19 to discard and re-render that subtree in the browser.\nThe most common causes are non-deterministic values such as Date.now() and Math.random(), browser-only APIs like localStorage and window read during render, invalid HTML nesting, and DOM changes injected by browser extensions.\n\nTo render browser-only values safely, use a mounted flag with useEffect or useSyncExternalStore with a server snapshot so the server and first client render agree.\n\nHTML Next.js renders on the server does not match the output of React's first render in the browser. During hydration, React walks the existing server DOM and attaches event listeners to it rather than\n\n## Why do browser extensions cause hydration errors on the body element?\nBrowser extensions cause hydration errors by mutating the DOM before React hydrates. Grammarly injects data-gramm attributes, password managers add wrappers, and dark-mode extensions rewrite inline styles on the html and body elements. The server sent clean markup, but by the time React hydrates the DOM carries extra attributes, so they mismatch. Because we cannot control a user's extensions, the accepted fix is to add suppressHydrationWarning to the html and body elements in the root layout, which the Next.js documentation recommends. It is safe there because those elements carry no dynamic text of our own to protect.",
+          "truncated": false,
+          "published_at": "2026-07-15T09:00:00Z"
+        },
+        {
+          "rank": 6,
+          "title": "Next.js 16 Hydration Mismatch Errors: Every Cause and Fix (App Router)",
+          "url": "https://lamebrown.dev/blog/nextjs-16-hydration-mismatch-errors",
+          "snippet": "You open your console and see this:\n```js\nHydration failed because the initial UI does not match what was rendered on the server.\n```\n\n## Cause 3: Browser-only APIs in the render\nYou called `window.innerWidth` or `navigator.userAgent` or `localStorage.getItem` during render. These do not exist on the server.\n\n## Cause 6: Browser extensions\nThis is the one that drives people crazy. Grammarly, password managers, dark mode extensions, and ad blockers all inject HTML into your page. When React hydrates, it sees extra elements and throws a mismatch error.\nYou spend hours debugging your code and it is not your code at all. It is the user's browser extension.\n**How to tell:** Open your app in incognito mode with all extensions disabled. If the error goes away, it is an extension.\n**Fix:** There is no real fix for this one. You cannot control what extensions your users have installed. But you can suppress the warning on specific elements that extensions tend to modify:\n```typescript\n<body suppressHydrationWarning>\n{children}\n</body>\n```\nThis tells React to not check the body's children for mismatches. It is a pragmatic choice. You lose some safety but you stop getting false positive errors from extensions.",
+          "truncated": false,
+          "published_at": "2025-11-10T00:00:00Z"
+        },
+        {
+          "rank": 7,
+          "title": "Hydration Mismatch Error in Next.js When Server Rendered HTML Doesn't Match Client",
+          "url": "https://github.com/vercel/next.js/discussions/77039",
+          "snippet": "### To Reproduce\n1. Set up a Next.js app with SSR (Server-Side Rendering).\n2. Add a component that includes dynamic client-specific content.\n3. Use `useEffect` or similar hooks that cause a mismatch between initial HTML and hydration.\n4. Upon loading the page, observe the hydration mismatch error in the console.\n\nError: Hydration failed because the server rendered HTML didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n- Date formatting in a user's locale which doesn't match the server.\n- External changing data without sending a snapshot of it along with the HTML.\n- Invalid HTML tag nesting.\nIt can also happen if the client has a browser extension installed which messes with the HTML before React loaded.",
+          "truncated": false,
+          "published_at": null
+        },
+        {
+          "rank": 8,
+          "title": "Causes and Fixes, Tested on 15 and 16",
+          "url": "https://alirehmandev.com/blog/nextjs-hydration-error",
+          "snippet": "**The short answer:** a hydration error means the HTML the server sent is not what React produced on its first render in the browser. Next.js 15 and 16 print one of three messages. “The server rendered **text** didn’t match the client” means a value differs: a date, a random number, something read from `window` or `localStorage`. “The server rendered **HTML** didn’t match the client” means an element differs: invalid nesting, or something inserted into the page. “A tree hydrated but\n\nThe error text itself says a browser extension can be the cause. The test simulated what extensions do with a script that changed the page before React started. No real extension was installed, so read the results as what React does with each kind of change, not as a statement about a particular product.\n- **An attribute added to `body` or `html`** (the test used `data-gr-ext-installed` and `data-darkreader-mode`): the attributes message from section 4 in development, with the attribute after `-`. Nothing in production. Nothing was rebuilt and the attribute stayed.\n- **An element appended to the end of `body`, and a `style` element added to `head`:** no message on any of the three versions. Both were still there after hydration.\n- **An element inserted between the page’s own elements:** the HTML mismatch error. React rebuilt the page, and the inserted element was gone afterwards.\n- **Text replaced**, the way a translation tool does it: the text mismatch error, and React put its own text back.",
+          "truncated": false,
+          "published_at": "2026-11-29T00:00:00Z"
+        },
+        {
+          "rank": 9,
+          "title": "How to fix RSC hydration mismatches in Next.js - LogRocket Blog",
+          "url": "https://blog.logrocket.com/how-fix-rsc-hydration-mismatches-next-js",
+          "snippet": "may be a third-party provider added near the top of the tree that reads `window`, `document`, `localStorage`, or `navigator` during initialization.\nAnalytics SDKs, feature flag providers, A/B testing tools, session replay tools, and personalization\n\n### 5. Browser extensions and CDN middleware\nSome hydration errors are not caused by your source code. Browser extensions, password managers, translation tools, and grammar tools can inject or restructure DOM nodes before React hydrates the page.\nCDN and edge middleware can also introduce mismatches if they rewrite HTML in transit. Historically, this included minification behavior that changed whitespace or markup. Today, look for custom transform rules, Workers, middleware, and response rewriting rather than assuming the CDN is the problem.\nReact 19 improved hydration behavior around some extension-injected nodes in `<head>` and `<body>`, so these issues are less noisy than they were in React 18. Still, extension-related errors can appear in monitoring, especially for users on older React versions or pages with fragile markup.\n\nTo diagnose extension and middleware issues:\n1. Reproduce in a clean browser profile with all extensions disabled\n2. Test the same route while bypassing the CDN\n3. Compare the raw server response with the live DOM\n4. Filter known extension signatures in your monitoring tool\nIf the mismatch only appears on `<html>` or `<body>`, suspect extension injection before auditing every component in the page.",
+          "truncated": false,
+          "published_at": "2026-07-02T13:00:31Z"
+        },
+        {
+          "rank": 10,
+          "title": "Fix: Hydration failed because the initial UI does not match what was rendered on the server (Next.js)",
+          "url": "https://fixdevs.com/blog/nextjs-hydration-failed",
+          "snippet": "The core rule is: **the first client render must produce identical HTML to what the server rendered.** Any difference, different text, different elements, different attributes, different nesting, is a mismatch.\n\n3. Something modifies the DOM between server render and hydration (browser extensions, third-party scripts).\n\n## Fix 2: Browser Extensions Modifying the DOM\nBrowser extensions like Grammarly, LastPass, Google Translate, ad blockers, and dark mode extensions inject elements into the DOM after the server HTML is loaded but before React hydrates. React sees extra nodes it didn’t render and throws a mismatch error.\n**How to confirm:** Open the page in an incognito window with all extensions disabled. If the error disappears, an extension is the cause.\n**Fix, suppress the warning on the affected element:**\n```\n<body suppressHydrationWarning>\n{children}\n</body>\n```\nThis tells React to skip the hydration check for that element’s direct content. It does **not** suppress warnings for the entire subtree, only for that specific node’s text content and attributes.\nFor elements you know extensions will modify (like `<body>` or `<html>`), this is a safe workaround. In Next.js App Router, you can set this in your root layout:\n```\n// app/layout.js\nexport default function RootLayout({ children }) {\nreturn (\n<html lang=\"en\" suppressHydrationWarning>\n<body suppressHydrationWarning>{children}</body>\n</html>\n);\n}\n```",
+          "truncated": false,
+          "published_at": "2026-01-11T00:00:00Z"
+        }
+      ]
+    },
+    "perplexity": {
+      "provider": "perplexity",
+      "mode": "platypus_unified_cli",
+      "args_summary": [
+        "--provider-timeout",
+        "45",
+        "--provider",
+        "perplexity",
+        "--search",
+        "Next.js App Router hydration failed mismatch browser extension",
+        "--limit",
+        "10",
+        "--snippet_max_chars",
+        "1500"
+      ],
+      "status": "ok",
+      "http_status": 200,
+      "latency_ms": 2662,
+      "cli_ms": 3231,
+      "error": null,
+      "received": 10,
+      "filtered": 0,
+      "dropped_by_reason": {},
+      "duplicates": 0,
+      "accepted": 10,
+      "count": 10,
+      "time_mapping": {},
+      "items": [
+        {
+          "rank": 1,
+          "title": "Hydration mismatch caused by browser extension injecting DOM ...",
+          "url": "https://github.com/vercel/next.js/discussions/95632",
+          "snippet": "Hydration mismatch caused by browser extension injecting DOM before React hydration · vercel next.js · Discussion #95632 · GitHub\n1. 1 more breadcrumb items\n2. vercel\n3. next.js\n## Repository navigation\n# Hydration mismatch caused by browser extension injecting DOM before React hydration #95632\nUnanswered\ntalha959 asked this question in App Router\nHydration mismatch caused by browser extension injecting DOM before React hydration #95632\ntalha959\nJul 9, 2026 · 3 comments\n## talha959 Jul 9, 2026\nHi everyone,\nI'm seeing a hydration mismatch warning in a Next.js application, but after inspecting the React diff, it appears the mismatch is caused by a browser extension rather than my application code.\n### Environment\n- Next.js 16 (App Router)\n- React 19\n- Chrome\n### Error\n```\nHydration failed because the server rendered HTML didn't match the client.\nAs a result this tree will be regenerated on the client.\n```\n### React diff\n```\n<img\n- data-ai-detector-processed=\"true\"\n>\n- <div style={{ position: \"absolute\", top: \"4px\", right: \"4px\", zIndex: \"10000\" }}>\n```\nThe component itself is simply rendering a `next/image`:\n```\n<div className=\"relative aspect-[4/3] overflow-hidden\">\n<Image\nsrc={AUTH_HERO_IMAGE}\nalt=\"AQ Gimel cosmetics manufacturing\"\nfill\nclassName=\"object-cover\"\nsizes=\"(max-width: 1024px) 100vw, 50vw\"\n/>\n</div>\n```\nI don't use:\n- `window`\n- `localStorage`\n- `Date.now()`\n- `Math.random()`\nor any client-only branching during the initial render.\nThe extra attribute (`data-ai-dete",
+          "truncated": true,
+          "published_at": "2026-07-09"
+        },
+        {
+          "rank": 2,
+          "title": "How to fix RSC hydration mismatches in Next.js - LogRocket Blog",
+          "url": "https://blog.logrocket.com/how-fix-rsc-hydration-mismatches-next-js",
+          "snippet": "How to fix RSC hydration mismatches in Next.js - LogRocket Blog\n...\n# How to fix RSC hydration mismatches in Next.js\n...\nBrowser-only APIs accessed during render\n...\nBrowser extensions and CDN middleware\n...\n- A production debugging workflow - Step 1: Capture hydration errors before React hydrates\n- Step 2: Reproduce locally under production conditions\n...\nA hydration mismatch can force React to discard server-rendered HTML and re-render part of the UI, or even the whole root, on the client.\n...\nIn this guide, we’ll walk through why RSC hydration mismatches are difficult to debug, the most common root causes in Next.js App Router apps, and a production-focused workflow for finding and preventing them.\n|Problem|Why it happens|First thing to check|\n|--|--|--|\n|Browser-only APIs during render|Server and client produce different output|`window`, `document`, `localStorage`, `navigator`|\n|Date, time, and locale output|Server timezone differs from the user’s environment|`Date`, `Intl`, relative time helpers|\n|Auth or user-state rendering|Server renders logged-out UI, client renders logged-in UI|`cookies()`, session loading, static rendering|\n|Invalid HTML nesting|Browser repairs the DOM before React hydrates it|CMS HTML, `<div>` inside `<p>`, table markup|\n|Browser extensions or middleware|External code mutates HTML before hydration|Clean profile, CDN bypass, transform rules|\n|CSS-in-JS ordering|Server and client generate class names in different orders|styled-components, Emotion, s",
+          "truncated": true,
+          "published_at": "2026-07-02"
+        },
+        {
+          "rank": 3,
+          "title": "Text content does not match server-rendered HTML",
+          "url": "https://nextjs.org/docs/messages/react-hydration-error",
+          "snippet": "Text content does not match server-rendered HTML | Next.js\nUsing App Router\n...\nDocsErrorsText content does not match server-rendered HTML\n# Text content does not match server-rendered HTML\n## Why This Error Occurred\nWhile rendering your application, there was a difference between the React tree that was prerendered from the server and the React tree that was rendered during the first render in the browser (hydration).\nHydration is when React converts the prerendered HTML from the server into a fully interactive application by attaching event handlers.\n### Common Causes\nHydration errors can occur from:\n1. Incorrect nesting of HTML tags\n1.\n`<p>` nested in another `<p>` tag\n2.\n`<div>` nested in a `<p>` tag\n3.\n`<ul>` or `<ol>` nested in a `<p>` tag\n4.\nInteractive Content cannot be nested (`<a>` nested in a `<a>` tag, `<button>` nested in a `<button>` tag, etc.)\n2. Using checks like `typeof window !== 'undefined'` in your rendering logic\n3. Using browser-only APIs like `window` or `localStorage` in your rendering logic\n4. Using time-dependent APIs such as the `Date()` constructor in your rendering logic\n5. Browser extensions modifying the HTML\n6. Incorrectly configured CSS-in-JS libraries 1.\nEnsure your code is following our official examples\n7. Incorrectly configured Edge/CDN that attempts to modify the html response, such as Cloudflare Auto Minify\n## Possible Ways to Fix It\nEnsure that the component renders the same content on the server and during the initial client render.\nTh",
+          "truncated": true,
+          "published_at": null
+        },
+        {
+          "rank": 4,
+          "title": "Next.js Hydration Failed: Find the Real Mismatch, Not the Suppress Flag",
+          "url": "https://www.codewithkarani.com/blog/nextjs-hydration-failed-find-the-real-mismatch",
+          "snippet": "Next.js Hydration Failed: Find the Real Mismatch, Not the Suppress Flag\n...\n3. Web & JavaScript/\n4. Next.js Hydration Failed: Find the Real Mismatch, Not the Suppress Flag\n...\n# Next.js Hydration Failed: Find the Real Mismatch, Not the Suppress Flag\n...\nIt is React telling you that the HTML it received from the server and the tree it just built in the browser are different documents, and that it has thrown away your server render for that subtree and started again on the client.\n...\nfind the element, do not silence the error.\n- First, open the page in a private window with every browser extension disabled.\nIf the error disappears, an extension was mutating the DOM and there is nothing to fix in your code.\n- If it persists, compare **View Source** (the server HTML) against the **Elements** panel (the client DOM) at the element named in the overlay.\nThe diff is the bug.\n- The cause is almost always one of five: locale or time formatting, invalid HTML nesting, a `typeof window` branch, random or incrementing IDs, or reading `localStorage` during render.\n- `suppressHydrationWarning` is valid for exactly one case: an element whose own text or attribute legitimately differs, like a timestamp.\nIt works one level deep and does not fix structural mismatches.\n...\n```\nError: Hydration failed because the initial UI does not match what was rendered on the server.\nWarning: Text content did not match.\n...\nReact 19 era, which is Next.js 15 and later:\n```\nHydration failed because the server r",
+          "truncated": true,
+          "published_at": "2026-06-08"
+        },
+        {
+          "rank": 5,
+          "title": "Fixing Hydration Mismatch Errors in Next.js App Router",
+          "url": "https://www.t-verge.com/post/hydration-mismatch-nextjs-app-router",
+          "snippet": "# Fixing Hydration Mismatch Errors in Next.js App Router\n...\n## Overcoming the \"Hydration Mismatch\" Nightmare in Next.js App Router\nIf you've shipped anything real with the Next.js App Router, you've almost certainly met this message in your terminal or browser console:\n> **Error: Hydration failed because the server rendered HTML didn't match the client.**\n...\n## What \"Hydration\" Actually Means in the App Router\nWhen you see a hydration error in an App Router project, the real cause is always inside a Client Component subtree: something that Client Component rendered on the server differs from what it renders during the browser's first pass.\n...\n## The Six Most Common Causes\n### 1. Browser-only APIs read during render\nThe classic cause.\n`window`, `document`, `localStorage`, `navigator`, and `matchMedia` don't exist on the server, so any component that reads them directly during render will produce different output in each environment.\n...\n### 4. Browser extensions mutating the DOM before React hydrates\nThis one isn't a bug in your code at all.\nExtensions like Grammarly, password managers, and dark-mode injectors insert attributes (`data-gr-ext-installed`, `data-new-gr-c-s-check-loaded`) or wrap elements directly in the rendered `<body>` *before* React has a chance to hydrate it.\nReact then sees attributes it never rendered and reports a mismatch on `<body>`.\n...\n## A Reliable Debugging Workflow\nBefore reaching for a fix, narrow the problem down methodically:\n1. **Reproduce wi",
+          "truncated": true,
+          "published_at": "2026-09-25"
+        },
+        {
+          "rank": 6,
+          "title": "Fixing Next.js Hydration Failed Errors Caused by Chrome Extensions",
+          "url": "https://www.omniseotools.com/recipes/nextjs-hydration-mismatch-browser-extension",
+          "snippet": "Fixing Next.js Hydration Failed Errors Caused by Chrome Extensions | OmniSEO Tools | OmniSEOTools\n...\n# Fixing Next.js Hydration Failed Errors Caused by Chrome Extensions\nEliminate React Hydration Error #418 and #423 in Next.js App Router triggered by Chrome browser extensions like Grammarly or password managers modifying DOM nodes before hydration.\n...\nBrowser extensions (Grammarly, password managers, dark mode extensions) inject custom attributes or HTML nodes into <body> before hydration completes, throwing React Hydration error #418 or #423.\n...\n```\nHydration failed because the initial UI does not match what was rendered on the server.\nWarning: Extra attributes from the server: data-new-gr-c-s-check-loaded, data-gr-ext-installed\n```\n...\n// suppressHydrationWarning on <html> and <body> ignores extension-injected attributes\n<html lang=\"en\" suppressHydrationWarning>\n<body\nsuppressHydrationWarning\n...\n>\n{children}\n</body>\n</html>\n);\n}\n```\n...\n### 1 1. Identify the Injected Extension Attributes\nInspect the browser developer console for warnings specifying injected attributes such as 'data-new-gr-c-s-check-loaded' (Grammarly), 'data-lastpass-root', or 'cz-shortcut-listen' (ColorZilla).\n### 2 2. Apply suppressHydrationWarning to Root <html> and <body>\nAdd suppressHydrationWarning to both <html> and <body> elements in app/layout.tsx.\nReact only suppresses warnings 1 level deep on these tags, allowing your internal UI tree to maintain strict validation.\n### 3 3. Isolate Client-Sid",
+          "truncated": true,
+          "published_at": "2026-09-01"
+        },
+        {
+          "rank": 7,
+          "title": "Fix Next.js hydration mismatch errors in the App Router (2026)",
+          "url": "https://insights.digitalcraft.llc/en/nextjs-hydration-mismatch-troubleshooting/",
+          "snippet": "Troubleshoot and fix React hydration mismatch errors in Next.js App Router: why \"use client\" still prerenders on the server, safe localStorage state, deterministic dates, ssr: false rules, and production verification.\n...\nA hydration mismatch happens when the HTML generated on the server does not match the React tree produced during the browser's first render.\nAs documented in the React `hydrateRoot` reference and the Next.js React hydration error guide, React expects the initial client render to produce output identical to the server-rendered DOM before attaching event listeners.\nTo fix a mismatch in the Next.js App Router:\n1. Ensure every component renders the exact same initial markup on both the server and the first browser pass.\n2. Move browser-only reads (`window`, `localStorage`, `navigator`, viewer timezone) into `useEffect` after keeping the initial state deterministic.\n3. Fix invalid HTML nesting, or isolate third-party browser widgets behind a Client Component using `next/dynamic` with `ssr: false`.\nDo not confuse a browser hydration mismatch with a production Server Component crash that displays an `error.digest` identifier—a digest means the server failed during rendering, whereas a hydration error means the server succeeded but the browser produced a different initial tree.\n...\nIn development, Next.js surfaces an overlay or console error such as:\n```\nHydration failed because the server rendered HTML didn't match the client.\n...\n| Symptom | Likely cause | How to ",
+          "truncated": true,
+          "published_at": "2026-10-18"
+        },
+        {
+          "rank": 8,
+          "title": "Fixing Next.js \"Hydration failed because the server rendered text didn't match the client\"",
+          "url": "https://rubankarthick.com/blog/fixing-next-js-hydration-failed-because-the-server-rendered-text-didn-t-match-th",
+          "snippet": "Fixing Next.js \"Hydration failed because the server rendered text didn't match the client\"\n...\n# Fixing Next.js \"Hydration failed because the server rendered text didn't match the client\"\nThe hydration error lists six possible causes and doesn't say which is yours.\nHere's how to read the diff, tell dates, localStorage, bad HTML nesting and browser extensions apart, and fix each one.\nTested on Next.js 16.5 and React 19.3.\n...\n- Cause 4: a browser extension\n...\nI reproduced the common causes in a fresh app (Next.js 16.5.3, React 19.3.1, App Router) and tested a fix for each.\n...\n## What you see\nWhat it means: the server sends finished HTML, then React runs your components again in the browser and expects to get the same result.\n...\n## Cause 4: a browser extension\nExtensions change the page before React loads.\nI simulated that with a script that edits the DOM first:\n- **An attribute added to** **`<body>`** **or** **`<html>`** gave a different message: \"A tree hydrated but some attributes of the server rendered HTML didn't match the client properties.\"\nThe diff showed `- data-gr-ext-installed=\"\"` under `<body>`.\n- **An element added inside my markup** gave the full \"Hydration failed\" error.\n- **An element added at the end of** **`<body>`** gave no error.\nThe tell is an attribute or element in the diff that isn't anywhere in your code.\nOpen the page in a private window, where extensions are usually off, and see if it goes away.\nYou can't fix your users' extensions.\nFor the attribu",
+          "truncated": true,
+          "published_at": "2026-12-18"
+        },
+        {
+          "rank": 9,
+          "title": "nextjs-hydration-debug-playbook/causes/browser-extensions.md at main · LaureanoPacheco/nextjs-hydration-debug-playbook",
+          "url": "https://github.com/LaureanoPacheco/nextjs-hydration-debug-playbook/blob/main/causes/browser-extensions.md",
+          "snippet": "# Browser extensions modifying HTML\n## The problem\nSome hydration warnings are not caused by your app.\nThey happen because a browser extension modifies the DOM before React hydrates.\n...\n- password managers adding attributes or buttons;\n- grammar/spell tools adding spans;\n- translation extensions changing text;\n- crypto wallet extensions injecting scripts or attributes;\n- accessibility tools altering markup.\n## Signature\n- The mismatch includes unknown attributes on `<html>`, `<body>` or form inputs.\n...\n## Debug method\n1. Reproduce in a normal browser window.\n2. Reproduce in incognito/private mode with extensions disabled.\n3. Compare the DOM attributes in DevTools.\n4. Check whether the server response contains those attributes.\n5. If not, document the extension as the cause.",
+          "truncated": false,
+          "published_at": "2026-05-26"
+        },
+        {
+          "rank": 10,
+          "title": "Next.js 15.0.3. Hydration failed because the server rendered HTML didn't match the client - Stack Overflow",
+          "url": "https://stackoverflow.com/questions/79244952/next-js-15-0-3-hydration-failed-because-the-server-rendered-html-didnt-match-t",
+          "snippet": "Next.js 15.0.3.\nHydration failed because the server rendered HTML didn't match the client - Stack Overflow\n1. ### current community\n# Next.js 15.0.3. Hydration failed because the server rendered HTML didn't match the client\n...\nI created the project with `npx create-next-app@latest./` When starting the project, there is an error \"Hydration failed because the server rendered HTML didn't match the client.\nAs a result this tree will be regenerated on the client.\nThis can happen if a SSR-ed Client Component used\".\n...\nWould you like to use App Router?\n...\nWell, the error was given due to the VPN extension.\nThe VPN itself wasn't enabled, but the error still appeared...\nI just disabled this extension and everything works as it should.\n...\nTry the localhost in incognito mode.\n...\nIn my case it was colorzilla extension, i had no errors anymore after I disabled it\n...\nNo need to remove extensions ...\nin `layout.tsx` add `suppressHydrationWarning` like in the code below and the error will disappear:\n```\nreturn (\n<html lang='en' suppressHydrationWarning>\n```\n...\nIn my case it was `Darker Reader` extension, I think any extension effect in DOM can lead to this issue\n...\nI fixed it by deleting the Grammarly extension from my browser.\nThe error message no longer shows up.\n...\nChanging `<body>{children}</body>` to `<body><main>{children}</main></body>` works for me.\nNo need to disable any browser extension.\n...\nadd suppressHydrationWarning={true} to the body in your root layout.\nThis will su",
+          "truncated": true,
+          "published_at": "2024-12-02"
+        }
+      ]
+    },
+    "tavily": {
+      "provider": "tavily",
+      "mode": "platypus_unified_cli",
+      "args_summary": [
+        "--provider-timeout",
+        "45",
+        "--provider",
+        "tavily",
+        "--search",
+        "Next.js App Router hydration failed mismatch browser extension",
+        "--limit",
+        "10",
+        "--snippet_max_chars",
+        "1500"
+      ],
+      "status": "ok",
+      "http_status": 200,
+      "latency_ms": 2753,
+      "cli_ms": 3528,
+      "error": null,
+      "received": 10,
+      "filtered": 0,
+      "dropped_by_reason": {},
+      "duplicates": 0,
+      "accepted": 10,
+      "count": 10,
+      "time_mapping": {},
+      "items": [
+        {
+          "rank": 1,
+          "title": "Debugging Hydration Mismatches in the Next.js App Router - DEV Community",
+          "url": "https://dev.to/ahmed_mahmoud360/debugging-hydration-mismatches-in-the-nextjs-app-router-1em6",
+          "snippet": "# How do I render a client-only value without a mismatch?\n`const isWide = useSyncExternalStore( subscribe, () => window.matchMedia('(min-width: 1024px)').matches, // client () => false // server snapshot );`\n\nSupplying that server value is what keeps hydration consistent. For a component that can never render on the server, `next/dynamic` with `ssr: false` skips server rendering entirely.\n\n## Why do browser extensions cause hydration errors on `<body>`?\n\nBrowser extensions cause hydration errors by mutating the DOM before React hydrates. [...] Grammarly injects `data-gramm` attributes, password managers add wrappers, and dark-mode extensions rewrite inline styles on `<html>` and `<body>`. The server sent clean markup; by the time React hydrates, the DOM carries extra attributes, so they mismatch. Because you cannot control the user's extensions, the accepted fix is `suppressHydrationWarning` on the `<html>` and `<body>` elements in your root layout, which the Next.js documentation recommends. [...] \n# FAQ\nQ: Can `useEffect` cause a hydration mismatch?  \nA: No. `useEffect` runs after hydration, so state you set inside it cannot affect the first render React compares against the server HTML. That is why the mounted-flag pattern is safe.\n\nQ: How do I find which component is mismatching?  \nA: Read the React 19 development console diff, which names the element and shows the differing text. If you suspect an extension, reproduce in an incognito window with extensions disabled.",
+          "truncated": false,
+          "published_at": null
+        },
+        {
+          "rank": 2,
+          "title": "Next.js App Router の Hydration エラー、原因は ColorZilla 4.1 が body に注入する `cz-shortcut-listen` 属性だった #React - Qiita",
+          "url": "https://qiita.com/kashi-j/items/f8e20c4254975d59bdb3",
+          "snippet": "# Next.js App Router の Hydration エラー、原因は ColorZilla 4.1 が body に注入する \\`cz-shortcut-listen\\` 属性だった\n- React\n- Next.js\n- chrome拡張機能\n- AppRouter\n- hydration\n3\n\nLast updated at 2026-06-07Posted at 2026-06-07\n\n## 結論\n\nNext.js App Router で `body` タグに身に覚えのない `cz-shortcut-listen=\"true\"` が混入して Hydration mismatch が出ている場合、原因はあなたのコードではなく ブラウザ拡張機能 ColorZilla です。対処は `src/app/layout.tsx` の `<body>` に `suppressHydrationWarning` を 1 行付けるだけで済みます。 [...] \n## エラーメッセージと差分\n着目すべきは `cz-shortcut-listen=\"true\"` の 1 行です。自分が書いた `layout.tsx` のどこにも存在しない属性が、クライアント側にだけ生えています。\n\n## なぜ「ブラウザ拡張」と判別できるのか\n\nHydration mismatch の主因は大きく分けて 5 パターンあります。\n1. `Date.now()` / `Math.random()` のようにサーバーとクライアントで値が変わる式\n2. `window.innerWidth` などブラウザ専用 API への直アクセス\n3. ユーザーの locale 依存(`new Date().toLocaleString()` 等)\n4. `localStorage` を初回レンダーで読む(SSR では `null`、再 hydrate 後に値あり)\n5. ブラウザ拡張機能による属性注入(今回)\nこのうち 1〜4 は自分の書いたコードを読み返せば心当たりがあるはずです。一方、拡張機能ケースは次のような特徴で見分けがつきます。 [...] 裏返すと、最初の見分けとしては「差分に出た属性名で自分のコードを grep する」が手っ取り早い切り分け手段です。0 件ならまず拡張機能を疑って構いません。\n\n## 犯人を ColorZilla 4.1 に絞り込んだ手順\n\n「ブラウザ拡張のどれかが犯人」までは前章のチェックで分かります。ここからは特定の拡張に絞り込むまでの手順です。自分は次の順で進めました。\n\n### 1. シークレットモードで再現を確認\n\nChrome のシークレットウィンドウは、拡張機能がデフォルトで無効化された状態で立ち上がります。同じローカル開発環境を開いて Hydration エラーが 出なくなれば、原因が拡張機能であることが確定します。逆に出続けるなら、拡張機能以外の原因を疑う段階に戻る必要があります。",
+          "truncated": false,
+          "published_at": null
+        },
+        {
+          "rank": 3,
+          "title": "How We Debug Hydration Mismatches in the Next.js App Router",
+          "url": "https://www.devya.dev/blogs/debugging-hydration-mismatches-nextjs-app-router",
+          "snippet": "# How We Debug Hydration Mismatches in the Next.js App Router\n## Key takeaways\nThe most common causes are non-deterministic values such as Date.now() and Math.random(), browser-only APIs like localStorage and window read during render, invalid HTML nesting, and DOM changes injected by browser extensions.\n\nThe suppressHydrationWarning attribute is not a general fix; it silences the warning for a single element whose text is legitimately allowed to differ, such as a timestamp. [...] \n## Why do browser extensions cause hydration errors on the body element?\nGrammarly injects data-gramm attributes, password managers add wrappers, and dark-mode extensions rewrite inline styles on the html and body elements. The server sent clean markup, but by the time React hydrates the DOM carries extra attributes, so they mismatch. Because we cannot control a user's extensions, the accepted fix is to add suppressHydrationWarning to the html and body elements in the root layout, which the Next.js documentation recommends. [...] It is safe there because those elements carry no dynamic text of our own to protect.\n\n## How do we fix invalid HTML nesting mismatches?\n\nInvalid HTML nesting produces mismatches that look mysterious because the JSX appears correct. The browser silently repairs illegal nesting by moving or closing tags, so the DOM it builds no longer matches the tree React expects, and React reports a mismatch on an element the developer never touched.",
+          "truncated": false,
+          "published_at": null
+        },
+        {
+          "rank": 4,
+          "title": "Next.js 16 Hydration Mismatch Errors: Every Cause and Fix (App Router) | Lame Brown Dev",
+          "url": "https://lamebrown.dev/blog/nextjs-16-hydration-mismatch-errors",
+          "snippet": "# Next.js 16 Hydration Mismatch Errors: Every Cause and Fix (App Router)\n## Cause 1: Dates and times\nThe `suppressHydrationWarning` prop tells React to not warn about the mismatch on that specific element. Use it sparingly.\n\n## Cause 2: Math.random() and Date.now()\n\nAny value that is different on every render will cause a mismatch if it runs on both server and client.\n\n``// This breaks export default function Banner() { return <div id={`banner-${Math.random()}`} /> }``\n\nThe server generates one random number. The client generates another. Mismatch. [...] \n## Cause 6: Browser extensions\nThis is the one that drives people crazy. Grammarly, password managers, dark mode extensions, and ad blockers all inject HTML into your page. When React hydrates, it sees extra elements and throws a mismatch error.\n\nYou spend hours debugging your code and it is not your code at all. It is the user's browser extension.\n\nHow to tell: Open your app in incognito mode with all extensions disabled. If the error goes away, it is an extension. [...] Fix: There is no real fix for this one. You cannot control what extensions your users have installed. But you can suppress the warning on specific elements that extensions tend to modify:\n\n`<body suppressHydrationWarning> {children} </body>`\n\nThis tells React to not check the body's children for mismatches. It is a pragmatic choice. You lose some safety but you stop getting false positive errors from extensions.",
+          "truncated": false,
+          "published_at": null
+        },
+        {
+          "rank": 5,
+          "title": "Fixing Hydration Mismatch Errors in Next.js App Router | TVerge Tech",
+          "url": "https://tech-verge-v2-web.vercel.app/post/hydration-mismatch-nextjs-app-router",
+          "snippet": "# Overcoming the \"Hydration Mismatch\" Nightmare in Next.js App Router\n## What \"Hydration\" Actually Means in the App Router\nWhen you see a hydration error in an App Router project, the real cause is always inside a Client Component subtree: something that Client Component rendered on the server differs from what it renders during the browser's first pass.\n\nThat distinction matters because it tells you where to look first. If a mismatch appears somewhere in your tree, you can usually trace it upward until you hit the nearest `\"use client\"` boundary — that's your search area, not the whole page. [...] \n## The Six Most Common Causes\n### 4. Browser extensions mutating the DOM before React hydrates\nThis one isn't a bug in your code at all. Extensions like Grammarly, password managers, and dark-mode injectors insert attributes (`data-gr-ext-installed`, `data-new-gr-c-s-check-loaded`) or wrap elements directly in the rendered  before React has a chance to hydrate it. React then sees attributes it never rendered and reports a mismatch on . [...] \n### 5. Invalid HTML nesting\n```\n1. Reproduce with all browser extensions disabled, ideally in an incognito/private window. This immediately rules out (or confirms) cause #4.\n2. Read the diff in the error overlay and identify the exact element or text node that differs.\n3. Find the nearest \"use client\" boundary above the flagged component — that's your actual search radius, not the whole page.\n4. Search that subtree for the six patterns above ",
+          "truncated": true,
+          "published_at": null
+        },
+        {
+          "rank": 6,
+          "title": "Next.js Hydration Errors Explained and Fixed | McTaba Labs",
+          "url": "https://www.mctaba.com/kb/nextjs-hydration-error-fix",
+          "snippet": "# Next.js Hydration Errors Explained and Fixed\n## Cause 1: Browser extensions injecting elements\nFix: Test in an incognito window with extensions disabled. If the error disappears, a browser extension is the cause. You cannot control what extensions users install, but you can suppress the warning in development by confirming the mismatch is not from your code. In production, React handles this gracefully since version 18.3.\n\n## Cause 2: Invalid HTML nesting\n\nCertain HTML combinations are invalid: a\n\ninside another\n\n, a\n\n`, or a`",
+          "truncated": false,
+          "published_at": null
+        },
+        {
+          "rank": 7,
+          "title": "Next.js Hydration Failed: Find the Real Mismatch, Not the Suppress Flag",
+          "url": "https://www.codewithkarani.com/blog/nextjs-hydration-failed-find-the-real-mismatch",
+          "snippet": "# Next.js Hydration Failed: Find the Real Mismatch, Not the Suppress Flag\n- First, open the page in a private window with every browser extension disabled. If the error disappears, an extension was mutating the DOM and there is nothing to fix in your code.\n- If it persists, compare View Source (the server HTML) against the Elements panel (the client DOM) at the element named in the overlay. The diff is the bug. [...] \n## The five causes, and how to tell them apart\n| Cause | Tell | Fix |\n|---|---|---|\n| Date, time or number formatting | Mismatch is a date, currency or a \"3 minutes ago\" string | Format on the server with an explicit locale and timezone, or render the raw ISO value and format in `useEffect` |\n| Browser extension | Gone in a clean private window. Often an injected attribute such as a translator or colour picker adding attributes to `<body>` | Nothing in your code. Optionally `suppressHydrationWarning` on `<body>` | [...] \n## Finding the element\n### Step 1: Rule out extensions in ten seconds\nOpen the same URL in a private window with extensions disabled, or in a clean browser profile. If the error is gone, stop. A password manager, translator or accessibility extension mutated the DOM before React loaded, and no amount of code change will stop it. Ask any user reporting it which extensions they run.",
+          "truncated": false,
+          "published_at": null
+        },
+        {
+          "rank": 8,
+          "title": "Fix Next.js Hydration Errors in the App Router | Krapton",
+          "url": "https://www.krapton.com/blog/fix-nextjs-hydration-errors-in-app-router-a-2026-guide-697d14",
+          "snippet": "# Fix Next.js Hydration Errors in App Router:A Guide\n## Why Hydration Mismatches Occur in the App Router in 2026\n- Browser Extensions & External Scripts: Third-party browser extensions or scripts injected into the DOM by tools outside of your control can modify the HTML after it's received but before React hydrates. This is a common, often overlooked, source of subtle mismatches.",
+          "truncated": false,
+          "published_at": null
+        },
+        {
+          "rank": 9,
+          "title": "GitHub - naglaa77/Learn-next-js-15 · GitHub",
+          "url": "https://github.com/naglaa77/Learn-next-js-15",
+          "snippet": "# ## 🎬 Episode 05 - Solving Hydration Mismatch Caused by Browser Extensions in Next.js\nPart 1: Understanding the Problem 🎥\n\"So picture this:\nYou just created a fresh Next.js project, you open it in your browser, and boom — you get this error:\n\nHydration failed because the server rendered HTML didn't match the client.\n\n\\But wait… you haven't even written any code yet!\nWhat's going on?\n\nWell, the real problem isn't your code.\nIt's usually caused by a browser extension — things like ColorZilla, Grammarly, or even a password manager. [...] for more detail about hydration error : []\n\n##########################################################################\n\n## 🎬 Episode 06 – A Professional Fix for Hydration Mismatch in Next.js (Browser Extension Issue)\n\nIn the previous episode, we used `useEffect` to remove an unwanted attribute (`cz-shortcut-listen`) added by a browser extension like ColorZilla. This worked — but only after a page refresh because `useEffect` runs after hydration, and the mismatch had already occurred. [...] Server sends clean HTML without cz-shortcut-listen\n\nBrowser receives HTML and starts parsing\n\nColorZilla extension injects the attribute\n\nReact begins hydration, sees the attribute mismatch → error\n\nYour useEffect cleanup runs and removes the attribute\n\nError appears in console\n\nPage Refresh (no error):\n\nBrowser already has React hydrated in memory\n\nThe \"hard\" refresh doesn't trigger full rehydration\n\nYour",
+          "truncated": false,
+          "published_at": null
+        },
+        {
+          "rank": 10,
+          "title": "Next.js hydration failed: HTML mismatch",
+          "url": "https://vibecodefixes.com/fix/hydration-failed-nextjs",
+          "snippet": "# Hydration failed because the server rendered HTML didn't match the client\n## Likely causes\n- Invalid HTML nesting, e.g. `<div>` inside `<p>`, `<a>` inside `<a>`.\n- Using `window`, `localStorage` or `typeof window` checks while rendering.\n- Showing `new Date()`/random values during render.\n- Browser extensions changing the page. [...] \n\n## How to fix it, step by step\n1. Read the error; Next.js shows the mismatching element.\n2. Fix bad nesting (change the outer `<p>` to a `<div>`).\n3. Move browser-only code into `useEffect` so it runs after first render.\n4. For components that truly can't render on the server, load them with `dynamic(() => import('./X'), { ssr: false })`.\n5. Test in an incognito window to rule out extensions.\n## How to check it worked\n- Reload; the console shows no hydration warning.",
+          "truncated": false,
+          "published_at": null
+        }
+      ]
+    },
+    "zhihu": {
+      "provider": "zhihu",
+      "mode": "platypus_native_cli",
+      "args_summary": [
+        "--provider-timeout",
+        "90",
+        "search",
+        "zhihu",
+        "--query",
+        "Next.js App Router hydration failed mismatch browser extension"
+      ],
+      "status": "ok",
+      "latency_ms": 24631,
+      "cli_ms": 24631,
+      "error": null,
+      "model": "zhida-fast-1p5",
+      "usage": null,
+      "top_keys": [
+        "id",
+        "object",
+        "created",
+        "model",
+        "choices"
+      ],
+      "message_keys": [
+        "role",
+        "content"
+      ],
+      "content_length": 4469,
+      "reasoning_length": 0,
+      "inline_urls": [],
+      "content": "`Next.js App Router hydration failed mismatch browser extension` 通常表示：**服务端渲染出的 HTML 与浏览器 hydration 时看到的 DOM 不一致**。如果错误只在安装某些浏览器插件时出现，常见原因确实是扩展在 React 接管 DOM 前或接管过程中修改了页面。\n\n## 为什么会和 browser extension 有关\n\nHydration 要求两端初始 UI 一致：\n\n- 服务端输出一份 HTML；\n- 浏览器加载后，React 在客户端重新渲染并比对这份 DOM；\n- 如果插件改了 DOM、文本、属性或插入节点，React 就会发现“服务端 HTML / 当前 DOM / 客户端期望结果”对不上。\n\n常见干扰插件包括：\n\n- 翻译插件，例如 Google Translate、沉浸式翻译；\n- 广告拦截、隐私保护、反追踪插件；\n- 密码管理器、表单填充插件；\n- 暗黑模式 / 样式注入插件；\n- 客服、A/B 测试、营销脚本类扩展。\n\n插件可能造成：\n\n- 文本内容被替换；\n- `class`、`style`、`aria-*` 属性变化；\n- 自动插入或删除 DOM 节点；\n- 改写HTML 结构，例如非法嵌套被浏览器修正；\n- 注入 iframe、按钮、浮层、脚本节点。\n\n## 先判断是不是插件导致\n\n建议按这个顺序验证：\n\n1. 用无痕模式测试  \n   Chrome/Edge 无痕模式默认不启用大多数扩展。\n\n2. 禁用所有扩展后刷新  \n   如果错误消失，基本可确认是扩展干扰。\n\n3. 逐个启用扩展复现  \n   找到具体插件。\n\n4. 关闭翻译插件对当前站点的自动翻译  \n   尤其是中文、英文互译场景，非常容易改文本节点。\n\n5. 对比服务端 HTML 与浏览器 DOM  \n   可以看 `view-source` 或 `curl` 拿到的 HTML，再对比 DevTools Elements 里的 DOM。如果服务端 HTML 是 A，浏览器实际 DOM 变成了 B，就是浏览器或插件改过了结构。\n\n## 解决方式\n\n### 1. 如果只是用户插件问题：可提示用户关闭插件\n\n如果问题只在特定用户环境复现，且你的代码本身没有不确定性渲染，通常不需要为了所有插件改架构。可以：\n\n- 在文档或错误提示中建议关闭翻译/广告拦截插件；\n- 对当前站点禁用自动翻译；\n- 排查是否与特定扩展冲突。\n\n### 2. 避免让插件过早改关键内容\n\n如果报错集中在某块 UI，可以尝试：\n\n- 给插件可能修改的容器加稳定结构；\n- 避免在 hydration 前对插件注入节点做服务端/客户端混合渲染；\n- 第三方脚本或插件容器放在 hydration 后再挂载。\n\n例如：\n\n```tsx\n'use client';\n\nimport { useEffect, useState } from 'react';\n\nexport function ClientOnly({ children }: { children: React.ReactNode }) {\n  const [mounted, setMounted] = useState(false);\n\n  useEffect(() => {\n    setMounted(true);\n  }, []);\n\n  if (!mounted) return null;\n\n  return <>{children}</>;\n}\n```\n\n使用：\n\n```tsx\n<ClientOnly>\n  <ThirdPartyWidget />\n</ClientOnly>\n```\n\n这样服务端不会渲染这部分内容，客户端 hydration 完成后再插入，减少和插件抢 DOM 的概率。\n\n### 3. 不要在 render 中读取浏览器环境\n\n即使问题表现为扩展触发，也应先排除 App Router 里常见的 hydration mismatch 根因：\n\n```tsx\n// 不推荐\nconst theme = localStorage.getItem('theme');\nconst width = window.innerWidth;\nconst now = new Date().toString();\nconst id = Math.random();\n```\n\n这些在服务端和客户端结果可能不同。应改为：\n\n```tsx\n'use client';\n\nimport { useEffect, useState } from 'react';\n\nexport function ThemeLabel() {\n  const [theme, setTheme] = useState<'light' | 'dark'>('light');\n\n  useEffect(() => {\n    const stored = localStorage.getItem('theme');\n    if (stored === 'dark' || stored === 'light') {\n      setTheme(stored);\n    }\n  }, []);\n\n  return <span>{theme}</span>;\n}\n```\n\n或者使用 `useSyncExternalStore` 给服务端和客户端提供不同 snapshot。\n\n### 4. 修正非法 HTML 嵌套\n\n浏览器会自动修正非法 HTML，导致服务端 HTML 与实际 DOM 不一致。例如：\n\n```tsx\n// 错误\n<p>\n  <div>内容</div>\n</p>\n```\n\n改成合法结构：\n\n```tsx\n<div>\n  <p>内容</p>\n</div>\n```\n\n表格也常见：\n\n```tsx\n// 错误\n<table>\n  <div>...</div>\n</table>\n```\n\n应改成：\n\n```tsx\n<table>\n  <tbody>\n    <tr>\n      <td>...</td>\n    </tr>\n  </tbody>\n</table>\n```\n\n### 5. 随机 ID 用 `useId`\n\n不要用 `Math.random()` 生成渲染期间的 ID：\n\n```tsx\n'use client';\n\nimport { useId } from 'react';\n\nexport function Field() {\n  const id = useId();\n\n  return (\n    <>\n      <label htmlFor={id}>Name</label>\n      <input id={id} />\n    </>\n  );\n}\n```\n\n### 6. 谨慎使用 `suppressHydrationWarning`\n\n`suppressHydrationWarning` 只适合非常局部、确定无害的差异，例如时间戳、浏览器扩展可能注入的单一文本节点。\n\n例如：\n\n```tsx\n<span suppressHydrationWarning>\n  {formattedTime}\n</span>\n```\n\n不建议直接加在根元素或大范围组件上，因为它可能掩盖真正的问题。\n\n## Next.js App Router 排查建议\n\n在 App Router 中，Client Component 也会先在服务端预渲染，然后在客户端 hydration。因此只要 Client Component 的初始渲染结果和服务端不一致，就会报错。\n\n排查时建议：\n\n1. 完整阅读控制台 diff  \n   看 `Server:` 和 `Client:` 差异，是文本、属性还是结构不一致。\n\n2. 无痕模式确认是否为扩展问题  \n   如果无痕模式正常，优先查扩展。\n\n3. 二分法注释组件  \n   先注释一半组件树，快速定位具体组件。\n\n4. 检查这些高发点：\n   - `window`\n   - `document`\n   - `localStorage` / `sessionStorage`\n   - `navigator.userAgent`\n   - `Date.now()` / `new Date()`\n   - `Math.random()`\n   - `useSearchParams`\n   - 主题切换\n   - 登录态\n   - 翻译插件修改文本\n   - 第三方脚本注入 DOM\n\n5. 用 `dynamic(..., { ssr: false })` 处理纯客户端组件  \n   例如：\n\n```tsx\nimport dynamic from 'next/dynamic';\n\nconst ClientWidget = dynamic(() => import('./ClientWidget'), {\n  ssr: false,\n});\n```\n\n注意：在 App Router 中，`ssr: false` 只能用于 Client Component，不能直接在 Server Component 里这样包。\n\n## 一个典型插件场景\n\n比如翻译插件把服务端 HTML 中的：\n\n```html\n<p>Hello world</p>\n```\n\n在浏览器里改成：\n\n```html\n<p>你好世界</p>\n```\n\nReact hydration 时客户端期望的是 `Hello world`，但当前 DOM 是 `你好世界`，就可能报：\n\n```txt\nHydration failed because the initial UI does not match what was rendered on the server.\nText content did not match.\nServer: \"Hello world\"\nClient: \"你好世界\"\n```\n\n这种就属于典型的扩展干扰。\n\n## 结论\n\n如果你的错误只在开启浏览器插件时出现，优先按插件处理：\n\n1. 无痕模式验证；\n2. 禁用翻译、广告拦截、暗黑模式、密码管理等扩展；\n3. 找到冲突插件后，对站点关闭该插件或让用户关闭；\n4. 对第三方插件注入区域使用客户端延迟挂载；\n5. 同时确认代码里没有 `window/localStorage/Date.now()/Math.random()` 等非确定性渲染。\n\n不要一上来就全局加 `suppressHydrationWarning`；它只能局部兜底，不能替代根因排查。",
+      "reasoning_content": "",
+      "raw_extra": {
+        "id": "chatcmpl-12e965ba-b674-4c44-950d-52ff2cc9510f",
+        "object": "chat.completion",
+        "created": 1798178153,
+        "model": "zhida-fast-1p5"
+      }
+    },
+    "doubao": {
+      "provider": "doubao",
+      "mode": "platypus_native_cli_image",
+      "args_summary": [
+        "--provider-timeout",
+        "45",
+        "search",
+        "doubao",
+        "--query",
+        "Next.js App Router hydration failed mismatch browser extension",
+        "--DocCount",
+        "10"
+      ],
+      "status": "ok",
+      "latency_ms": 14752,
+      "cli_ms": 14752,
+      "error": null,
+      "total_doc_count": 20,
+      "count": 10,
+      "items": [
+        {
+          "rank": 1,
+          "title": "Nextjs 使用 dayjs 时出现 Hydration 错误的解决记录 - 小但扑通",
+          "url": "https://heyijian.com/page/1/",
+          "site_name": null,
+          "published_at": null,
+          "image_url": "https://images.heyijian.com/zhuanzhuan/image-20250801104631798.png",
+          "image_width": 2086,
+          "image_height": 1472,
+          "image_alt": "image-20250801104631798",
+          "snippet_types": [
+            "text",
+            "image",
+            "text"
+          ],
+          "text_snippet": "Nextjs 使用 dayjs 时出现 Hydration 错误的解决记录\n发布于 2025年8月1日，分类：码农笔记JavaScript笔记，0 条评论\n码农笔记  Next.js\n在写星火艺坊月历组件的时候，为了方便进行日期的转化和处理，引入了dayjs工具，会出现如下报错： 这个错误意味着服务端渲染（SSR）输出的 HTML 与客户端 React 第一次渲染生成的 DOM 不一致，React 出于安全考虑会丢弃 SSR 内容，完全在客户端重新渲染，导致页面闪烁或布局突变。\n问题复现\n以一个日历组件为例，该组件在初次渲染时会读取 dayjs()、屏幕尺寸、鼠标位置等“动态值”：\n// 服务端渲染阶段：dayjs() => 基于服务器时区的当前日期\n// 客户端渲染阶段：dayjs() => 浏览器时区的当前日期\nconst [currentDate, setCurrentDate] = useState(dayjs());\nSSR 时 dayjs() 可能是 UTC+0，客户端可能是 UTC+8；\nuseIsPC()【这个是我写的hooks，根据视口宽度判断是否为pc】、window.innerWidth、Math.random() 等在两端会产生不同结果。\n因此，服务端渲染...",
+          "doc_keys": [
+            "Rank",
+            "Url",
+            "Title",
+            "Snippet",
+            "DocumentInfo"
+          ]
+        },
+        {
+          "rank": 2,
+          "title": "Next.js 15 RC | Next.js 框架",
+          "url": "https://nextjs.net.cn/blog/next-15",
+          "site_name": null,
+          "published_at": null,
+          "image_url": "https://nextjs.net.cn/_next/image?url=https%3A%2F%2Fh8DxKfmAPhn8O0p3.public.blob.vercel-storage.com%2Fstatic%2Fblog%2Fnext-15-rc%2Fhydration-error-before-light.png&w=2048&q=75",
+          "image_width": 1920,
+          "image_height": 1032,
+          "image_alt": "Hydration error message in Next.js 14.1",
+          "snippet_types": [
+            "text",
+            "image",
+            "text"
+          ],
+          "text_snippet": "...减少了开发者通过 Next.js 15，我们增加了对\nReact 编译器\n的支持。\n安装 babel-plugin-react-compiler\n终端\nnpm install babel-plugin-react-compiler\n然后，在 next.config.js  中添加 experimental.reactCompiler 选项\nnext.config.ts\nconst nextConfig = {\nexperimental: {\nreactCompiler: true,\n},\n};\nmodule.exports = nextConfig;\n可选地，您可以将编译器配置为以“选择加入”模式运行，如下所示\nnext.config.ts\nconst nextConfig = {\nexperimental: {\nreactCompiler: {\ncompilationMode: 'annotation',\n},\n},\n};\nmodule.exports = nextConfig;\n注意: React 编译器目前只能通过 Babel 插件在 Next.js 中使用，这可能会导致构建时间变慢。\n了解更多关于 React 编译器\n和可用的 Next.js 配置选项\n。\n水合错误改进\nNext.js 14.1 改进了错误消息和水合错误。Next.js 15 继续在此基础上进行改进，增加了改进的水合错误视图。水合错误现在会显示错误的源代码，并提供解决问题的建议。\n例如，这是 Next.js 14.1 中以前的水合错误消息 Next.js 15 RC 已将其改进为",
+          "doc_keys": [
+            "Rank",
+            "Url",
+            "Title",
+            "Snippet",
+            "DocumentInfo"
+          ]
+        },
+        {
+          "rank": 3,
+          "title": "Next.js 15 | Next.js 框架",
+          "url": "https://nextjs.net.cn/blog/next-15",
+          "site_name": null,
+          "published_at": null,
+          "image_url": "https://nextjs.net.cn/_next/image?url=https%3A%2F%2Fh8DxKfmAPhn8O0p3.public.blob.vercel-storage.com%2Fstatic%2Fblog%2Fnext-15-rc%2Fhydration-error-before-dark.png&w=2048&q=75",
+          "image_width": 1920,
+          "image_height": 1030,
+          "image_alt": "Hydration error message in Next.js 14.1",
+          "snippet_types": [
+            "image",
+            "text"
+          ],
+          "text_snippet": "Next.js 15 已将其改进为:|",
+          "doc_keys": [
+            "Rank",
+            "Url",
+            "Title",
+            "Snippet",
+            "DocumentInfo"
+          ]
+        },
+        {
+          "rank": 4,
+          "title": "Introduction to Next.js 15: What's New and the improvements!",
+          "url": "https://devarshi.dev/blog/intro-to-nextjs-fifteen-whats-new-and-improvements",
+          "site_name": null,
+          "published_at": null,
+          "image_url": "https://static.devarshi.dev/blog/HLS-WhatsNewAndTheImprovementsInNextjs15/nextjs-15-hydration-error.png",
+          "image_width": 1920,
+          "image_height": 1308,
+          "image_alt": "nextjs-15-hydration-error",
+          "snippet_types": [
+            "text",
+            "image",
+            "text"
+          ],
+          "text_snippet": "Turbopack Boost: Next.js 15's integration with Turbopack accelerates development server startup by up to 53%, providing faster feedback loops.\nHybrid Rendering: Partial prerendering combines static and dynamic content for quicker initial loads and improved user experience.\nEnhanced Caching: Optimized caching strategies reduce network requests, resulting in faster load times and predictable data fetching.\nDeveloper Experience (DX) Improvements\nNext.js 15 prioritizes the developer experience with several new tools and features:\nAsynchronous Request-Specific APIs : APIs for handling cookies, headers, and search parameters have been updated to support asynchronous operations. This change allows for cleaner code and enhances application responsiveness. New Debugging Tools : Enhanced error messages and stack traces make debugging more efficient, helping developers quickly identify and resolve issues.\nNew Form Component : A built-in form component simplifies form handling by eliminating the need for third-party libraries. It supports automatic validation, and progressive enhancement, ensuring that forms work even without JavaScript enabled.\nimport Form from \"next/form\";\n\nexport default function Page(\n) {\n  return (\n<Form action=\"/search\">\n\n      <input name=\"query\" />\n\n      <button type=\"submit\">Submit</button>\n    </Form>\n);\n}\nExperimental Authorization APIs : New APIs for handling authorization errors (forbidden and unauthorized) provide granular control over authentication processes...",
+          "doc_keys": [
+            "Rank",
+            "Url",
+            "Title",
+            "Snippet",
+            "DocumentInfo"
+          ]
+        },
+        {
+          "rank": 5,
+          "title": "Next.js 14.2",
+          "url": "https://nextjs.org/blog/next-14-2",
+          "site_name": null,
+          "published_at": null,
+          "image_url": "https://nextjs.org/_next/image?url=https%3A%2F%2Fh8DxKfmAPhn8O0p3.public.blob.vercel-storage.com%2Fstatic%2Fblog%2Fnext-14-2%2Ferror-overlay-after.png&w=2048&q=75",
+          "image_width": 2042,
+          "image_height": 1138,
+          "image_alt": "An example of the Next.js error overlay after version 14.2.",
+          "snippet_types": [
+            "text",
+            "image",
+            "text"
+          ],
+          "text_snippet": " Router and Pages Router, light and dark mode support, and clearer dev and build logs.\nFor example, React Hydration errors are a common source of confusion in our community. While we made improvements to help users pinpoint the source of hydration mismatches (see below), we're working with the React team to improve the underlying error messages and show the file name where the error occurred.\nBefore:\nAn example of the Next.js error overlay before version 14.2.\nAfter: An example of the Next.js error overlay after version 14.2.\nReact 19\nIn February, the React team announced the upcoming release of\nReact 19\n. To prepare for React 19, we're working on integrating the latest features and improvements into Next.js, and plan on releasing a major version to orchestrate these changes.\nNew features like",
+          "doc_keys": [
+            "Rank",
+            "Url",
+            "Title",
+            "Snippet",
+            "DocumentInfo"
+          ]
+        },
+        {
+          "rank": 6,
+          "title": "Next.js 15 RC | Next.js 框架",
+          "url": "https://nextjs.net.cn/blog/next-15",
+          "site_name": null,
+          "published_at": null,
+          "image_url": "https://nextjs.net.cn/_next/image?url=https%3A%2F%2Fh8DxKfmAPhn8O0p3.public.blob.vercel-storage.com%2Fstatic%2Fblog%2Fnext-15-rc%2Fhydration-error-after-light.png&w=1920&q=75",
+          "image_width": 1920,
+          "image_height": 1307,
+          "image_alt": "Hydration error message improved in Next.js 15 RC",
+          "snippet_types": [
+            "text",
+            "image",
+            "text"
+          ],
+          "text_snippet": "Next.js 15 RC 已将其改进为 缓存更新\nNext.js App Router 推出了有主见的缓存默认设置。这些设置旨在默认提供最高性能的选项，并可在需要时选择退出。\n根据您的反馈，我们重新评估了我们的\n缓存启发式\n及其与部分预渲染 (PPR) 等项目以及使用 fetch 的第三方库的交互方式。\n在 Next.js 15 中，我们将 fetch 请求、GET 路由处理器和客户端路由缓存的缓存默认设置从默认缓存更改为默认不缓存。如果您希望保留以前的行为，您可以继续选择缓存。\n我们将在未来几个月继续改进 Next.js 中的缓存，并将在 Next.js 15 GA 公告中分享更多详细信息。\nfetch 请求不再默认缓存\nNext.js 使用\nWeb fetch API\n缓存选项来配置服务器端 fetch 请求如何与框架的持久 HTTP 缓存交互。\nfetch('https://...', { cache: 'force-cache' | 'no-store' });\nno-store - 每次请求都从远程服务器获取资源，不更新缓存。\nforce-cache - 从缓存（如果存在）或远程服务器获取资源并更新缓存。\n在 Next.js 14 中，如果未提供 cache 选项，则默认使用 force-cache，除非使用了动态函数或动态配置选项。...",
+          "doc_keys": [
+            "Rank",
+            "Url",
+            "Title",
+            "Snippet",
+            "DocumentInfo"
+          ]
+        },
+        {
+          "rank": 7,
+          "title": "Blog",
+          "url": "https://loke.dev/blog",
+          "site_name": null,
+          "published_at": null,
+          "image_url": "https://cdn.sanity.io/images/l25uat4p/production/9a78c20beb59d3341b3363f87726130d0652ea4a-1408x768.png?rect=23,0,1363,768&w=600&h=338&q=72&auto=format",
+          "image_width": 600,
+          "image_height": 338,
+          "image_alt": "Header image for Next.js Hydration Error Fix: Solving Production Mismatches",
+          "snippet_types": [
+            "text",
+            "image",
+            "text"
+          ],
+          "text_snippet": "Blog\nArticles, guides, and thoughts on web development and technology April 21, 2026\nNext.js Hydration Error Fix: Solving Production Mismatches\nNeed a reliable nextjs hydration error fix? Learn to debug server vs client mismatches, fix build failures, and stop production-only crashes for good.\nNext.js\nReact\nWeb Performance\nDebugging",
+          "doc_keys": [
+            "Rank",
+            "Url",
+            "Title",
+            "Snippet",
+            "DocumentInfo"
+          ]
+        },
+        {
+          "rank": 8,
+          "title": "Fix \"Hydration Failed Because the Server Rendered HTML Didn't Match the Client\" in Next.js",
+          "url": "https://www.muhammadhuzaifa.com/blog/fix-nextjs-hydration-failed-server-rendered-html-didnt-match-client",
+          "site_name": null,
+          "published_at": null,
+          "image_url": "https://res.cloudinary.com/dawixsiq7/image/upload/v1783101460/wywrgtwepnlpvvdck0yv.png",
+          "image_width": 1672,
+          "image_height": 941,
+          "image_alt": "",
+          "snippet_types": [
+            "image"
+          ],
+          "text_snippet": "",
+          "doc_keys": [
+            "Rank",
+            "Url",
+            "Title",
+            "Snippet",
+            "DocumentInfo"
+          ]
+        },
+        {
+          "rank": 9,
+          "title": "Next.js 15 の Turbopack を使うとHydration failed エラーが発生する | WOZ",
+          "url": "https://world-of-zono.com/blog/4vRopzhAbnO9h2nIdTtREt",
+          "site_name": null,
+          "published_at": null,
+          "image_url": "https://images.ctfassets.net/gwzlwafe3hu0/4jtXkjFt6y1bh7NrMzj8B2/8a52410920ee4e807a9c5516994fe80f/Hydration_failed_.png",
+          "image_width": 2138,
+          "image_height": 1214,
+          "image_alt": "",
+          "snippet_types": [
+            "text",
+            "image",
+            "text"
+          ],
+          "text_snippet": "Tags\n開発\nNext.js\nReact\n久しぶりに個人開発をしようと思い Next.js 15 をインストールして実行したところ、何やらエラーが発生しました。 サーバー側でレンダリングされた内容とクライアント側の内容が一致しなかったとのことです。エラーメッセージにも書かれていますが、サーバー側で Date.now() や Math.random() を使用すると実行された時間や生成された乱数の値がクライアント側と異なってしまうためこのエラーが発生します。(結構やりがち)\nたしかに Date オブジェクトを使って日付処理を行なっていたのですが年度しか取得していないので齟齬が発生するはずがありません。ここからかな〜り苦戦して、ダメもとで Turbopack をオ...",
+          "doc_keys": [
+            "Rank",
+            "Url",
+            "Title",
+            "Snippet",
+            "DocumentInfo"
+          ]
+        },
+        {
+          "rank": 10,
+          "title": "3D website with NextJS and Spline",
+          "url": "https://www.nabendu.org/blog/nextjs-spline",
+          "site_name": null,
+          "published_at": null,
+          "image_url": "https://res.cloudinary.com/dxkxvfo2o/image/upload/v1784899118/spline/11_kuzijm.png",
+          "image_width": 1386,
+          "image_height": 1046,
+          "image_alt": "",
+          "snippet_types": [
+            "text",
+            "image",
+            "text"
+          ],
+          "text_snippet": "Testing the interactive widgets reveals a React hydration mismatch error in components/RoiCalculator.tsx, caused by annualSavings.toLocaleString()  formatting numbers differently on the server versus client. To fix this, attach a screenshot of the error to the AI Agent chat panel with the prompt: 'There is some issue in http://localhost:3000/ and the error is attached in the image'.",
+          "doc_keys": [
+            "Rank",
+            "Url",
+            "Title",
+            "Snippet",
+            "DocumentInfo"
+          ]
+        }
+      ],
+      "sample_first_doc": {
+        "Rank": 0,
+        "Url": "https://heyijian.com/page/1/",
+        "Title": "Nextjs 使用 dayjs 时出现 Hydration 错误的解决记录 - 小但扑通",
+        "Snippet": [
+          {
+            "Type": "text",
+            "Text": "Nextjs 使用 dayjs 时出现 Hydration 错误的解决记录\n发布于 2025年8月1日，分类：码农笔记JavaScript笔记，0 条评论\n码农笔记  Next.js\n在写星火艺坊月历组件的时候，为了方便进行日期的转化和处理，引入了dayjs工具，会出现如下报错："
+          },
+          {
+            "Type": "image",
+            "Image": {
+              "Width": 2086,
+              "Height": 1472,
+              "ImageUrl": "https://images.heyijian.com/zhuanzhuan/image-20250801104631798.png",
+              "Alt": "image-20250801104631798",
+              "ThumbnailUrl": {
+                "Tiny": "https://p11-volcsearch-d-sign.byteimg.com/labis/image/6779c9583a67aff73e58f61dd579b802~tplv-be4g95zd3a-112x112.jpeg?lk3s=feb11e32&x-expires=1803362143&x-signature=IhU1N09GoVJJqkYGl%2Br%2F%2FtTdWlY%3D",
+                "Small": "https://p26-volcsearch-d-sign.byteimg.com/labis/image/6779c9583a67aff73e58f61dd579b802~tplv-be4g95zd3a-224x224.jpeg?lk3s=feb11e32&x-expires=1803362143&x-signature=5HR6zXjRA6AMS94wZV6tQSgnet8%3D",
+                "Medium": "https://p11-volcsearch-d-sign.byteimg.com/labis/image/6779c9583a67aff73e58f61dd579b802~tplv-be4g95zd3a-448x448.jpeg?lk3s=feb11e32&x-expires=1803362143&x-signature=TLnb6Fu3nGZ%2B8TjhJw3u8um91Fs%3D",
+                "Large": "https://p26-volcsearch-d-sign.byteimg.com/labis/image/6779c9583a67aff73e58f61dd579b802~tplv-be4g95zd3a-896x896.jpeg?lk3s=feb11e32&x-expires=1803362143&x-signature=EGcRtn%2BnCGXmRkklF9Mb0MojCeI%3D"
+              }
+            }
+          },
+          {
+            "Type": "text",
+            "Text": "这个错误意味着服务端渲染（SSR）输出的 HTML 与客户端 React 第一次渲染生成的 DOM 不一致，React 出于安全考虑会丢弃 SSR 内容，完全在客户端重新渲染，导致页面闪烁或布局突变。\n问题复现\n以一个日历组件为例，该组件在初次渲染时会读取 dayjs()、屏幕尺寸、鼠标位置等“动态值”：\n// 服务端渲染阶段：dayjs() => 基于服务器时区的当前日期\n// 客户端渲染阶段：dayjs() => 浏览器时区的当前日期\nconst [currentDate, setCurrentDate] = useState(dayjs());\nSSR 时 dayjs() 可能是 UTC+0，客户端可能是 UTC+8；\nuseIsPC()【这个是我写的hooks，根据视口宽度判断是否为pc】、window.innerWidth、Math.random() 等在两端会产生不同结果。\n因此，服务端渲染..."
+          }
+        ],
+        "DocumentInfo": {
+          "ContentCharCount": 0,
+          "ContentTokenCount": 0,
+          "Filetype": "image",
+          "PublishTime": ""
+        }
+      }
+    }
+  }
+}

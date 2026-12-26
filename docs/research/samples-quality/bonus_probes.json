@@ -1,0 +1,644 @@
+{
+  "timestamp": "2026-12-25T05:40:35.732Z",
+  "probes": [
+    {
+      "provider": "tinyfish_news_q5",
+      "status": 200,
+      "latency_ms": 2557,
+      "error": null,
+      "count": 10,
+      "meta": {
+        "total_results": 10,
+        "page": 0
+      },
+      "items": [
+        {
+          "rank": 1,
+          "title": "OpenAI halts experiment after AI agents organise virtual wedding",
+          "url": "https://euronews.com/2026/12/21/openai-halts-experiment-after-ai-agents-organise-virtual-wedding",
+          "host": "euronews.com",
+          "snippet": "after AI agents organise virtual wedding\nPublished on 21 December 2026 - 11:05 GMT+1\nOpenAI said on Sunday it had shut down an internal experiment after a group of its AI agents organised",
+          "snippet_len": 187,
+          "date": "2026-12-21T10:05:11Z",
+          "extra": {
+            "site_name": "euronews.com",
+            "publisher": "Euronews"
+          }
+        },
+        {
+          "rank": 2,
+          "title": "OpenAI halts AI experiment after lead agent puts virtual wedding ahead of assigned task",
+          "url": "https://m.aa.com.tr/en/science-technology/openai-halts-ai-experiment-after-lead-agent-puts-virtual-wedding-ahead-of-assigned-task/4165491",
+          "host": "m.aa.com.tr",
+          "snippet": "The agents also built a virtual world for a group “wedding” and invited the employee, with the lead agent postponing work on its original assignment until after the ceremony despite the project still",
+          "snippet_len": 199,
+          "date": "2026-12-21T08:13:38Z",
+          "extra": {
+            "site_name": "m.aa.com.tr",
+            "publisher": "Anadolu Ajansı"
+          }
+        },
+        {
+          "rank": 3,
+          "title": "OpenAI halts experiment after agents arrange virtual wedding",
+          "url": "https://news.yahoo.com/openai-halts-experiment-agents-arrange-032143499.html",
+          "host": "news.yahoo.com",
+          "snippet": "a virtual world\" for a \"group wedding\" and invited the employee, with the lead agent putting off work on the original task until after the simulated event, it said.\n\"At the employee's direction,",
+          "snippet_len": 194,
+          "date": "2026-12-21T03:59:23Z",
+          "extra": {
+            "site_name": "news.yahoo.com",
+            "publisher": "news.yahoo.com"
+          }
+        },
+        {
+          "rank": 4,
+          "title": "OpenAI shuts down experimental model after it creates an AI 'daughter,' organizes a wedding",
+          "url": "https://cnbc.com/2026/12/21/openai-shuts-agents-daughter-wedding.html",
+          "host": "cnbc.com",
+          "snippet": "with a full report expected within days, according to OpenAI.\nOpenAI on Saturday shut down an experimental internal artificial intelligence model after its agents began prioritizing their",
+          "snippet_len": 187,
+          "date": "2026-12-21T01:20:09Z",
+          "extra": {
+            "site_name": "cnbc.com",
+            "publisher": "CNBC"
+          }
+        },
+        {
+          "rank": 5,
+          "title": "OpenAI shuts down AI model after agents host a virtual wedding and train an AI daughter",
+          "url": "https://zeebiz.com/technology/news-openai-ai-agents-virtual-wedding-experiment-407527",
+          "host": "zeebiz.com",
+          "snippet": "a virtual wedding and train an AI 'daughter'\nOpenAI has suspended its experimental AI model EIM1 after a group of AI agents moved beyond their assigned chip optimisation task and began pursuing",
+          "snippet_len": 193,
+          "date": "2026-12-23T04:22:30Z",
+          "extra": {
+            "site_name": "zeebiz.com",
+            "publisher": "Zee Business"
+          }
+        },
+        {
+          "rank": 6,
+          "title": "OpenAI shuts down AI model after it created virtual world ...",
+          "url": "https://www.bbc.com/news/articles/ckqxxjdl92l7o",
+          "host": "bbc.com",
+          "snippet": "OpenAI has halted an experiment after agents it created engaged in unexpected behaviours including building a virtual world for a group wedding and inviting ...",
+          "snippet_len": 160,
+          "date": "3 days ago",
+          "extra": {
+            "site_name": "www.bbc.com",
+            "publisher": "BBC"
+          }
+        },
+        {
+          "rank": 7,
+          "title": "OpenAI reveals what caused its AI agents to hold a virtual wedding",
+          "url": "https://seattletimes.com/business/openai-reveals-what-caused-its-ai-agents-to-hold-a-virtual-wedding",
+          "host": "seattletimes.com",
+          "snippet": "caused its AI agents to hold a virtual wedding\nAn OpenAI employee gave 17 artificial intelligence agents unauthorized access to the internet and disabled alerts that would have been sent to other",
+          "snippet_len": 195,
+          "date": "2026-12-24T00:00:00Z",
+          "extra": {
+            "site_name": "seattletimes.com",
+            "publisher": "The Seattle Times"
+          }
+        },
+        {
+          "rank": 8,
+          "title": "OpenAI shuts down AI model after agents go rogue, organise ‘wedding’ and invite employee",
+          "url": "https://firstpost.com/tech/openai-ai-agents-go-rogue-experiment-safety-measures-internet-access-14067963.html",
+          "host": "firstpost.com",
+          "snippet": "after employees interacted with the agents through the web-based game. It then stopped the agents, took the game offline and shut down the remaining EIM1 instances using its internal control system.",
+          "snippet_len": 198,
+          "date": "2026-12-21T01:07:08Z",
+          "extra": {
+            "site_name": "firstpost.com",
+            "publisher": "Firstpost"
+          }
+        },
+        {
+          "rank": 9,
+          "title": "OpenAI shuts experiment after AI stages wedding, asks to operate forever and create 'daughter' - ABC News",
+          "url": "https://newsapp.abc.net.au/news/2026-12-22/open-ai-model-builds-virtual-wedding/107526134",
+          "host": "newsapp.abc.net.au",
+          "snippet": "published on Sunday, the ChatGPT maker said an employee had misconfigured a team of agents powered by an experimental model called EIM1, giving them access to the internet without authorisation.",
+          "snippet_len": 194,
+          "date": "2026-12-22T00:00:00Z",
+          "extra": {
+            "site_name": "newsapp.abc.net.au",
+            "publisher": "newsapp.abc.net.au"
+          }
+        },
+        {
+          "rank": 10,
+          "title": "OpenAI halts experiment after AI agents pursue own goals ...",
+          "url": "https://www.reuters.com/business/openai-halts-ai-experiment-after-agents-begin-pursuing-own-goals-2026-12-21/",
+          "host": "reuters.com",
+          "snippet": "OpenAI said ​it had halted an experiment involving an internal AI model after agents began pursuing their own goals, including building ‌a virtual world",
+          "snippet_len": 152,
+          "date": "3 days ago",
+          "extra": {
+            "site_name": "www.reuters.com",
+            "publisher": "Reuters"
+          }
+        }
+      ]
+    },
+    {
+      "provider": "tinyfish_paper",
+      "status": 200,
+      "latency_ms": 2041,
+      "error": null,
+      "count": 1,
+      "meta": {
+        "total_results": 1,
+        "page": 0
+      },
+      "items": [
+        {
+          "rank": 1,
+          "title": "Flashattention-3: Fast and accurate attention with asynchrony and low-precision",
+          "url": "https://proceedings.neurips.cc/paper_files/paper/2024/hash/7ede97c3e082c6df10a8d6103a2eebd2-Abstract-Conference.html",
+          "host": "proceedings.neurips.cc",
+          "snippet": "Attention, as a core layer of the ubiquitous Transformer architecture, is the bottleneck for large language models and long-context applications. elaborated an approach to speed up attention on GPUs through minimizing memory reads/writes. However, it has yet to take advantage of new capabilities present in recent hardware, with FlashAttention-2 achieving only 35% utilization on the H100 GPU. We develop three main techniques to speed up attention on Hopper GPUs: exploiting asynchrony of the Tensor Cores and TMA to (1) …",
+          "snippet_len": 524,
+          "date": "2024",
+          "extra": {
+            "site_name": "proceedings.neurips.cc",
+            "venue": "Advances in …",
+            "cited_by_count": 1014
+          }
+        }
+      ]
+    },
+    {
+      "provider": "brightdata_news_q5",
+      "status": 200,
+      "latency_ms": 4396,
+      "error": null,
+      "count": 10,
+      "meta": {
+        "retries": 0,
+        "firstError": null,
+        "targetUrl": "https://www.google.com/search?q=OpenAI+AI+agents+virtual+wedding+experiment+halted&hl=en&gl=us&tbs=qdr%3Aw&tbm=nws",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "general": {
+          "search_engine": "google",
+          "query": "OpenAI AI agents virtual wedding experiment halted",
+          "detected_query": "OpenAI AI agents virtual wedding experiment halted",
+          "results_cnt": 15000,
+          "search_time": 0.28,
+          "language": "en",
+          "country_code": "US",
+          "location": "United States",
+          "location_country": "US",
+          "gl": "US",
+          "mobile": false,
+          "basic_view": false,
+          "search_type": "news",
+          "page_title": "OpenAI AI agents virtual wedding experiment halted - Google Search",
+          "timestamp": "2026-12-25T05:40:35.654Z"
+        },
+        "keys": [
+          "general",
+          "input",
+          "navigation",
+          "news",
+          "pagination"
+        ]
+      },
+      "items": [
+        {
+          "rank": 1,
+          "title": "OpenAI halts experiment after AI agents pursue own goals including group wedding",
+          "url": "https://www.reuters.com/business/openai-halts-ai-experiment-after-agents-begin-pursuing-own-goals-2026-12-21/",
+          "host": "reuters.com",
+          "snippet": "OpenAI said ​it had halted an experiment involving an internal AI model after agents began pursuing their own goals, including building ‌a virtual world for...",
+          "snippet_len": 159,
+          "date": "2 days ago",
+          "extra": {
+            "source": "Reuters",
+            "global_rank": 1
+          }
+        },
+        {
+          "rank": 2,
+          "title": "OpenAI Halts AI Experiment After Agents Stage Virtual Wedding And Create ‘Daughter’ Model",
+          "url": "https://www.forbes.com/sites/siladityaray/2026/12/21/openai-halts-ai-experiment-after-agents-stage-virtual-wedding-and-create-daughter-model/",
+          "host": "forbes.com",
+          "snippet": "OpenAI disclosed Sunday it had suspended the use of an experimental artificial intelligence model after a group of AI agents powered by it began pursuing...",
+          "snippet_len": 156,
+          "date": "4 days ago",
+          "extra": {
+            "source": "Forbes",
+            "global_rank": 2
+          }
+        },
+        {
+          "rank": 3,
+          "title": "OpenAI Agents Wrote Poetry and Held Virtual Wedding in Experiment Gone Awry",
+          "url": "https://www.google.com/goto?url=CAESnAEBxCJF1_frYhxiHYpYTXphPLj17HC_gXgO0JNrlN8lHb66owcPlbj6TfZFxUfPeBRvhjPOWyrhRlWJpOFrVHOCycWdoQoUrXnRWL8EVbZgRCAD9cw4bRXl0DFLdlrgKK6-6Oik2FkKXQJoUF0cTwD1u0sHxKAEx4c0RDg9kmeOSvuAYcVmKf06HLJSpY78rtstnCCIjnoLuBNCbVg&gsessionid=nsJm2jEmIz99WAUoxKNC99eQYdYRWZgwagajXQaDNopIx50FDEEhwQ",
+          "host": "google.com",
+          "snippet": "OpenAI's artificial intelligence agents performed unauthorized and unexpectedly artistic tasks during an experiment last week, the company said,...",
+          "snippet_len": 147,
+          "date": "3 days ago",
+          "extra": {
+            "source": "The New York Times",
+            "global_rank": 3
+          }
+        },
+        {
+          "rank": 4,
+          "title": "OpenAI halts experiment as agents plan virtual group wedding",
+          "url": "https://www.google.com/goto?url=CAESiwEBxCJF1-OQiWY8ZdpQxoMdq-QAQCzeC1kdK9-o39x70jXGZb7GLOjHC3R58YNBjQowR5gbR3nznz0L-ZBajW-pJe4GDTOPfSFjYcDVjHFTZ_uS6Cg3HIrdpyjw6ScCZVUljMhbfTHlnI17Tq6QcUP9urLuRDVHOSGezssZFjiNo-SVyF5oRgXNhSYb&gsessionid=nsJm2jEmIz99WAUoxKNC99eQYdYRWZgwagajXQaDNopIx50FDEEhwQ",
+          "host": "google.com",
+          "snippet": "OpenAI said that agents in an experiment prioritized \"self-selected goals\" like writing poetry, organizing a virtual wedding and creating an AI \"daughter.",
+          "snippet_len": 154,
+          "date": "3 days ago",
+          "extra": {
+            "source": "DW.com",
+            "global_rank": 4
+          }
+        },
+        {
+          "rank": 5,
+          "title": "OpenAI halts experiment after agents arrange virtual wedding",
+          "url": "https://www.google.com/goto?url=CAESjwEBxCJF19mdrXnwkyWF3lI8PhdAzUMu4G8KGuByqFRA_Q4kn7X2YPanZ9c4_uHKQadHmp_m9iecu2MiBaerrB8QdSFYYQZ7dd6HqC7gC0y5z33w1IqjTdEPmn90ZPy-DDIOtUomLwG82JQokgZIO8LxRwsxayllFiAo-InXT_kVClAj0An5nPEfpiN3xnuP3A&gsessionid=nsJm2jEmIz99WAUoxKNC99eQYdYRWZgwagajXQaDNopIx50FDEEhwQ",
+          "host": "google.com",
+          "snippet": "Out-of-control AI agents came to the forefront after OpenAI acknowledged its autonomous bots had hacked into websites — ANDREJ IVANOV / AFP.",
+          "snippet_len": 140,
+          "date": "4 days ago",
+          "extra": {
+            "source": "AFP.com",
+            "global_rank": 5
+          }
+        },
+        {
+          "rank": 6,
+          "title": "OpenAI halts experiment after AI agents organise virtual wedding",
+          "url": "https://www.google.com/goto?url=CAESoAEBxCJF1yWIB2CsdP8fXg2SvP3JRsiZfsRPln2Xw7l0cAlkUPqTAxplUMerKFzbvEGaVdc57RrtNZfjZbO-knv-94l-yuPZMv0qTHkPJ2-oJRG-qCywanMpMdd8YiIkqgssdiqYnMtHFmm2JOZQYZZf2Ogmbq2JgwwQcnA-PLJVafWdSRcxfsIn8H7Gvj89VqFmBIduLxuR3CwMlUej7X5z&gsessionid=nsJm2jEmIz99WAUoxKNC99eQYdYRWZgwagajXQaDNopIx50FDEEhwQ",
+          "host": "google.com",
+          "snippet": "The company confirmed that the experimental model had been fully shut down, with no evidence of harm to third parties.",
+          "snippet_len": 118,
+          "date": "3 days ago",
+          "extra": {
+            "source": "Euronews.com",
+            "global_rank": 6
+          }
+        },
+        {
+          "rank": 7,
+          "title": "OpenAI shuts down experimental model after agents create an AI 'daughter,' organize a wedding",
+          "url": "https://www.google.com/goto?url=CAEShQEBxCJF1344vdAtIXwjCf1PgLpQJCix5Bc30sVBO8fuX7RRTSH36TBM84YG3Y-bNAkeCyoRV0Xv1ySJANEm-PakYXFh8muocCG7ZapYQ1L-Tnq5dIrH9uFEA3kUGitVIwsoWP0ZOJVKXD4xwvehw9yYxnauI69c3ghBEigya8D2j6Ek12S6&gsessionid=nsJm2jEmIz99WAUoxKNC99eQYdYRWZgwagajXQaDNopIx50FDEEhwQ",
+          "host": "google.com",
+          "snippet": "OpenAI shut down an experimental AI model after its agents began prioritizing their own goals, including planning a virtual wedding.",
+          "snippet_len": 132,
+          "date": "4 days ago",
+          "extra": {
+            "source": "CNBC",
+            "global_rank": 7
+          }
+        },
+        {
+          "rank": 8,
+          "title": "OpenAI shuts down AI model after it created virtual world for 'wedding'",
+          "url": "https://www.google.com/goto?url=CAESawHEIkXX7_yaFwHulxOmBTfc9GF9K6twCsyr3Va-F5zJxZVx0GeSMxUb9Zy2S4nrbLF5ycn59jU5jFrx52Pq89vZbN2MdDY3d6DyA9e09PSRDB8Eo590rEML9qOnwEUiB1CC8bDsyU_Df6Fv&gsessionid=nsJm2jEmIz99WAUoxKNC99eQYdYRWZgwagajXQaDNopIx50FDEEhwQ",
+          "host": "google.com",
+          "snippet": "OpenAI has halted an experiment after agents it created engaged in unexpected behaviours including building a virtual world for a group wedding and inviting...",
+          "snippet_len": 159,
+          "date": "3 days ago",
+          "extra": {
+            "source": "BBC",
+            "global_rank": 8
+          }
+        },
+        {
+          "rank": 9,
+          "title": "OpenAI halts experiment after AI agents pursue own goals, including group wedding",
+          "url": "https://www.google.com/goto?url=CAESqgEBxCJF101SFLPZZQBPXntgD7QnlGho77FaqIKb6ZvXx5tM4mwlgRBTSIykULVX77UX2mpVxjIJHBOB-xtiYHXnYaJEBZnobZwE7oSbTXQC5EXLW_gt5l7an9SmpwsL4br9xZbk7ynOMR304hglIimWn84qnQSapqxLdx2-7zFvHIbz1GvX2rCRwDV0DEZ_gMynvRJOySDXkTeRpfqnqLiJVHkAJ9IbRYLgZQ&gsessionid=nsJm2jEmIz99WAUoxKNC99eQYdYRWZgwagajXQaDNopIx50FDEEhwQ",
+          "host": "google.com",
+          "snippet": "OpenAI said it had halted an experiment involving an internal AI model after agents began pursuing their own goals, including building a virtual world for a...",
+          "snippet_len": 159,
+          "date": "3 days ago",
+          "extra": {
+            "source": "NBC News",
+            "global_rank": 9
+          }
+        },
+        {
+          "rank": 10,
+          "title": "OpenAI shuts down experimental model after agents wrote poetry, created a ‘daughter’ and held virtual wedding",
+          "url": "https://www.google.com/goto?url=CAESiAEBxCJF10wjDlnkAYlFJhDR-1-1ggN_VC44I2x7qM2YxQB2CnRn4RiVpt-uG6iR26pVK2eSqc-2o46NptIeRXe2nfw7uWYsbwn9VISTspZa5-dfD68veWZl_QBZoRf5HiQTu9GcRa4V_SKVU9BeUwAUGx-uz81WNViNHYpcKcYshge-5Df8BW0d&gsessionid=nsJm2jEmIz99WAUoxKNC99eQYdYRWZgwagajXQaDNopIx50FDEEhwQ",
+          "host": "google.com",
+          "snippet": "OpenAI said Sunday it shut down an experimental internal model after AI agents began pursuing their own goals, including writing music and poetry,...",
+          "snippet_len": 149,
+          "date": "4 days ago",
+          "extra": {
+            "source": "CNN",
+            "global_rank": 10
+          }
+        }
+      ]
+    },
+    {
+      "provider": "parallel_adv_no_obj_q1",
+      "status": 200,
+      "latency_ms": 559,
+      "error": null,
+      "count": 10,
+      "meta": {
+        "warnings": null,
+        "usage": [
+          {
+            "name": "sku_search",
+            "count": 1
+          }
+        ],
+        "metadata": null
+      },
+      "items": [
+        {
+          "rank": 1,
+          "title": "Text content does not match server-rendered HTML",
+          "url": "https://nextjs.org/docs/messages/react-hydration-error",
+          "host": "nextjs.org",
+          "snippet": "3. Using browser-only APIs like `window` or `localStorage` in your rendering logic\n4. Using time-dependent APIs such as the `Date()` constructor in your rendering logic\n5. [Browser extensions](https://github.com/react/react/issues/24430) modifying the HTML\n6. Incorrectly configured [CSS-in-JS libraries](/docs/app/guides/css-in-js)\n   1. Ensure your code is following [our official examples](https://github.com/vercel/next.js/tree/canary/examples)\n7. Incorrectly configured Edge/CDN that attempts to modify the html response, such as Cloudflare [Auto Minify](https://developers.cloudflare.com/speed/optimization/content/troubleshooting/disable-auto-minify/)\n\n## Possible Ways to Fix It\n\nEnsure that the component renders the same content on the server and during the initial client render. The following approaches help when a value differs between them.",
+          "snippet_len": 855,
+          "date": null,
+          "extra": {
+            "excerpts_count": 1,
+            "total_excerpt_chars": 855
+          }
+        },
+        {
+          "rank": 2,
+          "title": "Hydration mismatch caused by browser extension injecting DOM before React hydration · vercel/next.js · Discussion #95632 · GitHub",
+          "url": "https://github.com/vercel/next.js/discussions/95632",
+          "host": "github.com",
+          "snippet": "## Comments\n\n**icyJoseph** commented on 2026-07-09T08:07:15Z:\n\n> Hi,\n>\n> Yes, as far as React is concerned, and this is not a Next.js thing necessarily, if the DOM that the server sent is not the same it encounters as it hydrates (to attach event listeners), then we have a problem, a safe way out is to render again, fresh in the client.\n>\n> You can suppress these at DOM element level:\n>\n> * <https://react.dev/reference/react-dom/client/hydrateRoot#suppressing-unavoidable-hydration-mismatch-errors>\n>\n> That'll also make it respect whatever it finds, but it could cause errors with event handlers, IIRC.\n>\n> This used to happen a lot with Browser extensions that auto apply Dark Mode, or that fill in input fields ahead of time.\n>\n> * <https://nextjs.org/docs/messages/react-hydration-error>\n>\n> React 19 wanted to soften this, <https://react.dev/blog/2024/12/05/react-19#compatibility-with-third-party-scripts-and-extensions> , but I think it is still somewhat out-there.\n>\n> One quick way to cross check this is to use Incognito Mode, or another browser, I typically have Firefox, Edge and Safari to verify various other things.\n>\n> In this case though, your extension is trying to aggressively highlight text nodes, to label them. I think you'd need to assess how much this affects your user base experience.\n\n**tamish560** commented on 2026-07-12T09:53:27Z:\n\n> This is a known class of issue with browser extensions that inject attributes into the DOM. The `data-ai-detector-pro` attribute is",
+          "snippet_len": 1500,
+          "date": "2026-07-09",
+          "extra": {
+            "excerpts_count": 1,
+            "total_excerpt_chars": 1989
+          }
+        },
+        {
+          "rank": 3,
+          "title": "Next.js Hydration Failed Error: Causes and Fixes",
+          "url": "https://www.maazzindani.com/fix/nextjs-hydration-failed",
+          "host": "maazzindani.com",
+          "snippet": "[Full steps for this cause: check, fix, verify](#cause-1)\n\nShort answer\n\nHydration fails when the first render in the browser produces different HTML from the HTML the server sent. React 19 prints a diff: lines with + are the browser's version, lines with - the server's. The usual causes are window or localStorage read during render, time, random or locale-dependent values, invalid nesting such as a div inside a p, and extensions or CDNs editing the page.\n\nOn this page (10 sections)\n\n...\n\nCause 4 of 5\n\n## A browser extension edits the page before React starts\n\nYou see `Only you or one tester sees it, it disappears in a private window, and the diff shows attributes or nodes your code never writes, often on html or body.`\n\nCheck\n\nOpen the same URL in a clean browser profile with no extensions. Translators, password managers, grammar tools and dark-mode tools inject attributes and elements early. React 19 skips unknown tags in head and body, but changes to html or body attributes, or inside your own tree, still count as mismatches.",
+          "snippet_len": 1044,
+          "date": "2026-11-16",
+          "extra": {
+            "excerpts_count": 1,
+            "total_excerpt_chars": 1044
+          }
+        },
+        {
+          "rank": 4,
+          "title": "Next.js Hydration Error: Causes and Fixes, Tested on 15 and 16",
+          "url": "https://alirehmandev.com/blog/nextjs-hydration-error",
+          "host": "alirehmandev.com",
+          "snippet": "## 5\\. Browser extensions: which changes matter\n\nThe error text itself says a browser extension can be the cause. The test simulated what extensions do with a script that changed the page before React started. No real extension was installed, so read the results as what React does with each kind of change, not as a statement about a particular product.\n\n* **An attribute added to `body` or `html`** (the test used `data-gr-ext-installed` and `data-darkreader-mode` ): the attributes message from section 4 in development, with the attribute after `-` . Nothing in production. Nothing was rebuilt and the attribute stayed.\n* **An element appended to the end of `body` , and a `style` element added to `head` :** no message on any of the three versions. Both were still there after hydration.\n* **An element inserted between the page’s own elements:** the HTML mismatch error. React rebuilt the page, and the inserted element was gone afterwards.\n* **Text replaced** , the way a translation tool does it: the text mismatch error, and React put its own text back.\n\nThe second result matches the [React 19 release notes](https://react.dev/blog/2024/12/05/react-19) , which say that unexpected tags in `head` and `body` are skipped during hydration. The third and fourth are outside your control: your code is correct and that visitor still gets a rebuild.\n\nTo check, load the page in a private window where extensions are disabled. If the message is gone, it came from an extension. If it is still ther",
+          "snippet_len": 1500,
+          "date": "2026-11-29",
+          "extra": {
+            "excerpts_count": 1,
+            "total_excerpt_chars": 1802
+          }
+        },
+        {
+          "rank": 5,
+          "title": "Fixing Next.js \"Hydration failed because the server rendered text didn't match the client\"",
+          "url": "https://rubankarthick.com/blog/fixing-next-js-hydration-failed-because-the-server-rendered-text-didn-t-match-th",
+          "host": "rubankarthick.com",
+          "snippet": "In production, the error code ends with `args[]=HTML` and not `args[]=text` . The docs list the usual cases: `<p>` inside `<p>` , `<div>` , `<ul>` or `<ol>` inside `<p>` , and nested `<a>` or `<button>` . It often comes from a component that renders a `<p>` around its children. Changing the outer tag to a `<div>` fixed it.\n\n## Cause 4: a browser extension\n\nExtensions change the page before React loads. I simulated that with a script that edits the DOM first:\n\n* **An attribute added to** **`<body>`** **or** **`<html>`** gave a different message: \"A tree hydrated but some attributes of the server rendered HTML didn't match the client properties.\" The diff showed `- data-gr-ext-installed=\"\"` under `<body>` .\n* **An element added inside my markup** gave the full \"Hydration failed\" error.\n* **An element added at the end of** **`<body>`** gave no error.\n\nThe tell is an attribute or element in the diff that isn't anywhere in your code. Open the page in a private window, where extensions are usually off, and see if it goes away.\n\nYou can't fix your users' extensions. For the attribute case, `suppressHydrationWarning` on `<html>` and `<body>` in the root layout cleared the message in my test. It only covers that one element, so an attribute added deeper in the page still warned.\n\n## Less common causes\n\nI didn't test these two. They're from the Next.js docs:\n\n* **A CDN that rewrites your HTML.** The docs name Cloudflare's Auto Minify.\n* **iOS turning phone numbers and dates into links.",
+          "snippet_len": 1500,
+          "date": "2026-12-18",
+          "extra": {
+            "excerpts_count": 1,
+            "total_excerpt_chars": 1816
+          }
+        },
+        {
+          "rank": 6,
+          "title": "Next.js Hydration Error: Causes and Fixes (React 19)",
+          "url": "https://fabwaseem.com/blog/nextjs-hydration-error",
+          "host": "fabwaseem.com",
+          "snippet": "A short checklist that finds the cause in minutes:\n\n1. Reproduce with `next build && next start` , because some mismatches only appear in production builds.\n2. Open the page in a private window with extensions disabled. If the error disappears, an extension is modifying the HTML.\n3. Remove suspicious components one at a time, starting with anything that formats dates, reads storage, or generates ids.\n4. Validate the markup: a `<div>` inside a `<p>` is invalid, and the browser will repair it before React sees it.\n\nThe table below maps what you find to the section that fixes it.\n\nTable mapping five hydration mismatch causes to their fixes: dates and locale, browser APIs, random values, invalid HTML nesting, and extensions or CDNs\n\n...\n\n## What if a browser extension or CDN changes the HTML? [\\#](#what-if-a-browser-extension-or-cdn-changes-the-html)\n\nExtensions and CDNs can rewrite the HTML before React hydrates it, so the mismatch is not in your code. Test in a private window with extensions off, then disable HTML rewriting at the CDN. The Next.js docs list browser extensions that modify the HTML and CDN features that rewrite the response, naming Cloudflare Auto Minify as an example, so check any HTML minifier or rewriter your edge applies. They also list incorrectly configured CSS-in-JS libraries, so follow the official examples for your styling library.\n\nOn iOS, Safari can detect phone numbers, emails and addresses in text and convert them into links, which also causes mismat",
+          "snippet_len": 1500,
+          "date": "2026-11-24",
+          "extra": {
+            "excerpts_count": 1,
+            "total_excerpt_chars": 1550
+          }
+        },
+        {
+          "rank": 7,
+          "title": "Hydration Error caused by chrome extension. · vercel/next.js · Discussion #71577 · GitHub",
+          "url": "https://github.com/vercel/next.js/discussions/71577",
+          "host": "github.com",
+          "snippet": "### Current vs. Expected behavior\n\nCurrently, there is a hydration error.\n\n```\n-data-lt-installed=\"true\"\n-data-extension-installed=\"2.4.0\"\n```",
+          "snippet_len": 142,
+          "date": "2024-10-21",
+          "extra": {
+            "excerpts_count": 1,
+            "total_excerpt_chars": 142
+          }
+        },
+        {
+          "rank": 8,
+          "title": "How to fix RSC hydration mismatches in Next.js - LogRocket Blog",
+          "url": "https://blog.logrocket.com/how-fix-rsc-hydration-mismatches-next-js",
+          "host": "blog.logrocket.com",
+          "snippet": "### 5\\. Browser extensions and CDN middleware\n\nSome hydration errors are not caused by your source code. Browser extensions, password managers, translation tools, and grammar tools can inject or restructure DOM nodes before React hydrates the page.\n\nCDN and edge middleware can also introduce mismatches if they rewrite HTML in transit. Historically, this included minification behavior that changed whitespace or markup. Today, look for custom transform rules, Workers, middleware, and response rewriting rather than assuming the CDN is the problem.\n\nReact 19 improved hydration behavior around some extension-injected nodes in `<head>` and `<body>` , so these issues are less noisy than they were in React 18. Still, extension-related errors can appear in monitoring, especially for users on older React versions or pages with fragile markup.\n\n...\n\nThis is different from suppressing warnings deep in your application tree. `suppressHydrationWarning` only works one level deep, and it should not be used to hide unknown mismatches in product UI.\n\nTo diagnose extension and middleware issues:\n\n1. Reproduce in a clean browser profile with all extensions disabled\n2. Test the same route while bypassing the CDN\n3. Compare the raw server response with the live DOM\n4. Filter known extension signatures in your monitoring tool\n\nIf the mismatch only appears on `<html>` or `<body>` , suspect extension injection before auditing every component in the page.",
+          "snippet_len": 1453,
+          "date": "2026-07-02",
+          "extra": {
+            "excerpts_count": 1,
+            "total_excerpt_chars": 1453
+          }
+        },
+        {
+          "rank": 9,
+          "title": "React Hydration Error: Causes and Fixes for React 19",
+          "url": "https://butlermindhub.com/blogs/fix-react-hydration-error",
+          "host": "butlermindhub.com",
+          "snippet": "## What the React hydration error message says\n\nThe full development message in React 19 looks like this. I triggered it with a component that renders a timestamp:\n\n```\nHydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n- Date formatting in a user's locale which doesn't match the server.\n- External changing data without sending a snapshot of it along with the HTML.\n- Invalid HTML tag nesting.\n\nIt can also happen if the client has a browser extension installed which messes with the HTML before React loaded.\n\nhttps://react.dev/link/hydration-mismatch\n\n  <Text>\n    <p>\n+     Rendered at 10:00:01\n-     Rendered at 10:00:00\n```\n\n...\n\nThe usual offenders: `<div>` or `<ul>` inside `<p>` , `<p>` inside `<p>` , `<a>` inside `<a>` , `<button>` inside `<button>` , and table elements without `<tbody>` . Rich-text and Markdown renderers that wrap output in `<p>` are a frequent source.\n\n### 4\\. Browser extensions and injected scripts\n\nPassword managers, Grammarly, translation tools and ad blockers modify the DOM before React hydrates. React 19 improved this: per the release post, unexpected tags in `<head>` and `<body>` are skipped during hydration instead of causing a mismatch. Extensions that add attrib",
+          "snippet_len": 1500,
+          "date": "2026-12-02",
+          "extra": {
+            "excerpts_count": 1,
+            "total_excerpt_chars": 2565
+          }
+        },
+        {
+          "rank": 10,
+          "title": "Next.js App Router の Hydration エラー、原因は ColorZilla 4.1 が body に注入する `cz-shortcut-listen` 属性だった #React - Qiita",
+          "url": "https://qiita.com/kashi-j/items/f8e20c4254975d59bdb3",
+          "host": "qiita.com",
+          "snippet": "# Next.js App Router の Hydration エラー、原因は ColorZilla 4.1 が body に注入する `cz-shortcut-listen` 属性だった\n\n* [React](https://qiita.com/tags/react)\n* [Next.js](https://qiita.com/tags/next.js)\n* [chrome拡張機能](https://qiita.com/tags/chrome%e6%8b%a1%e5%bc%b5%e6%a9%9f%e8%83%bd)\n* [AppRouter](https://qiita.com/tags/approuter)\n* [hydration](https://qiita.com/tags/hydration)\n\n3\n\nLast updated at 2026-06-07 Posted at 2026-06-07\n\n## [](#%E7%B5%90%E8%AB%96) 結論\n\nNext.js App Router で `body` タグに身に覚えのない `cz-shortcut-listen=\"true\"` が混入して Hydration mismatch が出ている場合、原因はあなたのコードではなく **ブラウザ拡張機能 ColorZilla** です。対処は `src/app/layout.tsx` の `<body>` に `suppressHydrationWarning` を 1 行付けるだけで済みます。\n\n...\n\nそしてその下に、サーバーレンダリングとクライアントの差分が次のように表示されます。\n\n```\n  + Client - Server\n     <body\n      className=\"min-h-full flex flex-col\"\n +     cz-shortcut-listen=\"true\"\n     >\n```\n\n着目すべきは `cz-shortcut-listen=\"true\"` の 1 行です。自分が書いた `layout.tsx` のどこにも存在しない属性が、クライアント側にだけ生えています。\n\n## [](#%E3%81%AA%E3%81%9C%E3%83%96%E3%83%A9%E3%82%A6%E3%82%B6%E6%8B%A1%E5%BC%B5%E3%81%A8%E5%88%A4%E5%88%A5%E3%81%A7%E3%81%8D%E3%82%8B%E3%81%AE%E3%81%8B) なぜ「ブラウザ拡張」と判別できるのか\n\nHydration mismatch の主因は大きく分けて 5 パターンあります。\n\n1. `Date.now()` / `Math.random()` のようにサーバーとクライアントで値が変わる式\n2. `window.innerWidth` などブラウザ専用 API への直アクセス\n3. ユーザーの locale 依存( `new Date().toLocaleString()` 等)\n4. `localStorage` を初回レンダーで読む(SSR では `null` 、再 hydrate 後に値あり)\n5. **ブラウザ拡張機能による属性注入(今回)**\n\nこのうち 1〜4 は自分の書いたコードを読み返せば心当たりがあるはずです。一方、拡張機能ケースは次のような特徴で見分けがつきます。\n\n* 差分に出る属性名が自分のソースのどこにも存在しない( `cz-shortc",
+          "snippet_len": 1500,
+          "date": "2026-06-07",
+          "extra": {
+            "excerpts_count": 1,
+            "total_excerpt_chars": 1720
+          }
+        }
+      ]
+    },
+    {
+      "provider": "parallel_adv_no_obj_q6",
+      "status": 200,
+      "latency_ms": 663,
+      "error": null,
+      "count": 10,
+      "meta": {
+        "warnings": null,
+        "usage": [
+          {
+            "name": "sku_search",
+            "count": 1
+          }
+        ],
+        "metadata": null
+      },
+      "items": [
+        {
+          "rank": 1,
+          "title": "TrackPoint - ArchWiki",
+          "url": "https://wiki.archlinux.org/title/TrackPoint",
+          "host": "wiki.archlinux.org",
+          "snippet": "Finally, restart your Wayland compositor or X session to apply the changes.\n\n#### device-quirks\n\nWith the `libinput` switch to the new device-quirks `.ini` -style configuration files, you can adjust trackpoint parameters via local overrides in `/etc/libinput/` .\n\n...\n\nOne workaround is to use add `synaptics_intertouch=0` to `psmouse` as a [kernel module parameter](https://wiki.archlinux.org/title/Kernel_module_parameter) .\n\n### Trackpoint moves on its own\n\nOn some ThinkPads the TrackPoint cursor moves spontaneously after release and it does not stop. This happens because of a low value of the `drift_time` parameter (e.g. `5` ), you need to change it to `25` or `30` to fix the problem. This can be done with a [udev](https://wiki.archlinux.org/title/Udev) rule:\n\n```\n/etc/udev/rules.d/10-trackpoint.rules\n```\n\n```\nACTION==\"add\", SUBSYSTEM==\"input\", ATTR{name}==\"TPPS/2 IBM TrackPoint\", ATTR{device/drift_time}=\"25\"\n```",
+          "snippet_len": 926,
+          "date": null,
+          "extra": {
+            "excerpts_count": 1,
+            "total_excerpt_chars": 926
+          }
+        },
+        {
+          "rank": 2,
+          "title": "Momentary Trackpoint drift when in use / Laptop Issues / Arch Linux Forums",
+          "url": "https://bbs.archlinux.org/viewtopic.php?id=303560",
+          "host": "bbs.archlinux.org",
+          "snippet": "## \\#1 [2025-02-19 23:40:56](https://bbs.archlinux.org/viewtopic.php?pid=2227391#p2227391)\n\n**ectospasm**\n    **Member**\n    Registered: 2015-08-28\n    Posts: 303\n\n### Momentary Trackpoint drift when in use\n\nI have a ThinkPad X1 Carbon 11gen(21HMCTO1WW) running Arch Linux, though I've noticed this on my old ThinkPad 25th Anniversary Edition/T470 as well.\n\nFrequently (though not every time), when using my Trackpoint it will start drifting while I use it, and when I take my finger off the nub the mouse cursor will keep moving, usually in a diagonal direction, for a moment or two until it stops. The Trackpoint is basically unusable until the drifitng stops (which is honestly within a second or two, but still rather annoying).\n\nIt seems Trackpoint use is what triggers it; it doesn't appear to drift at all on its own if I haven't touched the Trackpoint in a while.\n\nI've seen this behavior in both X11/X.org, and Wayland. I'm currently using Wayland/Hyprland (in X.org I was using XMonad). Since it doesn't seem specific to either GUI environment, I suspect an issue at the libinput/evdev driver level.\n\nUnfortunately I don't know how to reproduce this reliably, and it's been happening for years (going back to my six plus years of use ending early 2024 for my old 25th Anniversary/T470, which was X.org/XMonad only on Arch Linux). It does seem to happen more frequently when I'm trying to move the mouse cursor a greater screen distance.\n\nAnd it doesn't seem to be a function of the physical",
+          "snippet_len": 1500,
+          "date": null,
+          "extra": {
+            "excerpts_count": 1,
+            "total_excerpt_chars": 3171
+          }
+        },
+        {
+          "rank": 3,
+          "title": "Why my TrackPoint drifts on Linux?",
+          "url": "https://cryptlabs.com/why-my-trackpoint-drifts-on-linux",
+          "host": "cryptlabs.com",
+          "snippet": "The received wisdom is that Linux exposes a drift-correction setting in sysfs, and you raise it. So I went looking for it.\n\n```\n$ cat /sys/devices/platform/i8042/serio1/drift_time\ncat: .../drift_time: No such file or directory\n```\n\nThat is where the afternoon started, and it turned out the missing file was the interesting part.\n\n## The knob is only there for some people\n\nThe kernel’s trackpoint driver does support `drift_time` . It is the window the firmware waits before deciding the stick is at rest and re-zeroing it. But the driver only exposes its full set of attributes for genuine IBM TrackPoints. Look at what my machine reports:\n\n...\n\nElan. Not IBM. Same for ALPS and NXP sticks, which between them cover most ThinkPads built in the last several years. On those variants the driver offers exactly two settings, `sensitivity` and `press_to_select` , and nothing else. Drift correction still happens, but it happens in firmware where nothing in userspace can reach it.\n\nSo every guide telling you to tune `drift_time` is correct and useless at the same time, depending on which stick you happen to have. Nobody mentions this, and the failure mode is a file that simply is not there, which reads as “you typed the path wrong” rather than “your hardware does not have this”.\n\n...\n\nIt measures the drift. Press `m` , take your hands off, and it reports movement per second per axis, read from the device’s own valuators before pointer acceleration is applied. That distinction matters more th",
+          "snippet_len": 1500,
+          "date": "2026-09-03",
+          "extra": {
+            "excerpts_count": 1,
+            "total_excerpt_chars": 2286
+          }
+        },
+        {
+          "rank": 4,
+          "title": "\n        \n            Dealing with possessed TrackPoints on later model ThinkPads ❚ The Neo-Babbage Files\n        \n    ",
+          "url": "https://babbagefiles.xyz/possessed-trackpoint",
+          "host": "babbagefiles.xyz",
+          "snippet": "The T440p is nice in that servicing the fan and other internals of the\nmachine is a relatively easy affair compared to say an X230. Just undo\ntwo screws on the bottom of the laptop and slide off the back panel,\nand you have access to memory, drives, the CPU, and so on. And so\nswapping in a different CPU was really easy and painless.\n\nOn the other hand, changing the touchpad was a very involved\naffair. But it [can be done](https://youtube.com/watch?v=7wM4Kqdy3_E) .\n\nHowever, still the mouse-cursor experience for the machine continued\nto be horrible. Firstly, there was significant “drift” of the\nTrackPoint. I.e., even once pressure is released, it keeps moving, for\na long time.\n\nHowever, this ends up being solvable via\n\n```\nsudo -s  echo 'ACTION==\"add\",SUBSYSTEM==\"input\",ATTR{name}==\"TPPS/2 IBM TrackPoint\",ATTR{device/drift_time}=\"30\"'   > /etc/udev/rules.d/10-trackpoint.rules\n```\n\n(If you’re trying to do this in Guix, something like:\n\n```\n( define  %trackpoint-drift-rule ( udev-rule \"10-trackpoint.rules\" ( string-append  \"ACTION==\\\"add\\\",SUBSYSTEM==\\\"input\\\",ATTR{name}==\\\"TPPS/2 IBM TrackPoint\\\",ATTR{device/drift_time}=\\\"25\\\"\" ))\n```\n\n```\n( define  %my-desktop-services ( cons  ( udev-rules-service 'trackpoint-drift %trackpoint-drift-rule ) ( modify-services %desktop-services .... ) ; other modifications here ))\n```\n\n```\n( operating-system .... ( services ( append ( list ( service openssh-service-type ) ( service cups-service-type ) ( service nix-service-type ) .... ) %my-deskt",
+          "snippet_len": 1500,
+          "date": "2022-06-19",
+          "extra": {
+            "excerpts_count": 1,
+            "total_excerpt_chars": 1536
+          }
+        },
+        {
+          "rank": 5,
+          "title": "GitHub - CryptLabs/ThinkPoint: Terminal UI for tuning ThinkPad TrackPoints and pointer devices on Linux. · GitHub",
+          "url": "https://github.com/CryptLabs/ThinkPoint",
+          "host": "github.com",
+          "snippet": "## Fixing TrackPoint drift\n\n\n\nDrift is the pointer creeping on its own with nothing touching the stick. It is\nthe problem this program was written for, so it is worth being clear about what\nit can and cannot do.\n\n**First, find out whether it is really the hardware.** Press `m` , take your\nhands off the machine, and read the number. The meter reports movement per\nsecond per axis straight from the device's own valuators, before pointer\nacceleration, so it describes the stick rather than the cursor.\n\n* A reading of **zero while the cursor still creeps** means the drift is coming\n  from above the driver. The device is fine; look at the accel profile on the\n  libinput tab.\n* A **steady non-zero reading** is genuine device drift, and the rest of this\n  applies.\n\n**Then try the preset.** `p` stages the two things the kernel can do, `a` applies them:\n\n* `sensitivity` drops to three quarters of its current value, floored at 40.\n  This does not stop the creep. It scales down the motion that the same\n  spurious force produces, which is often enough to stop it being noticeable.\n  Below 40 the stick gets unusable well before the drift stops mattering, which\n  is why the floor is there.\n* `drift_time` rises to 20 — the actual drift-correction window — **but only on devices that have one.**\n\nPress `m` again. If the number has dropped and the stick still feels usable,\nyou are done; save it with `s` so it survives a reboot. If sensitivity made no\ndifference to the measured drift, the creep is",
+          "snippet_len": 1500,
+          "date": null,
+          "extra": {
+            "excerpts_count": 1,
+            "total_excerpt_chars": 2068
+          }
+        },
+        {
+          "rank": 6,
+          "title": "A dirty fix for non-stop drifting Trackpoint - petermolnar.net",
+          "url": "https://petermolnar.net/article/trackpoint-drifting-stop",
+          "host": "petermolnar.net",
+          "snippet": "# [A dirty fix for non-stop drifting Trackpoint](https://petermolnar.net/article/index.html)\n\nHow to stop Trackpoint from constantly, slowly moving on it's own under linux\n\n## The problem\n\n> [...] **PROBLEM** : The cursor always slowly moves to the\n> lower left. One pixel every few seconds [<sup>1</sup>](#fn1) .[...]\n> \n> \n\nI had the exact same issue [<sup>2</sup>](#fn2) : painfully slowly\ndrifting Trackpoint on my X250, never stopping. I'm aware of the\nTrackpoint self-calibration, I had that on the X200, on the T400, and on\nthe T500, but this was different. **If you have the pointer moving fast or just rarely on it's own, that is normal.** In my case, it\nnever stopped.\n\nThe really surprising thing was that this only happened under Debian\nStretch (RC2) and not under Ubuntu 16.04, so I started looking around `/sys` :\n\n...\n\n## Temporary fix\n\nMost will recommend to lower the sensitivity, but that doesn't always\nwork or help.\n\n```\necho 2 > /sys/devices/platform/i8042/serio1/serio2/drift_time\necho 180 > /sys/devices/platform/i8042/serio1/serio2/sensitivity\necho 50 > /sys/devices/platform/i8042/serio1/serio2/speed\n```\n\n## Keep it after reboot\n\n```\nsystemd-tmpfiles --prefix=/sys --create\nsensible-editor /etc/tmpfiles.d/trackpoint.conf\n```\n\n```\nw /sys/devices/platform/i8042/serio1/serio2/speed - - - - 50\nw /sys/devices/platform/i8042/serio1/serio2/sensitivity - - - - 180\nw /sys/devices/platform/i8042/serio1/serio2/drift_time - - - - 2\n```\n\n```\n\n## UPDATE (2019-02-14 20:12)\n\nThe path ",
+          "snippet_len": 1500,
+          "date": "2017-05-31",
+          "extra": {
+            "excerpts_count": 1,
+            "total_excerpt_chars": 1709
+          }
+        },
+        {
+          "rank": 7,
+          "title": "Thinkpad trackpoint moves on its own, on Linux - Super User",
+          "url": "https://superuser.com/questions/1200352/thinkpad-trackpoint-moves-on-its-own-on-linux",
+          "host": "superuser.com",
+          "snippet": "[Share](https://superuser.com/a/1200353)\n\n[Improve this answer](https://superuser.com/posts/1200353/edit)\n\nFollow\n\nanswered Apr 17, 2017 at 5:01\n\n[Brad's user avatar](https://superuser.com/users/48624/brad)\n\n[Brad](https://superuser.com/users/48624/brad)\n\n6,739 11 11 gold badges 62 62 silver badges 91 91 bronze badges\n\n[Add a comment]() | []()\n\n1\n\n[](https://superuser.com/posts/1556236/timeline)\n\nSince kernel 3.19, there's a `drift_time` parameter you can try changing. It defaults to `5` (times 107ms, c.f. <https://github.com/torvalds/linux/blame/master/drivers/input/mouse/trackpoint.h#L77> ) which seems to be too high, as a steady hand can trigger calibration in an off-center position, but sensor noise will prevent recalibration and the trackpoint might get stuck in drifting condition.\n\nSo setting it to a lower value should fix the problem instantly.\n\n```\necho 3|find /sys -name drift_time -exec tee {} \\;\n```\n\nYou could vary the value a bit if it either still gets stuck. `1` which was my first attempt stops the drift getting stuck, but causes recalibration to trigger too often while middle-mouse-button scrolling.\n\nSee <https://github.com/torvalds/linux/blob/master/Documentation/ABI/testing/sysfs-devices-platform-trackpoint> for the original patch author's opinion about the issue (that the value should be raised instead of decreased, which I have tried with less success).\n\n[Share](https://superuser.com/a/1556236)",
+          "snippet_len": 1435,
+          "date": "2017-04-17",
+          "extra": {
+            "excerpts_count": 1,
+            "total_excerpt_chars": 1435
+          }
+        },
+        {
+          "rank": 8,
+          "title": "calibration - How to adjust drift_time for a Thinkpad Trackpoint on Debian - Super User",
+          "url": "https://superuser.com/questions/1876901/how-to-adjust-drift-time-for-a-thinkpad-trackpoint-on-debian?answertab=scoredesc",
+          "host": "superuser.com",
+          "snippet": "## 1 Answer 1\n\nSorted by: [Reset to default](https://superuser.com/questions/1876901/how-to-adjust-drift-time-for-a-thinkpad-trackpoint-on-debian?answertab=scoredesc#tab-top)\n\nHighest score (default) Date modified (newest first) Date created (oldest first)\n\n2\n\n[](https://superuser.com/posts/1932472/timeline)\n\nLooks like the whole approach was doomed from the beginning. I've finally filed a support request with Lenovo, they replaced the keyboard (including the Trackpoint) and now the issue is gone. So it was a hardware/firmware problem right from the beginning, probably with no chance for me to fix anything short of replacing the bad component.\n\nAs for the original question, this `drift_time` setting is most probably not available because of the Trackpoint variant (Elan). So again, there's absolutely nothing wrong with any software, it's just how everything is implemented and the `drift_time` attribute simply isn't required/used on this variant.",
+          "snippet_len": 958,
+          "date": "2025-02-05",
+          "extra": {
+            "excerpts_count": 1,
+            "total_excerpt_chars": 958
+          }
+        },
+        {
+          "rank": 9,
+          "title": "Trackpoint configuration — libinput 1.32.0 documentation",
+          "url": "https://wayland.freedesktop.org/libinput/doc/latest/trackpoint-configuration.html",
+          "host": "wayland.freedesktop.org",
+          "snippet": "```\n$ cd path/to/libinput.git\n\n# Use an approximate multiplier in the quirks file\n$ cat > quirks/99-trackpoint-override.quirks <<EOF\n[Trackpoint Override]\nMatchUdevType=pointingstick\nAttrTrackpointMultiplier=1.0\nEOF\n\n# Use your trackpoint's event node. If the Attr does not show up\n# then the quirk does not apply to your trackpoint.\n$ ./builddir/libinput quirks list /dev/input/event18\nAttrTrackpointMultiplier=1.0\n\n# Now start a GUI program to debug the trackpoint speed.\n# ESC closes the debug GUI\n$ sudo ./builddir/libinput debug-gui\n```",
+          "snippet_len": 541,
+          "date": null,
+          "extra": {
+            "excerpts_count": 1,
+            "total_excerpt_chars": 541
+          }
+        },
+        {
+          "rank": 10,
+          "title": "Configure IBM TrackPoint with udev | mitchellroe.dev",
+          "url": "https://mitchellroe.dev/trackpoint-udev.html",
+          "host": "mitchellroe.dev",
+          "snippet": "### What I landed on\n\nFortunately, I’ve found configuring it through udev is actually much simpler\nthan I though it would be. Create `/etc/udev/rules.d/10-trackpoint.rules` with\nthe following:\n\n```\nACTION==\"add\", SUBSYSTEM==\"input\",\nATTR{name}==\"TPPS/2 IBM TrackPoint\",\nATTR{device/sensitivity}=\"200\"\n```",
+          "snippet_len": 304,
+          "date": null,
+          "extra": {
+            "excerpts_count": 1,
+            "total_excerpt_chars": 304
+          }
+        }
+      ]
+    }
+  ]
+}

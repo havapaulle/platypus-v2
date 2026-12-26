@@ -1,0 +1,971 @@
+{
+  "id": "q3_zh_tech",
+  "category": "中文技术深度问题",
+  "lang": "zh",
+  "query": "Rust 异步编程 Tokio select 取消安全性 cancel safety 坑",
+  "objective": "查找关于 Rust Tokio tokio::select! 取消安全性（cancel safety）机制、常见数据丢失陷阱以及规避实践的高质量中文技术文章或社区讨论。",
+  "after_date": null,
+  "include_domain": null,
+  "timestamp": "2026-12-25T05:39:58.414Z",
+  "providers": {
+    "tinyfish": {
+      "provider": "tinyfish",
+      "status": 200,
+      "latency_ms": 870,
+      "error": null,
+      "count": 10,
+      "meta": {
+        "total_results": 10,
+        "page": 0
+      },
+      "items": [
+        {
+          "rank": 1,
+          "title": "select in tokio - Rust",
+          "url": "https://docs.rs/tokio/latest/tokio/macro.select.html",
+          "host": "docs.rs",
+          "snippet": "then it is cancellation safe.\nCancellation safety can be defined in the following way: If you have a future that has not yet completed, then it must be a no-op to drop that future and recreate",
+          "snippet_len": 192,
+          "date": null,
+          "extra": {
+            "site_name": "docs.rs"
+          }
+        },
+        {
+          "rank": 2,
+          "title": "tokio::select! cancellation safety: what each future loses",
+          "url": "https://importstatic.com/rust/tokio-select-cancellation-safety",
+          "host": "importstatic.com",
+          "snippet": "by dropping a future.\"\nIn a loop, `rd.read_exact(&mut buf)` written inside the macro is a new future on every pass, so whatever the previous one had done is kept only if it was stored outside",
+          "snippet_len": 191,
+          "date": "2026-10-12T07:15:00Z",
+          "extra": {
+            "site_name": "importstatic.com"
+          }
+        },
+        {
+          "rank": 3,
+          "title": "Cancel safety in async and tokio::select!{}",
+          "url": "https://users.rust-lang.org/t/cancel-safety-in-async-and-tokio-select/92381/2",
+          "host": "users.rust-lang.org",
+          "snippet": "is that all futures in the select other than the future that yields `Poll::Ready` will be dropped. If those futures own some form of state, then your future is not cancellation safe, since that",
+          "snippet_len": 193,
+          "date": "2023-04-12T09:49:12Z",
+          "extra": {
+            "site_name": "users.rust-lang.org"
+          }
+        },
+        {
+          "rank": 4,
+          "title": "深入理解Rust Tokio Select：异步编程的多路复用利器",
+          "url": "https://zhuanlan.zhihu.com/p/712743588",
+          "host": "zhuanlan.zhihu.com",
+          "snippet": "当一个Select分支被选中时，其他分支会被自动取消。Tokio确保这种取消操作是安全的，不会导致资源泄露或其他问题。然而，我们在编写可取消的异步代码 ...",
+          "snippet_len": 79,
+          "date": "2024年8月5日",
+          "extra": {
+            "site_name": "zhuanlan.zhihu.com"
+          }
+        },
+        {
+          "rank": 5,
+          "title": "Cancel safety in async and tokio::select!{} - help",
+          "url": "https://users.rust-lang.org/t/cancel-safety-in-async-and-tokio-select/92381",
+          "host": "users.rust-lang.org",
+          "snippet": "The underlying issue with cancellation safety is that all futures in the select other than the future that yields Poll::Ready will be dropped.",
+          "snippet_len": 142,
+          "date": "2023年4月12日",
+          "extra": {
+            "site_name": "users.rust-lang.org"
+          }
+        },
+        {
+          "rank": 6,
+          "title": "Rust tokio::select! 宏详解：取消安全、biased 与并发踩坑",
+          "url": "https://www.csdn.net/detail/weixin_31742871/154930",
+          "host": "csdn.net",
+          "snippet": "这篇就聊透 rust tokio select! 宏 ：它到底在编译器眼里展开成什么、随机轮询和 biased 的区别在哪、取消安全（cancellation safety）这个坑怎么绕、以及我在真实服务 ...",
+          "snippet_len": 106,
+          "date": null,
+          "extra": {
+            "site_name": "www.csdn.net"
+          }
+        },
+        {
+          "rank": 7,
+          "title": "select! 的取消安全：分支输了，数据丢了 · tokio",
+          "url": "https://rustineverything.app/docs/tokio/10-pitfalls/select-cancel-safety",
+          "host": "rustineverything.app",
+          "snippet": "这个问题没有报错。表现是：`select!` 循环里偶尔少一条消息、少半行数据；或者某个分支永远等不到结果。\n\nlet mut tick = interval(Duration::from_millis(10));\nloop {\ntokio::select! {\nl = lines.next_line() => match l.unwrap() {",
+          "snippet_len": 175,
+          "date": null,
+          "extra": {
+            "site_name": "rustineverything.app"
+          }
+        },
+        {
+          "rank": 8,
+          "title": "Cancellation safety of locks in `select!`",
+          "url": "https://users.rust-lang.org/t/cancellation-safety-of-locks-in-select/137188",
+          "host": "users.rust-lang.org",
+          "snippet": "Safety” section](https://docs.rs/tokio/latest/tokio/macro.select.html#cancellation-safety) that locking Mutex and RwLock is not cancellation safe and may lead to losing place in the queue. I",
+          "snippet_len": 190,
+          "date": "2025-12-27T14:11:03Z",
+          "extra": {
+            "site_name": "users.rust-lang.org"
+          }
+        },
+        {
+          "rank": 9,
+          "title": "Rust Tokio 并发编程案例",
+          "url": "http://timd.cn/rust/tokio/usecase/",
+          "host": "timd.cn",
+          "snippet": "2.4. 取消安全性（Cancellation safety） ... 当使用select! 宏循环接收来自多个源的消息时，应该确保接收调用是取消安全的，以避免丢失消息。本节将介绍各种常见的方法， ...",
+          "snippet_len": 102,
+          "date": null,
+          "extra": {
+            "site_name": "timd.cn"
+          }
+        },
+        {
+          "rank": 10,
+          "title": "Is tokio's `select!` cancel safe?",
+          "url": "https://users.rust-lang.org/t/is-tokios-select-cancel-safe/138050",
+          "host": "users.rust-lang.org",
+          "snippet": "in a loop and to avoid loosing data the futures must be [\"cancel safe\"](https://docs.rs/tokio/latest/tokio/macro.select.html#cancellation-safety).",
+          "snippet_len": 146,
+          "date": "2026-02-04T10:44:32Z",
+          "extra": {
+            "site_name": "users.rust-lang.org"
+          }
+        }
+      ]
+    },
+    "brightdata": {
+      "provider": "brightdata",
+      "status": 200,
+      "latency_ms": 411,
+      "error": "Unexpected token 'T', \"This query\"... is not valid JSON",
+      "count": 0,
+      "meta": {
+        "retries": 1,
+        "firstError": "empty_or_brd_error: response body was rejected (verifying)",
+        "targetUrl": "https://www.google.com/search?q=Rust+%E5%BC%82%E6%AD%A5%E7%BC%96%E7%A8%8B+Tokio+select+%E5%8F%96%E6%B6%88%E5%AE%89%E5%85%A8%E6%80%A7+cancel+safety+%E5%9D%91&hl=zh-CN&gl=hk",
+        "headers": {
+          "content-type": "text/plain; charset=utf-8",
+          "x-brd-error": "This query recently failed and cannot be attempted at this time. Please try again later, after a minimum of 15 seconds. https://docs.brightdata.com/scraping-automation/serp-api/debugging#serp-api-error-catalog",
+          "x-brd-error-code": "failed_query_rejected",
+          "retry-after": "15"
+        }
+      },
+      "items": []
+    },
+    "langsearch": {
+      "provider": "langsearch",
+      "status": 200,
+      "latency_ms": 1883,
+      "error": null,
+      "count": 10,
+      "meta": {
+        "code": 200,
+        "msg": null,
+        "usage": {
+          "input_tokens": 21,
+          "output_tokens": 8099
+        }
+      },
+      "items": [
+        {
+          "rank": 1,
+          "title": "Build with Naz : Rust async in practice tokio::select!, actor pattern & cancel safety",
+          "url": "https://developerlife.com/2024/07/10/rust-async-cancellation-safety-tokio",
+          "host": "developerlife.com",
+          "snippet": "Build with Naz : Rust async in practice tokio::select!, actor pattern & cancel safety\n\nIntroduction\nWhat can go wrong when racing futures?\nYouTube video for this article\nExamples of cancellation safety in async Rust using tokio::select!\nBuild with Naz video series on developerlife.com YouTube channel\n\nIntroduction #\n\nThis tutorial, video, and repo are a deep dive into the concept of cancellation safety in async code using Tokio and Rust. It affects the tokio::select! macro, and what happens to the racing Futures that don’t win. The examples provided here, along with the video, will go over both code that is is cancellation safe and code that is not. These examples reflect real-world patterns, and are a generalized form of them.\n\ntokio::select! might as well have been called tokio::race! (there’s a The Fast and Furious : Tokyo Drift joke in there somewhere).\n\nIt races the given futures in the branches of the macro, and the first one to resolve wins (it is Ready when poll()ed). The other futures are dropped. These futures are run concurrently, not in parallel, on the same worker thread, since we are not using tokio::spawn! or its variants.\n\nHere’s the basic setup:\n\nloop { tokio :: select! { branch_1_result = future_1 => { // handle branch_1_result }, branch_2_result = future_2 => { // handle branch_2_result }, // and so on } }\n\nloop { tokio::select!{ branch_1_result = future_1 => { // handle branch_1_result }, branch_2_result = future_2 => { // handle branch_2_result }, // and so on } }A classic example is that you’re reading something from an async network or file stream. And you want to have a timeout that breaks out of the loop if it takes too long. In this case you might have two branches:\n\nA tokio::time::sleep()Futurein the timeout branch.\nSome code to get the data asynchronously from the stream in the other branch.\n\nAnother example is that you might be waiting for the user to type something from the keyboard or mouse (such as a TUI app) and also listen for signals to shut down the app, or other signals to perform re-rendering of the TUI. You can see this in r3bl_tui here and in r3bl_terminal_async here.\n\nNote that all branches must have a Future to call .await on. The macro does not require you to call .await. The code it generates take care of this.\n\nIt might be worth your time (if you haven’t already) to read the official Tokio docs on tokio::select! macro and the concept of cancellation safety before diving into the examples below.",
+          "snippet_len": 2482,
+          "date": "2024-07-10T15:00:00.000Z",
+          "extra": {
+            "highlights": [
+              "Introduction\nYouTube video for this article\nExamples of cancellation safety in async Rust using tokio::select!\nIntroduction #\nThis tutorial, video, and repo are a deep dive into the concept of cancellation safety in async code using Tokio and Rust.\nIt affects the tokio::select! macro, and what happens to the racing Futures that don’t win.\nThe examples provided here, along with the video, will go over both code that is is cancellation safe and code that is not.\nThese examples reflect real-world patterns, and are a generalized form of them.\ntokio::select! might as well have been called tokio::race!\n(there’s a The Fast and Furious: Tokyo Drift joke in there somewhere).\nloop { tokio::select!{ branch_1_result = future_1 => { // handle branch_1_result }, branch_2_result = future_2 => { // handle branch_2_result }, // and so on } }A classic example is that you’re reading something from an async network or file stream.\nAnd you want to have a timeout that breaks out of the loop if it takes too long.\nA tokio::time::sleep()Futurein the timeout branch.\nIt might be worth your time (if you haven’t already) to read the official Tokio docs on tokio::select! macro and the concept of cancellation safety before diving into the examples below."
+            ],
+            "summary_differs": false
+          }
+        },
+        {
+          "rank": 2,
+          "title": "Tokio 深度实战:Rust 异步运行时的底层架构、调度引擎与生产级性能调优完全指南(2026)",
+          "url": "http://chenxutan.com/d/3172.html",
+          "host": "chenxutan.com",
+          "snippet": "8.3 select! 宏:并发控制的利器 use tokio::{time, select}; async fn select_example() { let mut interval = time::interval(Duration::from_secs(1)); let (tx, mut rx) = tokio::sync::mpsc::channel::<String>(100); loop { select! { _ = interval.tick() => { println!(\"Tick!\"); } Some(msg) = rx.recv() => { println!(\"Received: {}\", msg); } else => { // 所有分支都完成时执行 println!(\"All channels closed\"); break; } } } }select! 的常见陷阱:\n\n// ❌ 取消安全问题 async fn cancellation_unsafe() { let mut buf = vec![0u8; 1024]; loop { select! { // 如果这个分支在 select! 中被选中 // 但 Future 在 .await 前就被 drop 了 // 数据可能丢失! result = socket.read(&mut buf) => { process(result); } _ = shutdown_signal() => { break; } } } } // ✅ 使用偏函数保证取消安全 async fn cancellation_safe() { let mut buf = vec![0u8; 1024]; let mut read_future = Box::pin(socket.read(&mut buf)); loop { select! { result = &mut read_future => { process(result); read_future = Box::pin(socket.read(&mut buf)); } _ = shutdown_signal() => { // read_future 不会被 drop,因为它是借用的 break; } } } }九、从零构建一个生产级 Tokio 服务",
+          "snippet_len": 1006,
+          "date": "2026-08-23T13:49:29.000Z",
+          "extra": {
+            "highlights": [
+              "8.3 select! 宏:并发控制的利器 use tokio::{time, select}; async fn select_example() { let mut interval = time::interval(Duration::from_secs(1)); let (tx, mut rx) = tokio::sync::mpsc::channel::<String>(100); loop { select! { _ = interval.tick() => { println!(\"Tick!\"); } Some(msg) = rx.recv() => { println!(\"Received: {}\", msg); } else => { // 所有分支都完成时执行 println!(\"All channels closed\"); break; } } } }select! 的常见陷阱:"
+            ],
+            "summary_differs": false
+          }
+        },
+        {
+          "rank": 3,
+          "title": "Macro select",
+          "url": "https://docs.tvix.dev/rust/tokio/macro.select.html",
+          "host": "docs.tvix.dev",
+          "snippet": "Cancellation safety can be defined in the following way: If you have a future that has not yet completed, then it must be a no-op to drop that future and recreate it. This definition is motivated by the situation where a select! is used in a loop. Without this guarantee, you would lose your progress when another branch completes and you restart the select! by going around the loop.\n\nBe aware that cancelling something that is not cancellation safe is not necessarily wrong. For example, if you are cancelling a task because the application is shutting down, then you probably don’t care that partially read data is lost.\n\n§Examples\n\nBasic select with two branches.\n\nasync fn do_stuff_async() { // async work } async fn more_async_work() { // more here } #[tokio::main] async fn main() { tokio::select! { _ = do_stuff_async() => { println!(\"do_stuff_async() completed first\") } _ = more_async_work() => { println!(\"more_async_work() completed first\") } }; }Basic stream selecting.",
+          "snippet_len": 982,
+          "date": "2026-08-10T13:39:17.000Z",
+          "extra": {
+            "highlights": [
+              "Cancellation safety can be defined in the following way: If you have a future that has not yet completed, then it must be a no-op to drop that future and recreate it. This definition is motivated by the situation where a select! is used in a loop. Without this guarantee, you would lose your progress when another branch completes and you restart the select! by going around the loop.\nBe aware that cancelling something that is not cancellation safe is not necessarily wrong. For example, if you are cancelling a task because the application is shutting down, then you probably don’t care that partially read data is lost.\n§Examples\nBasic select with two branches.\nasync fn do_stuff_async() { // async work } async fn more_async_work() { // more here } #[tokio::main] async fn main() { tokio::select! { _ = do_stuff_async() => { println!(\"do_stuff_async() completed first\") } _ = more_async_work() => { println!(\"more_async_work() completed first\") } }; }Basic stream selecting."
+            ],
+            "summary_differs": false
+          }
+        },
+        {
+          "rank": 4,
+          "title": "Rust Best Practices 2026: Security, Idioms & Error Handling",
+          "url": "https://corgea.com/learn/rust-security-best-practices",
+          "host": "corgea.com",
+          "snippet": "Tokio pitfalls\n\nAsync Rust is a cooperative scheduler, and most production bugs come from forgetting that:\n\nDo not hold std::sync::Mutexacross an.await. The guard is notSend, and even where it compiles, it blocks every other task on the same worker thread. Scope the lock so it drops before the.await, or usetokio::sync::Mutexif you genuinely must hold it across a yield point (rarely).\nDo not block the runtime. CPU-heavy work, synchronous file I/O, and blocking clients belong in tokio::task::spawn_blocking. A single blocking call in a handler stalls every task sharing that worker.\nDropping a JoinHandledoes not cancel the task. It detaches. If you want structured concurrency where the child dies with the parent, useJoinSet,abort()explicitly, or a cancellation token.\nPut a timeout on everything that talks to the network. tokio::time::timeout(dur, fut)is one line and turns an unbounded hang into a handled error.\n\nCancellation safety\n\nA future is cancellation-safe if dropping it partway through does not lose data or leave state inconsistent. This matters inside tokio::select!: every branch that loses the race is dropped. tokio::sync::mpsc::Receiver::recv is cancellation-safe; AsyncReadExt::read_exact is not, because the bytes read before cancellation are gone. Check the docs for each method you put in a select! arm, and prefer designs where the cancellable operation is the only side-effect-free one.",
+          "snippet_len": 1416,
+          "date": "2025-06-01T00:00:00.000Z",
+          "extra": {
+            "highlights": [
+              "Tokio pitfalls\nAsync Rust is a cooperative scheduler, and most production bugs come from forgetting that:\nDo not hold std::sync::Mutexacross an.await. The guard is notSend, and even where it compiles, it blocks every other task on the same worker thread. Scope the lock so it drops before the.await, or usetokio::sync::Mutexif you genuinely must hold it across a yield point (rarely).\nDo not block the runtime. CPU-heavy work, synchronous file I/O, and blocking clients belong in tokio::task::spawn_blocking. A single blocking call in a handler stalls every task sharing that worker.\nDropping a JoinHandledoes not cancel the task. It detaches. If you want structured concurrency where the child dies with the parent, useJoinSet,abort()explicitly, or a cancellation token.\nPut a timeout on everything that talks to the network. tokio::time::timeout(dur, fut)is one line and turns an unbounded hang into a handled error.\nCancellation safety\nA future is cancellation-safe if dropping it partway through does not lose data or leave state inconsistent. This matters inside tokio::select!: every branch that loses the race is dropped. tokio::sync::mpsc::Receiver::recv is cancellation-safe; AsyncReadExt::read_exact is not, because the bytes read before cancellation are gone. Check the docs for each method you put in a select! arm, and prefer designs where the cancellable operation is the only side-effect-free one."
+            ],
+            "summary_differs": false
+          }
+        },
+        {
+          "rank": 5,
+          "title": "Macro select",
+          "url": "https://dev.materialize.com/api/rust-private/tokio/macro.select.html",
+          "host": "dev.materialize.com",
+          "snippet": "your own methods are cancellation safe, look for the location of uses of .await. This is because when an asynchronous method is cancelled, that always happens at an .await. If your function behaves correctly even if it is restarted while waiting at an .await, then it is cancellation safe.\n\nCancellation safety can be defined in the following way: If you have a future that has not yet completed, then it must be a no-op to drop that future and recreate it. This definition is motivated by the situation where a select! is used in a loop. Without this guarantee, you would lose your progress when another branch completes and you restart the select! by going around the loop.\n\nBe aware that cancelling something that is not cancellation safe is not necessarily wrong. For example, if you are cancelling a task because the application is shutting down, then you probably don’t care that partially read data is lost.\n\n§Examples\n\nBasic select with two branches.\n\nasync fn do_stuff_async() { // async work } async fn more_async_work() { // more here } tokio::select! { _ = do_stuff_async() => { println!(\"do_stuff_async() completed first\") } _ = more_async_work() => { println!(\"more_async_work() completed first\") } };Basic stream selecting.\n\nuse tokio_stream::{self as stream, StreamExt}; let mut stream1 = stream::iter(vec![1, 2, 3]); let mut stream2 = stream::iter(vec![4, 5, 6]); let next = tokio::select! { v = stream1.next() => v.unwrap(), v = stream2.next() => v.unwrap(), }; assert!(next == 1 || next == 4);Collect the contents of two streams. In this example, we rely on pattern matching and the fact that stream::iter is “fused”, i.e. once the stream is complete, all calls to next() return None.\n\nuse tokio_stream::{self as stream, StreamExt}; let mut stream1 = stream::iter(vec![1, 2, 3]); let mut stream2 = stream::iter(vec![4, 5, 6]); let mut values = vec![]; loop { tokio::select! { Some(v) = stream1.next() => values.push(v), Some(v) = stream2.next() => values.push(v), else => break, } } values.sort(); assert_eq!(&[1, 2, 3, 4, 5, 6], &values[..]);Using the same future in multiple select! expressions can be done by passing a reference to the future. Doing so requires the future to be Unpin. A future can be made Unpin by either using Box::pin or stack pinning.\n\nHere, a stream is consumed for at most 1 second.\n\nuse tokio_stream::{self as stream, StreamExt}; use tokio::time::{self, Duration}; let mut stream = stream::iter(vec![1, 2, 3]); let sleep = time::sleep(Duration::from_secs(1)); tokio::pin!(sleep); loop { tokio::select! { maybe_v = stream.next() => { if let Some(v) = maybe_v { println!(\"got = {}\", v); } else { break; } } _ = &mut sleep => { println!(\"timeout\"); break; } } }Joining two values using select!.\n\nuse tokio::sync::oneshot; let (tx1, mut rx1) = oneshot::channel(); let (tx2, mut rx2) = oneshot::channel(); tokio::spawn(async move { tx1.send(\"first\").unwrap(); }); tokio::spawn(async move { tx2.send(\"second\").unwrap(); }); let mut a = None; let mut b = None; while a.is_none() || b.is_none() { tokio::select! { v1 = (&mut rx1), if a.is_none() => a = Some(v1.unwrap()), v2 = (&mut rx2), if b.is_none() => b = Some(v2.unwrap()), } } let res = (a.unwrap(), b.unwrap()); assert_eq!(res.0, \"first\"); assert_eq!(res.1, \"second\");Using the biased; mode to control polling order.\n\nlet mut count = 0u8; loop { tokio::select! { // If you run this example without `biased;`, the polling order is // pseudo-random, and the assertions on the value of count will // (probably) fail. biased; _ = async {}, if count < 1 => { count += 1; assert_eq!(count, 1); } _ = async {}, if count < 2 => { count += 1; assert_eq!(count, 2); } _ = async {}, if count < 3 => { count += 1; assert_eq!(count, 3); } _ = async {}, if count < 4 => { count += 1; assert_eq!(count, 4); } else => { break; } }; }§Avoid racy if preconditions\n\nGiven that if preconditions are used to disable select! branches, some caution must be used to avoid missing values.\n\nFor example, here is incorrect usage of sleep with if. The objective is to repeatedly run an asynchronous task for up to 50 milliseconds. However, there is a potential for the sleep completion to be missed.\n\nuse tokio::time::{self, Duration}; async fn some_async_work() { // do work } let sleep = time::sleep(Duration::from_millis(50)); tokio::pin!(sleep); while !sleep.is_elapsed() { tokio::select! { _ = &mut sleep, if !sleep.is_elapsed() => { println!(\"operation timed out\"); } _ = some_async_work() => { println!(\"operation completed\"); } } } panic!(\"This example shows how not to do it!\");In the above example, sleep.is_elapsed() may return true even if sleep.poll() never returned Ready. This opens up a potential race condition where sleep expires between the while !sleep.is_elapsed() check and the call to select! resulting in the some_async_work() call to run uninterrupted despite the sleep having elapsed.\n\nOne way to write the above example without the race would be:\n\nuse tokio::time::{self, Duration}; async fn some_async_work() { // do work } let sleep = time::sleep(Duration::from_millis(50)); tokio::pin!(sleep); loop { tokio::select! { _ = &mut sleep => { println!(\"operation timed out\"); break; } _ = some_async_work() => { println!(\"operation completed\"); } } }§Alternatives from the Ecosystem\n\nThe select! macro is a powerful tool for managing multiple asynchronous branches, enabling tasks to run concurrently within the same thread. However, its use can introduce challenges, particularly around cancellation safety, which can lead to subtle and hard-to-debug errors. For many use cases, ecosystem alternatives may be preferable as they mitigate these concerns by offering clearer syntax, more predictable control flow, and reducing the need to manually handle issues like fuse semantics or cancellation safety.\n\n§Merging Streams\n\nFor cases where loop { select! { ... } } is used to poll multiple tasks, stream merging offers a concise alternative, inherently handle cancellation-safe processing, removing the risk of data loss. Libraries such as tokio_stream, futures::stream and futures_concurrency provide tools for merging streams and handling their outputs sequentially.\n\n§Example with select!\n\nstruct File; struct Channel; struct Socket;",
+          "snippet_len": 6228,
+          "date": null,
+          "extra": {
+            "highlights": [
+              "§Examples\nasync fn do_stuff_async() { // async work } async fn more_async_work() { // more here } tokio::select! { _ = do_stuff_async() => { println!(\"do_stuff_async() completed first\") } _ = more_async_work() => { println!(\"more_async_work() completed first\") } };Basic stream selecting.\nDoing so requires the future to be Unpin.\nA future can be made Unpin by either using Box::pin or stack pinning.\nlet mut count = 0u8; loop { tokio::select! { // If you run this example without `biased;`, the polling order is // pseudo-random, and the assertions on the value of count will // (probably) fail. biased; _ = async {}, if count < 1 => { count += 1; assert_eq!(count, 1); } _ = async {}, if count < 2 => { count += 1; assert_eq!(count, 2); } _ = async {}, if count < 3 => { count += 1; assert_eq!(count, 3); } _ = async {}, if count < 4 => { count += 1; assert_eq!(count, 4); } else => { break; } }; }§Avoid racy if preconditions\n§Merging Streams\n§Example with select!"
+            ],
+            "summary_differs": false
+          }
+        },
+        {
+          "rank": 6,
+          "title": "How to use tokio select macro — Rust FAQ",
+          "url": "https://www.rustfaq.org/en/how-to-use-tokio-select-macro",
+          "host": "rustfaq.org",
+          "snippet": "use tokio::time::{sleep, Duration}; /// Demonstrates a borrow conflict in select. #[tokio::main] async fn main() { let data = String::from(\"hello\"); // This code fails to compile. // select! borrows `data` for the first branch. // It also borrows `data` for the second branch. // Rust sees two simultaneous borrows and rejects the code. // You get E0502 (cannot borrow as mutable because it is also borrowed as immutable) // or a similar conflict depending on the types. tokio::select! { _ = process(&data) => println!(\"Processed\"), _ = sleep(Duration::from_secs(1)) => println!(\"Timeout\"), } } async fn process(_s: &str) {}\n\nThe compiler rejects this because select! needs to hold references to all futures while polling. If data is borrowed in multiple places, the lifetimes clash.\n\nThe fix is to clone the data or restructure the code so each branch owns its inputs.\n\nThe biased keyword forces top-to-bottom evaluation. Use this sparingly. Random polling is safer for fairness. If you bias the macro, you risk starving lower branches. Convention is to use biased only when you have a high-priority local check that must always take precedence.\n\nCancellation safety\n\nSome futures aren't safe to cancel. If a future holds a lock or writes to a file, dropping it might leave the system in a bad state. select! drops the losers. If your future isn't cancellation-safe, you need to wrap it.\n\nConsider a future that acquires a mutex and then sleeps. If select! cancels the sleep, the mutex is dropped and released. That's fine. But if the future writes data to a buffer and then waits for a flush, cancelling it might lose the data.\n\nSpawning detaches the task from the select! cancellation. The task runs until it finishes or panics. This is the standard pattern for non-cancellation-safe work.\n\nTreat every branch as a potential cancellation point. If dropping the future breaks your logic, you need a wrapper.\n\nWhen to use select\n\nUse select! when you need to race multiple futures and handle the first completion. Use select! when you want to implement timeouts, cancellations, or event loops where one event triggers an action. Use join! when you need to wait for all futures to finish and collect their results. Use tokio::spawn when a task must run to completion regardless of other logic, like a background worker. Use a channel when you need to communicate between tasks rather than race them directly.",
+          "snippet_len": 2408,
+          "date": "2026-04-17T12:05:42.000Z",
+          "extra": {
+            "highlights": [
+              "use tokio::time::{sleep, Duration}; /// Demonstrates a borrow conflict in select. #[tokio::main] async fn main() { let data = String::from(\"hello\"); // This code fails to compile. // select! borrows `data` for the first branch. // It also borrows `data` for the second branch. // Rust sees two simultaneous borrows and rejects the code. // You get E0502 (cannot borrow as mutable because it is also borrowed as immutable) // or a similar conflict depending on the types. tokio::select! { _ = process(&data) => println!(\"Processed\"), _ = sleep(Duration::from_secs(1)) => println!(\"Timeout\"), } } async fn process(_s: &str) {}\nCancellation safety\nConsider a future that acquires a mutex and then sleeps.\nIf select! cancels the sleep, the mutex is dropped and released.\nThat's fine.\nWhen to use select\nUse tokio::spawn when a task must run to completion regardless of other logic, like a background worker.\nUse a channel when you need to communicate between tasks rather than race them directly."
+            ],
+            "summary_differs": false
+          }
+        },
+        {
+          "rank": 7,
+          "title": "Modern Rust Best Practices in 2026: Beyond the Borrow Checker",
+          "url": "https://onehorizon.ai/blog/modern-rust-best-practices-in-2026-beyond-the-borrow-checker",
+          "host": "onehorizon.ai",
+          "snippet": "Cancellation Safety\n\nOne of the most complex topics in modern Rust is cancellation safety. When you use tokio::select!, one of the branches will be dropped if another one completes. If that dropped branch was in the middle of writing to a socket or updating a database, you might leave your system in an inconsistent state.\n\nAlways check the documentation of the crates you use (like tokio-util or sqlx) to see if their methods are cancellation-safe. If not, wrap them in a task that can run to completion even if the parent task is cancelled6.\n\nZero-Copy and Memory Layout\n\nIn 2026, we are seeing a massive shift toward zero-copy deserialization. If your app spends 20% of its CPU time in serde_json::from_slice, you are essentially burning money.",
+          "snippet_len": 748,
+          "date": "2026-01-08T00:00:00.000Z",
+          "extra": {
+            "highlights": [
+              "Cancellation Safety\nOne of the most complex topics in modern Rust is cancellation safety. When you use tokio::select!, one of the branches will be dropped if another one completes. If that dropped branch was in the middle of writing to a socket or updating a database, you might leave your system in an inconsistent state.\nAlways check the documentation of the crates you use (like tokio-util or sqlx) to see if their methods are cancellation-safe. If not, wrap them in a task that can run to completion even if the parent task is cancelled6.\nZero-Copy and Memory Layout\nIn 2026, we are seeing a massive shift toward zero-copy deserialization. If your app spends 20% of its CPU time in serde_json::from_slice, you are essentially burning money."
+            ],
+            "summary_differs": false
+          }
+        },
+        {
+          "rank": 8,
+          "title": "aselect 0.4.1",
+          "url": "https://docs.rs/crate/aselect/latest",
+          "host": "docs.rs",
+          "snippet": "aselect 0.4.1\n\nOpinionated replacement for tokio::select!, avoiding certain pitfalls.\n\nASelect\n\nThis is a rust crate intended to provide an opinionated solution to two potential pitfalls when the tokio select!-macro is used in loops. While said macro is useful, it has two error-prone characteristics, when used in loops:\n\nEach invocation of select!will cancel all but one future.\nHandlers with async blocks may starve all select arms (when one select!arm becomes ready, the others are not polled until its handler completes).\n\nThis crate solves this by:\n\nNever cancelling futures (except when explicitly asked to)\nAllowing futures to live for multiple iterations of select loops\nNot allowing async code in handler blocks (only in arms).\n\nAdditionally, aselect:\n\nCan be formatted by rustfmt.\nDoes not allocate memory\nCan be used in a no_stdcontext.\nAllows sharing mutable state between select arms\nImplements Stream.\n\nMotivation\n\nSee motivating example for a detailed example showcasing the problems aselect is meant to solve.\n\nExample async See docs and examples/ for more complex examples. Especially, the above simple example does not show more advanced state tracking (for example, constant and borrowed captures). This example also doesn't show canceling.\n\nMotivation for this crate\n\nBeing able to easily cancel futures is a useful feature of Rust. As is the ability to have explicit control over the execution of async programs, using Rust's extendable and programmable async features.\n\nHowever, there are a few patterns that have turned out to be error-prone:\n\nHaving futures that exist, but are not polled\nCanceling futures\n\nThe async programming model allows applications to be written mostly as if they were normal sequential programs. However, this abstraction can be quite leaky. Point 1 above means that a program can deadlock, if a future that owns a lock is not polled. Point 2 means that async methods may not behave as expected.\n\nA good introduction to the first problem can be found here: https://rfd.shared.oxide.computer/rfd/0609 (TLDR, if future that is not being polled owns a resource, that resource will never become available).\n\nAn illustration of the other problem is something like this:\n\nasync This method receives a command, logs it in a security log, then looks up some additional information and returns this to the caller. Consider what happens if this receive_command method is used as a future in regular tokio select!. Things may appear to work, but if another future becomes ready after a command has been received and logged, but before lookup_user_info completes, the command will be silently dropped. In this case, the command will still appear in the security_log, it will just not have any other effect.\n\nTroubleshooting this kind of problem can be frustrating. Basically, any application that uses tokio select! needs to annotate all its methods with a # Cancel safety header in its documentation, and all code must be inspected to see if cancel safety invariants are honored or not. Once again, Oxide has an excellent guide on the subject: https://rfd.shared.oxide.computer/rfd/400 .\n\nNote that this analysis must be done globally. It is typically hard to make all code Cancel safe. Thus, one must ensure that async code in one module isn't called from a sometimes-canceled future elsewhere in the application.\n\nSurely there is a better way!\n\nThis crate suggests that futures should never be canceled, except potentially during shutdown or as a response to faults. aselect! is a macro that allows writing select loops that never cancel futures, and which always poll all live futures. This means that the pitfalls mentioned in the beginning of this README are avoided.",
+          "snippet_len": 3711,
+          "date": null,
+          "extra": {
+            "highlights": [
+              "Opinionated replacement for tokio::select!, avoiding certain pitfalls.\nASelect\nThis is a rust crate intended to provide an opinionated solution to two potential pitfalls when the tokio select!-macro is used in loops.\nWhile said macro is useful, it has two error-prone characteristics, when used in loops:\nEach invocation of select!will cancel all but one future.\nNever cancelling futures (except when explicitly asked to)\nAllowing futures to live for multiple iterations of select loops\nAdditionally, aselect:\nCan be formatted by rustfmt.\nMotivation\nMotivation for this crate\nBeing able to easily cancel futures is a useful feature of Rust.\nAs is the ability to have explicit control over the execution of async programs, using Rust's extendable and programmable async features.\nCanceling futures\nPoint 1 above means that a program can deadlock, if a future that owns a lock is not polled.\nPoint 2 means that async methods may not behave as expected.\nBasically, any application that uses tokio select! needs to annotate all its methods with a # Cancel safety header in its documentation, and all code must be inspected to see if cancel safety invariants are honored or not.\nOnce again, Oxide has an excellent guide on the subject: https://rfd.shared.oxide.computer/rfd/400.\nIt is typically hard to make all code Cancel safe.\nThus, one must ensure that async code in one module isn't called from a sometimes-canceled future elsewhere in the application.\nSurely there is a better way!"
+            ],
+            "summary_differs": false
+          }
+        },
+        {
+          "rank": 9,
+          "title": "rust-dev",
+          "url": "https://skills.thicket.sh/skills/cc-use-exp/rust-dev",
+          "host": "skills.thicket.sh",
+          "snippet": "异步编程红线\n\n阻塞调用必须丢到 spawn_blocking\n\n// ❌ 在 async fn 里直接调用阻塞 API\nlet data = std::fs::read(\"big.bin\")?;\n\n// ✅\nlet data = tokio::task::spawn_blocking(|| std::fs::read(\"big.bin\")).await??;\n\n// ❌ 在 async fn 里直接调用阻塞 API let data = std::fs::read(\"big.bin\")?; // ✅ let data = tokio::task::spawn_blocking(|| std::fs::read(\"big.bin\")).await??; 判定标准:CPU 密集 > 10ms、std::fs、std::thread::sleep、同步 DB driver、reqwest::blocking —— 都必须 spawn_blocking。\n\n不要跨 .await 持有 std::sync::Mutex\n\n// ❌ 编译能过，运行时死锁/性能崩溃\nlet g = std_mutex.lock().unwrap();\ndo_async().await;\n\n// ✅ 用 tokio::sync::Mutex\nlet g = tokio_mutex.lock().await;\ndo_async().await;\n\n// ❌ 编译能过,运行时死锁/性能崩溃 let g = std_mutex.lock().unwrap(); do_async().await; // ✅ 用 tokio::sync::Mutex let g = tokio_mutex.lock().await; do_async().await; 3. Rc / RefCell 不能跨 .await:违反 Send 边界,编译报错,改用 Arc / Mutex。\n\ntokio::select! 分支必须取消安全\n取消安全 ✅:tokio::time::sleep、channel.recv、tokio::io::AsyncRead标记方法\n取消不安全 ❌:自己实现的 async fn(取消时可能丢数据)\n\n不确定时,把状态保存到 select! 外部变量,分支只读写本地变量。\n\n优雅停机:用 tokio::signal::ctrl_c() + axum::serve(...).with_graceful_shutdown()。\n\n更多陷阱见 references/async-axum.md。",
+          "snippet_len": 1097,
+          "date": null,
+          "extra": {
+            "highlights": [
+              "异步编程红线\n阻塞调用必须丢到 spawn_blocking\n// ✅\n// ❌ 在 async fn 里直接调用阻塞 API let data = std::fs::read(\"big.bin\")?; // ✅ let data = tokio::task::spawn_blocking(|| std::fs::read(\"big.bin\")).await??; 判定标准:CPU 密集 > 10ms、std::fs、std::thread::sleep、同步 DB driver、reqwest::blocking —— 都必须 spawn_blocking。\n不要跨 .await 持有 std::sync::Mutex\n// ❌ 编译能过，运行时死锁/性能崩溃\ndo_async().await;\n// ✅ 用 tokio::sync::Mutex\ndo_async().await;\n// ❌ 编译能过,运行时死锁/性能崩溃 let g = std_mutex.lock().unwrap(); do_async().await; // ✅ 用 tokio::sync::Mutex let g = tokio_mutex.lock().await; do_async().await; 3. Rc / RefCell 不能跨 .await:违反 Send 边界,编译报错,改用 Arc / Mutex。\ntokio::select! 分支必须取消安全\n取消安全 ✅:tokio::time::sleep、channel.recv、tokio::io::AsyncRead标记方法\n取消不安全 ❌:自己实现的 async fn(取消时可能丢数据)\n不确定时,把状态保存到 select! 外部变量,分支只读写本地变量。\n优雅停机:用 tokio::signal::ctrl_c() + axum::serve(...).with_graceful_shutdown()。\n更多陷阱见 references/async-axum.md。"
+            ],
+            "summary_differs": false
+          }
+        },
+        {
+          "rank": 10,
+          "title": "400 - Dealing with cancel safety in async Rust | RFD | Oxide",
+          "url": "https://rfd.shared.oxide.computer/rfd/400",
+          "host": "rfd.shared.oxide.computer",
+          "snippet": "If there are two tasks A and B running on the same runtime, and the runtime is shut down, then the tasks are cancelled in arbitrary order. This can lead to nondeterministic panics. See Dropshot issue #709 for an example.\n\nThere is sadly no silver bullet for making code cancel-safe. This section lists out a number of designs that authors can use and reviewers can look for, and example case studies. The hope is that the vast majority of cancel-safety issues can be addressed via these patterns.\n\nIn [select_loops] we observed that Tokio’s mpsc::Sender::send is not cancel-safe, and can lead to data loss.\n\nThere is a solution to this, which we can figure out from looking at the source code for Sender::send. Sender also exposes a reserve method, which returns a permit that can be used to send a value. reserve is mostly cancel-safe: dropping it makes you lose your place in line, but is otherwise okay.\n\nSome convenience methods like Sender::send combine both steps. These APIs can be easier to use sometimes. But providing these kinds of convenience APIs can lead to users accidentally introducing bugs, as seen in [select_loops].\n\nIf you’re writing such APIs, consider not providing convenience methods like Sender::send, and instead mentioning cancel safety in the documentation. While it can be a bit surprising at first (a sender that can’t just send values?), not providing such convenience methods makes it easier to train users into writing correct code. Whether this is a good idea or not depends on the situation.\n\nNow let’s look at a case study which shows how to split up complex operations in practice.\n\nThe Oxide control plane provides a serial console, with an interface to web and command-line clients. Nexus has a function called proxy_instance_serial_ws, which proxies data back and forth between Propolis and client. In omicron#3356, it was discovered that proxy_instance_serial_ws used tokio::select! in a cancel-unsafe manner.\n\nFuture 2 was not cancel-safe because it read a value off of a stream, then processed it using further awaits in the middle. If this future was cancelled in the middle, the value could have been read off the stream but not processed, and lost.\n\nFuture 4 was not cancel-safe because it was a wrapper over SinkExt::send.\n\nNote",
+          "snippet_len": 2276,
+          "date": "2026-06-23T07:46:23.000Z",
+          "extra": {
+            "highlights": [
+              "If there are two tasks A and B running on the same runtime, and the runtime is shut down, then the tasks are cancelled in arbitrary order.\nThis can lead to nondeterministic panics.\nSee Dropshot issue #709 for an example.\nThere is sadly no silver bullet for making code cancel-safe.\nThis section lists out a number of designs that authors can use and reviewers can look for, and example case studies.\nIn [select_loops] we observed that Tokio’s mpsc::Sender::send is not cancel-safe, and can lead to data loss.\nThere is a solution to this, which we can figure out from looking at the source code for Sender::send.\nSender also exposes a reserve method, which returns a permit that can be used to send a value. reserve is mostly cancel-safe: dropping it makes you lose your place in line, but is otherwise okay.\nBut providing these kinds of convenience APIs can lead to users accidentally introducing bugs, as seen in [select_loops].\nIf you’re writing such APIs, consider not providing convenience methods like Sender::send, and instead mentioning cancel safety in the documentation.\nWhile it can be a bit surprising at first (a sender that can’t just send values?), not providing such convenience methods makes it easier to train users into writing correct code.\nIn omicron#3356, it was discovered that proxy_instance_serial_ws used tokio::select! in a cancel-unsafe manner.\nIf this future was cancelled in the middle, the value could have been read off the stream but not processed, and lost.\nNote"
+            ],
+            "summary_differs": false
+          }
+        }
+      ]
+    },
+    "parallel_advanced": {
+      "provider": "parallel_advanced",
+      "status": 200,
+      "latency_ms": 804,
+      "error": null,
+      "count": 10,
+      "meta": {
+        "warnings": null,
+        "usage": [
+          {
+            "name": "sku_search",
+            "count": 1
+          }
+        ],
+        "metadata": null
+      },
+      "items": [
+        {
+          "rank": 1,
+          "title": "Rust tokio select 取消：让 Agent 审查取消安全、优雅关停与任务泄漏 | 数字IC工场",
+          "url": "https://geek-doc.cn/ai-tools/agent-usage/rust-agent-tokio-select-cancellation",
+          "host": "geek-doc.cn",
+          "snippet": "共 4,728 字 预计阅读约 16 分钟\n\n工程包领取\n\n微信扫码关注行业信息  \n领取完整工程包\n\n[极客IC工场公众号二维码，扫码领取工程包](https://github.com/derekzhuo/geek-doc.cn)\n\n# Rust tokio select 取消 [​](#rust-tokio-select-取消)\n\n> 系列入口： [如何使用 Agent](https://geek-doc.cn/ai-tools/agent-usage/) 。同簇前置阅读： [Rust 异步 tokio 服务](https://geek-doc.cn/ai-tools/agent-usage/rust-agent-async-tokio-service) 、 [Rust 并发异步任务](https://geek-doc.cn/ai-tools/agent-usage/rust-agent-concurrent-async-task) 、 [Rust Agent 常见坑 FAQ](https://geek-doc.cn/ai-tools/agent-usage/rust-agent-common-pitfalls-faq) 。\n> \n> \n\n让 Agent 写 Rust 异步代码，编译器能拦住所有权和生命周期错误，拦截率接近 100%；但有一类错误编译器一言不发、测试也常常全绿、上线后才在半夜的关停或超时里爆炸——那就是 `tokio::select!` 的\\*\\*取消安全（cancellation safety）\\*\\*问题。 `select!` 的语义是「哪个分支先就绪就执行哪个，其余分支的 future 直接 drop」。drop 一个 future 本身无害，有害的是那个 future 在上一轮 poll 里已经做了半截事：从 channel 里取出了消息但还没处理、向 socket 写了一半数据、持着锁等待另一个资源。Agent 生成的代码在这三个坑里翻车的概率极高，因为它的训练语料里「能跑的 select! 示例」远多于「取消安全的 select! 示例」。\n\n...\n\n## 二、取消安全三宗罪：Agent 必查的分支模式 [​](#二、取消安全三宗罪-agent-必查的分支模式)\n\ntokio 官方文档给每个异步 API 标注了「Cancel safety」一节，但 Agent 生成代码时不会主动替你核对这些标注。实践中 select! 分支的取消事故集中在三类模式，按出现频率排序：\n\n|模式 |典型写法 |取消时发生什么 |安全替代 |\n| --- | --- | --- | --- |\n|丢消息 |`rx.recv()` 后接耗时处理 |消息已从 channel 取出，分支 drop 后消息消失 |用 `tokio::select!` 偏置 + 处理逻辑放进分支体，或换 `mpsc::Receiver` 外借语义 |\n|半写入 |`write_all(buf)` 跨 poll |写了前 N 字节，future drop，对端收到截断帧 |拆成「整帧 buffer 就绪后一次写」或用带恢复点的协议 |\n|锁泄漏/死等 |select! 里 `.lock().await` 或持守卫跨 await |守卫 drop 时释放，但逻辑上临界区被切成两半 |锁粒度缩到同步段，跨 await 用消息传递替代共享状态 |\n\n\n还有一类隐蔽度更高的：循环里的 `select!` 配合 `&mut future` 借用。如果 Agent 把「累加",
+          "snippet_len": 1500,
+          "date": "2026-10-15",
+          "extra": {
+            "excerpts_count": 1,
+            "total_excerpt_chars": 3272
+          }
+        },
+        {
+          "rank": 2,
+          "title": "编程面试：如何保证 Rust Tokio 异步代码的取消安全？｜OfferCC",
+          "url": "https://offer.cc/zh/interview-questions/coding-interview-rust-tokio-cancellation-safety",
+          "host": "offer.cc",
+          "snippet": "## 30 秒回答框架\n\n“我先定义取消边界：丢弃 future 只停止当前任务的轮询，不保证远端操作撤销。一个 future 若在任意 await 后被丢弃，再次调用仍能正确继续或重试，才可称为 cancellation safe。读取和发送采用显式状态机，已消费字节、请求 ID、缓冲区和幂等键都由拥有者保存；不可逆副作用先落持久状态或等待确认。超时和取消测试要覆盖每个 await 点。”\n\n## 分步骤深入解答\n\n### 第一步：标记可取消点\n\n审查 async 函数中的每个 `.await` ：它前面是否已经改变了本地或远端状态？如果 future 在这里被 drop，哪些字段仍可用于恢复？把网络读取、写入、锁等待、队列接收和 sleep 都视为可能的取消点，而不是只测试函数入口和出口。\n\n### 第二步：区分取消与撤销\n\n`select!` 取消一个分支通常只是丢弃 future；已经发送到远端的请求可能继续执行。超时处理器应记录请求 ID 和未知结果状态，不能直接把它标成失败后再次发送非幂等操作。需要撤销时，必须调用协议提供的取消接口并等待确认。\n\n### 第三步：设计可恢复的状态机\n\n把操作分成准备、发送、等待确认、已提交和补偿状态。状态与缓冲区由明确的拥有者保存；重新进入时根据状态决定继续读取、重发、查询结果或执行补偿。对流式协议记录帧边界和已确认偏移，避免从半个消息重新解释字节。\n\n### 第四步：保证队列与锁的一致性\n\n从 channel 或 stream 取出消息后，在处理结果落盘前被取消会造成“已消费但未完成”。使用事务性确认、可重复读取或持久化租约；不要在 `select!` 分支中先弹出消息再把唯一副本放进临时变量。锁保护的共享状态要在 drop 时释放，并让恢复逻辑知道锁内操作是否已提交。\n\n### 第五步：处理资源与任务终止\n\n`JoinHandle::abort` 会停止任务，但不替代业务清理。为 socket、文件、临时文件和 semaphore permit 设计 RAII 守卫；需要后台完成的工作交给独立任务并保存句柄。优雅关闭先停止接收新任务，再等待可完成操作，最后对剩余任务发取消信号并记录原因。\n\n### 第六步：验证取消安全\n\n在每个 await 前后注入取消，检查重启、重复、丢失和资源泄漏。用受控 fake I/O、模型状态机和并发测试覆盖超时、channel 关闭、远端断开与任务 abort。指标包括未决请求、重复键命中、补偿次数、取消延迟和 permit 泄漏；没有这些指标就无法判断“取消成功”。\n\n## 取舍、边界与信息增益\n\n取消安全的核心信息是：异步控制流被中断时，业务状态仍必须可解释。短小、无外部副作用的 future 容易做到重启安全；跨网络、数据库和消息队列的操作需要幂等、确认和补偿。把所有代码包进不可取消任务会隐藏资源问题，也会破坏关闭延迟，因此应只在明确的原子边界使用。\n\n## 高质量示范回答\n\n“我把每个 `.await` 当作取消点，先问它之前是否产生了副作用以及丢弃后如何恢复。Tokio 的 `select!` 只会丢弃未胜出的 future，不会撤销已经发出的请求，所以超时要保留请求 ID，并让重试使用幂等键或先查询结果。操作状态机至少区分准备、发送、等待确认、已提交和补偿。\n\nchannel 消费、文件写入和数据库提交要有事务性确认或可重复读取，避免消息已取出却没有完成。资源用 RAII 守卫释放，后台必须完成的工作由独立任务持有句柄；优雅关闭先停止接收，再取消和等待。\n",
+          "snippet_len": 1500,
+          "date": "2026-07-31",
+          "extra": {
+            "excerpts_count": 1,
+            "total_excerpt_chars": 2383
+          }
+        },
+        {
+          "rank": 3,
+          "title": "select in tokio - Rust",
+          "url": "https://docs.rs/tokio/latest/tokio/macro.select.html",
+          "host": "docs.rs",
+          "snippet": "[Skip to main content](#main-content) ## [select]()\n\n...\n\n## [§](#cancellation-safety) Cancellation safety\n\nWhen using `select!` in a loop to receive messages from multiple sources,\nyou should make sure that the receive call is cancellation safe to avoid\nlosing messages. This section goes through various common methods and\ndescribes whether they are cancel safe. The lists in this section are not\nexhaustive.\n\nCancellation safety describes what happens when a future is dropped\nbefore it completes. Whether something is cancellation safe depends on\nthe behavior of the future passed to `select!` , which may come from an\nasync method, an async expression, or another future-producing operation.",
+          "snippet_len": 696,
+          "date": null,
+          "extra": {
+            "excerpts_count": 1,
+            "total_excerpt_chars": 696
+          }
+        },
+        {
+          "rank": 4,
+          "title": "select! - 從零開始學 Rust",
+          "url": "https://andyshiue.github.io/learning-rust-from-zero/zh-TW/chapter12/select.html",
+          "host": "andyshiue.github.io",
+          "snippet": "`select!` 很適合這些情境：\n\n* **timeout** （上面的例子）。\n* **同時接收多個 channel** ：哪個 channel 先有訊息就處理哪個。\n* **等待 shutdown signal** ：一邊做正常工作，一邊聽「該收工了」的訊號，誰先到就反應誰。\n\n### [在迴圈裡用 `select!` 要小心 cancellation safety](#在迴圈裡用-select-要小心-cancellation-safety)\n\n剛剛提到了 `drop` ：這正是上一集講的 **cancellation** ： `drop` 一個 `Future` 就是取消它。而 `select!` 天生就會在某個 branch 勝出時，把其他 branch 全部 `drop` 。理解這一點，後面用 `select!` 才不會踩雷。\n\n`select!` 常常被放在 `loop` 裡反覆使用（例如一個伺服器迴圈：每輪 `select!` 等「新工作」或「shutdown 訊號」）。這種寫法要特別小心上一集的 **cancellation safety** 。\n\n回想上一集： `read_exact` 這類「跨多次推進、累積中間狀態」的操作 **不是 cancellation safe** ，中途被取消時，可能已經消費了一部分資料，但整個「讀滿 buffer」的動作沒有完成。而 `select!` 每一輪都可能因為 **別的** branch 先完成，而把這一個 branch 的 `Future` `drop` 掉（取消）。如果你把 `read_exact` 放進 `select!` 的某個 branch，又在 `loop` 裡反覆跑，那它就很可能在讀到一半時被取消，留下不好接續的半成品。\n\n輸掉的 branch 不會執行自己的大括號，這本來就是 `select!` 的正常行為，問題不在這裡。真正要小心的是：那個輸掉的 `Future` 在被丟掉以前，可能已經造成一部分外部效果，例如從 socket 讀走一些 bytes，或把一部分資料寫出去。\n\n所以風險不是「handler 沒跑」，而是「 `Future` 被取消時，已經做了一半的事沒有被完整收尾」。如果這個操作需要跨多步累積進度，就應該把進度放在 `select!` 外面，branch 裡只等待一次可以安全取消的小步驟。本章後面我們會示範如何遵守這樣的設計原則。\n\n### [幾個實用補充](#幾個實用補充)\n\n`select!` 還有幾個常用功能：\n\n**branch precondition** ：在 branch 後面加 `, if 條件` 。這個條件可以使用進入 `select!` 前就已經存在的變數，例如下面的 `accepting_jobs` ；但不能使用左邊 pattern 才會綁定的變數。 `job` 要等 `jobs.recv()` 完成且 `Some(job)` 匹配成功後，才能在 handler 裡使用。\n\n...\n\n## [重點整理](#重點整理)\n\n* `select!` 同時等多個 branch，第一個完成且輸出符合 pattern 的 branch 會執行對應 handler，其他 branch 被 `drop` （取消）。\n* 基本語法是 `pattern = future => { ... }` ； `=>` 左邊不用寫 `.await` ，不需要輸出時用 `_ = future` ； `select!` 本身也能回傳勝出 branch 的值。\n* 所",
+          "snippet_len": 1500,
+          "date": null,
+          "extra": {
+            "excerpts_count": 1,
+            "total_excerpt_chars": 1788
+          }
+        },
+        {
+          "rank": 5,
+          "title": "Cancel safety in async and tokio::select!{} - help - The Rust Programming Language Forum",
+          "url": "https://users.rust-lang.org/t/cancel-safety-in-async-and-tokio-select/92381",
+          "host": "users.rust-lang.org",
+          "snippet": "My assumption is that iff `read_msg()` 's `Future` does not store any of the data from its underlying transport in itself, then it's cancel safe. (I.e. it's safe if it will only extract data from its underlying transport when a complete message can be returned immediately using `Poll::Ready` ).\n\nIs cancel non-safety an effect of a partial buffer being extracted and stored in the returned `Future` (by `read_msg()` ) but then `wait_for_kill` sneaks in and yields `Pending::Ready` ?\n\nIs there more to it, or is that the basic gist of it?\n\n[farnz](https://users.rust-lang.org/u/farnz) April 12, 2023, 9:49am 2\n\nThat is the basic gist of it.\n\nThe underlying issue with cancellation safety is that all futures in the select other than the future that yields `Poll::Ready` will be dropped. If those futures own some form of state, then your future is not cancellation safe, since that owned state will be dropped when another future returns `Poll::Ready` .\n\nThe easy way to avoid this is for the futures in the `select!` to not own state, but to borrow it from elsewhere; for example, if `buffered_stream` owns all the state, and the future returned by `read_msg()` mutates `buffered_stream` instead of storing its own state, you're cancellation-safe. This happens with [`recv` on Tokio channels](https://docs.rs/tokio/1.27.0/tokio/sync/mpsc/struct.Receiver.html#method.recv) , since all the state is in the channel, and _not_ in the future returned by `recv()` .\n\n[alice](https://users.rust-lang.org/u/",
+          "snippet_len": 1500,
+          "date": "2023-04-12",
+          "extra": {
+            "excerpts_count": 1,
+            "total_excerpt_chars": 1673
+          }
+        },
+        {
+          "rank": 6,
+          "title": "Build with Naz : Rust async in practice tokio::select!, actor pattern & cancel safety | developerlife.com",
+          "url": "https://developerlife.com/2024/07/10/rust-async-cancellation-safety-tokio/",
+          "host": "developerlife.com",
+          "snippet": "* `Branch 1` - This branch is a timeout branch. It waits for `300ms` before breaking out\n  of the loop. This is to simulate a timeout that might happen when reading from a file or\n  network source. With this delay, we ensure that `Branch 2` doesn’t get to read all the\n  values from the async stream. And thus we induce a cancellation safety issue, due the\n  way `read_3_items_not_cancel_safe()` is implemented.\n* `Branch 2` - This branch needs to reads `3` items from the async stream before\n  resolving. This is done in a loop that reads `3` items in `read_3_items_not_cancel_safe()` . This is not safe because if the timeout branch wins\n  the race, then the stream is dropped and the `read_3_items_not_cancel_safe()` future is\n  dropped, along with the contained `vec` ! This means that the stream is dropped before\n  all the items are read from it. This is the cancellation safety issue that we are\n  inducing in this test.\n\nThere are many ways to resolve this. The key is not to hold state inside of a `Future` that you don’t want to lose if the `Future` is dropped. You can use `mpsc` channels or a\npinned `Vec` to get around this issue.\n\n> Note that in the case of a graceful shutdown, where you might not care about what data\n> in some buffer is dropped, then this is not a problem.\n> \n>",
+          "snippet_len": 1295,
+          "date": "2024-07-10",
+          "extra": {
+            "excerpts_count": 1,
+            "total_excerpt_chars": 1295
+          }
+        },
+        {
+          "rank": 7,
+          "title": "tokio/tokio/src/macros/select.rs at master",
+          "url": "https://github.com/tokio-rs/tokio/blob/master/tokio/src/macros/select.rs",
+          "host": "github.com",
+          "snippet": "````rust\n        ///  * [`tokio::sync::mpsc::UnboundedReceiver::recv`](crate::sync::mpsc::UnboundedReceiver::recv)\n        ///  * [`tokio::sync::broadcast::Receiver::recv`](crate::sync::broadcast::Receiver::recv)\n        ///  * [`tokio::sync::watch::Receiver::changed`](crate::sync::watch::Receiver::changed)\n        ///  * [`tokio::net::TcpListener::accept`](crate::net::TcpListener::accept)\n        ///  * [`tokio::net::UnixListener::accept`](crate::net::UnixListener::accept)\n        ///  * [`tokio::signal::unix::Signal::recv`](crate::signal::unix::Signal::recv)\n        ///  * [`tokio::io::AsyncReadExt::read`](crate::io::AsyncReadExt::read) on any `AsyncRead`\n        ///  * [`tokio::io::AsyncReadExt::read_buf`](crate::io::AsyncReadExt::read_buf) on any `AsyncRead`\n        ///  * [`tokio::io::AsyncWriteExt::write`](crate::io::AsyncWriteExt::write) on any `AsyncWrite`\n        ///  * [`tokio::io::AsyncWriteExt::write_buf`](crate::io::AsyncWriteExt::write_buf) on any `AsyncWrite`\n````",
+          "snippet_len": 993,
+          "date": null,
+          "extra": {
+            "excerpts_count": 1,
+            "total_excerpt_chars": 993
+          }
+        },
+        {
+          "rank": 8,
+          "title": "Canceling asynchronous Rust [LWN.net]",
+          "url": "https://lwn.net/Articles/1036924",
+          "host": "lwn.net",
+          "snippet": "At that point, they wanted to define two terms: \"cancel safety\" and \"cancel\ncorrectness\". Cancel safety refers to whether a Future can be safely\ndropped or not. The reader example above can be safely dropped — it will just\nstop reading from the queue. The writer example cannot — dropping it can also\ndrop some data. The former is \"cancel-safe\" and the latter is not. Tokio's\ndocumentation has a section on whether their asynchronous API functions are\ncancel-safe or not, so programmers can usually figure this out by just looking\nat the local definition of a function.\n\nCancel correctness, on the other hand, is a global property of the whole\nprogram. A program is cancel-correct if it doesn't have any bugs related to Future cancellation. A cancel-unsafe function will not always lead to\ncorrectness problems. For example, if one is using some kind of acknowledgment\nand redelivery mechanism, it might not actually be a bug to drop a message like\nthe example does.",
+          "snippet_len": 966,
+          "date": "2025-09-24",
+          "extra": {
+            "excerpts_count": 1,
+            "total_excerpt_chars": 966
+          }
+        },
+        {
+          "rank": 9,
+          "title": "RFD 400 Dealing with cancel safety in async Rust | Oxide",
+          "url": "https://rfd.shared.oxide.computer/rfd/0400",
+          "host": "rfd.shared.oxide.computer",
+          "snippet": "```\nfn spawn_send_task(sender: tokio::sync::mpsc::Sender<usize>) {  \n    let strings: Vec<String> = vec![  \n        \"foo\".to_owned(),  \n        \"bar\".to_owned(),  \n        \"baz\".to_owned(),  \n    ];  \n  \n    tokio::task::spawn(async move {  \n        // interval.tick() completes execution at 0s, 1s, 2s...  \n        let mut interval = tokio::time::interval(Duration::from_secs(1));  \n  \n        for value in strings {  \n            tokio::select! {  \n                res = sender.send(value) => {  \n                    if res.is_err() {  \n                        println!(\"receiver closed\");  \n                        break;  \n                    }  \n                }  \n                _ = interval.tick() => {  \n                    println!(\"interval tick\");  \n                }  \n            }  \n        }  \n    });  \n}\n```\n\nIt turns out that the above code is **incorrect** , in a somewhat non-obvious fashion. That is because `sender.send(value)` is **not cancel-safe** .",
+          "snippet_len": 976,
+          "date": null,
+          "extra": {
+            "excerpts_count": 1,
+            "total_excerpt_chars": 976
+          }
+        },
+        {
+          "rank": 10,
+          "title": "Tokio Cancellation Safety: What `select!` Drops—and What It Doesn't | AyushDoesDev",
+          "url": "https://www.ayushdoesdev.in/blog/tokio-cancellation-safety-select-futures",
+          "host": "ayushdoesdev.in",
+          "snippet": "* Documented as cancellation safe: `mpsc::Receiver::recv`, broadcast and watch receive operations, `TcpListener::accept`, `AsyncReadExt::read`, `AsyncReadExt::read\\_buf`, `AsyncWriteExt::write`, and stream `next` methods.\n* Documented as not cancellation safe and capable of losing data: `AsyncReadExt::read\\_exact`, `read\\_to\\_end`, `read\\_to\\_string`, and `AsyncWriteExt::write\\_all`.\n* Also not cancellation safe because cancellation loses a place in a fairness queue: Tokio mutex and RwLock acquisition, semaphore acquisition, and `Notify::notified`.\n\n## Minimal dependencies for the example\n\nThe sample uses Tokio 1.54.1 and tokio-util 0.7.20 APIs. These explicit feature selections enable the macro, runtime and channel primitives used by the worker, plus tokio-util runtime support for its cancellation utilities. The code below is a worker function rather than a complete executable; call it from an active Tokio runtime.",
+          "snippet_len": 929,
+          "date": "2026-12-01",
+          "extra": {
+            "excerpts_count": 1,
+            "total_excerpt_chars": 929
+          }
+        }
+      ]
+    },
+    "parallel_fast": {
+      "provider": "parallel_fast",
+      "status": 200,
+      "latency_ms": 619,
+      "error": null,
+      "count": 10,
+      "meta": {
+        "warnings": null,
+        "usage": [
+          {
+            "name": "sku_search",
+            "count": 1
+          }
+        ],
+        "metadata": null
+      },
+      "items": [
+        {
+          "rank": 1,
+          "title": "Rust tokio select 取消：让 Agent 审查取消安全、优雅关停与任务泄漏 | 数字IC工场",
+          "url": "https://geek-doc.cn/ai-tools/agent-usage/rust-agent-tokio-select-cancellation",
+          "host": "geek-doc.cn",
+          "snippet": "让 Agent 写 Rust 异步代码，编译器能拦住所有权和生命周期错误，拦截率接近 100%；但有一类错误编译器一言不发、测试也常常全绿、上线后才在半夜的关停或超时里爆炸——那就是 `tokio::select!` 的\\*\\*取消安全（cancellation safety）\\*\\*问题。 `select!` 的语义是「哪个分支先就绪就执行哪个，其余分支的 future 直接 drop」。drop 一个 future 本身无害，有害的是那个 future 在上一轮 poll 里已经做了半截事：从 channel 里取出了消息但还没处理、向 socket 写了一半数据、持着锁等待另一个资源。Agent 生成的代码在这三个坑里翻车的概率极高，因为它的训练语料里「能跑的 select! 示例」远多于「取消安全的 select! 示例」。\n\n这篇站在「让 Agent 干什么、怎么下指令、怎么验收」的视角，把 Rust tokio select 取消这个主题拆成四件事：看懂取消传播的拓扑、让 Agent 做取消安全审查、用 CancellationToken 实现优雅关停、排查 spawn 任务泄漏。每一件都给出可复制的 prompt 和人工验收点。\n\n## 本文要回答的问题 [​](#本文要回答的问题)\n\n* `select!` drop 分支时到底发生了什么，哪三类分支天生不是取消安全的？\n* 怎么写一条 prompt，让 Agent 产出一份「分支级」的取消安全审查清单，而不是泛泛而谈？\n* CancellationToken 的关停树怎么搭，Agent 生成的关停代码常见的缺陷是什么？\n* spawn 出去的任务「忘了等、忘了取消」造成的泄漏，用什么手段定位？\n* 人工验收 Agent 的异步取消改动时，看哪几个点就够？\n\n## 一、取消传播拓扑：先把「谁在何时 drop 谁」画清楚 [​](#一、取消传播拓扑-先把「谁在何时-drop-谁」画清楚)\n\n谈取消安全之前，必须先建立一个心智模型： **Rust 异步里的取消不是信号，而是 drop。** 父任务超时了、 `select!` 的另一个分支赢了、 `JoinHandle` 被 drop（注意：detach 语义）——这些事件的共同点是某个 future 不再被 poll，而是被直接析构。析构链从外向内传播：select! drop 输掉的子 future，子 future drop 自己持有的内部状态，如果内部状态里还挂着更下层的异步调用，整棵树一层层析构下去。\n\nai-tools/agent-usage/rust-agent-tokio-select-cancellation.md D2 示意图\n\n读这张图抓住颜色语义： **红色节点是取消事故的发源地** （触发点与被 drop 的分支），蓝色是正在做裁决的 select! 本体，绿色是唯一被允许继续运行的胜出分支，橙色是「析构时会顺带释放、但释放时机可能太晚」的资源，紫色是最容易被误解的 spawn 子任务——很多人以为父 future 被 drop 子任务就死了，实际 `tokio::spawn` 返回的 JoinHandle 被 drop 后任务是 **detach** 继续跑，取消传播到这里就断了。Agent 生成的关停代码最常见的根因 bug 就长在这个紫色节点上。\n\n这张图就是你和 Agent 对话时的共同参照物。后面每一节的 prompt，都可以先把这张图对应的场景描述给它，再让它在拓扑上定位问题。\n\n...\n\n## 二",
+          "snippet_len": 1500,
+          "date": "2026-10-15",
+          "extra": {
+            "excerpts_count": 1,
+            "total_excerpt_chars": 5734
+          }
+        },
+        {
+          "rank": 2,
+          "title": "编程面试：如何保证 Rust Tokio 异步代码的取消安全？｜OfferCC",
+          "url": "https://offer.cc/zh/interview-questions/coding-interview-rust-tokio-cancellation-safety",
+          "host": "offer.cc",
+          "snippet": "代表性面试主题\n\n# 编程面试：如何保证 Rust Tokio 异步代码的取消安全？\n\n从 select! 丢弃 future、部分进度、资源所有权和幂等恢复出发，编写可取消且不会丢状态的异步操作。\n\n[编程题](https://offer.cc/zh/interview-questions/category/coding) 困难\n\nOfferCC 编辑团队 发布 2026年7月31日 更新 2026年7月31日\n\n## 题干\n\n在 Tokio 中用 `select!` 等待超时、取消令牌和 I/O 时，如何判断一个 future 是否 cancellation safe？如果操作已部分完成又被取消，你会如何恢复？\n\n## 题干与适用场景\n\n在 Tokio 中用 `select!` 等待超时、取消令牌和 I/O 时，如何判断一个 future 是否 cancellation safe？如果操作已部分完成又被取消，你会如何恢复？\n\n这道题适合 Rust、后端、基础设施和异步服务岗位。Tokio 文档把取消描述为丢弃 future； `select!` 胜出的分支继续，其他分支可能在任意 `await` 点被丢弃。关键是区分“停止等待”与“撤销外部副作用”，并让状态机可安全重启。\n\n## 面试官考察点\n\n* 是否理解 future 被 drop 不等于底层 I/O 或远端副作用已回滚。\n* 是否能识别读取缓冲、队列、锁和协议帧的部分进度。\n* 是否用所有权、状态机和幂等键保证重启不会丢数据或重复提交。\n* 是否知道哪些 Tokio 原语明确声明 cancellation safety，哪些需要自己封装。\n* 是否区分 abort、超时、优雅关闭和外部取消的语义。\n* 是否用模型测试、故障注入和指标验证取消路径。\n\n## 30 秒回答框架\n\n“我先定义取消边界：丢弃 future 只停止当前任务的轮询，不保证远端操作撤销。一个 future 若在任意 await 后被丢弃，再次调用仍能正确继续或重试，才可称为 cancellation safe。读取和发送采用显式状态机，已消费字节、请求 ID、缓冲区和幂等键都由拥有者保存；不可逆副作用先落持久状态或等待确认。超时和取消测试要覆盖每个 await 点。”\n\n## 分步骤深入解答\n\n### 第一步：标记可取消点\n\n审查 async 函数中的每个 `.await` ：它前面是否已经改变了本地或远端状态？如果 future 在这里被 drop，哪些字段仍可用于恢复？把网络读取、写入、锁等待、队列接收和 sleep 都视为可能的取消点，而不是只测试函数入口和出口。\n\n### 第二步：区分取消与撤销\n\n`select!` 取消一个分支通常只是丢弃 future；已经发送到远端的请求可能继续执行。超时处理器应记录请求 ID 和未知结果状态，不能直接把它标成失败后再次发送非幂等操作。需要撤销时，必须调用协议提供的取消接口并等待确认。\n\n### 第三步：设计可恢复的状态机\n\n把操作分成准备、发送、等待确认、已提交和补偿状态。状态与缓冲区由明确的拥有者保存；重新进入时根据状态决定继续读取、重发、查询结果或执行补偿。对流式协议记录帧边界和已确认偏移，避免从半个消息重新解释字节。\n\n### 第四步：保证队列与锁的一致性\n\n从 channel 或 stream 取出消息后，在处理结果落盘前被取消会造成“已消费但未完成”。使用事务性确认、可重复读取或持久化租约；不要在 `select!` 分支中先弹出消息再把唯一副本放进临时变量",
+          "snippet_len": 1500,
+          "date": "2026-07-31",
+          "extra": {
+            "excerpts_count": 1,
+            "total_excerpt_chars": 3423
+          }
+        },
+        {
+          "rank": 3,
+          "title": "rust tokio select!宏详解_tokio::select!-CSDN博客",
+          "url": "https://blog.csdn.net/luchengtao11/article/details/134605619",
+          "host": "blog.csdn.net",
+          "snippet": "## rust tokio select!宏详解\n\n### 简介\n\n本文介绍 `Tokio` 中 `select!` 的用法，重点是使用过程中可能遇到的问题，比如阻塞问题、优先级问题、 `cancel safe` 问题。在 `Tokio` 中， `select!` 是一个宏，用于同时等待多个异步任务，并在其中任意一个任务完成时执行相应的逻辑。\n\n### 基本用法\n\n如下代码演示了如何使用 `Tokio` 库实现一个异步的消息传递系统，其中包括三个无限通道和一个关闭通道。程序使用了 `select!` 宏来等待通道和关闭通道的事件，并在事件发生时执行相应的操作。\n\n程序的主要步骤如下：\n\n1. 创建三个无限通道和一个用于传递关闭信号的通道。\n2. 向三个通道中发送一些数据。\n3. 开启一个异步任务并在两秒后发送关闭信号。\n4. 在主循环中使用 `select!` 宏等待通道和关闭通道的事件。\n5. 当一个通道接收到数据时，打印出数据。\n6. 当关闭通道接收到信号时，退出循环。\n\n程序中的 `select!` 宏使用了类似于 `match` 的语法，但是它可以同时等待多个异步事件。当其中一个事件发生时，宏将执行相应的代码块，并跳出循环。在本例中，当一个通道接收到数据时，打印出数据；当关闭通道接收到信号时，退出循环。  \n`select!` 经常与 `loop` 搭配使用，循环地从多个通道中接收事件并处理。\n\n...\n\n#### 关于cancel safe\n\n`select!` 中如果某个分支 `future completed` 了，会将其他分支的 `future cancel` 掉，这个 `cancel` 操作要格外小心，因为如果 `future` 不是 `cancel safe` 的可能会丢数据。 [tokio的官方文档](https://docs.rs/tokio/latest/tokio/macro.select.html#cancellation-safety) 中给出了常见的 `cancel safe` 和不 `safe` 的 `future` 。  \n那么如何判断自己实现的 `future` 是否是 `cancel safe` 的呢？ 很简单、只需要思考如果 `future` 中的代码执行到 `.await` 时被 `cancel` 了，是否是安全的。我们来看下 `cancel unsafe` 的代码长啥样：\n\n```\npub async fn read_and_write ( mut  message_recevier : UnboundedReceiver < Bytes > , mut  file : File ) { let  message  =  message_recevier . recv ( ) . await . unwrap ( ) ; \n    file . write ( & message ) . await . unwrap ( ) ; }\n```\n\n该方法从一个 `channel` 中读取消息，并将此消息写入到文件中，这个 `future` 就明显不是 `cancel safe` 的。为啥呢？试想一下，此 `future` 从 `channel` 中读到消息之后，在写文件时被 `cancel` 掉了，那 `message` 岂不是就丢了。  \n实际项目中一定要格外小心这个 `cancel safe` 问题，很容易造成丢数据或者数据重复等不良反应，而且一旦出现了还很难复现、不太容易想到是这里的问题。网络编程",
+          "snippet_len": 1500,
+          "date": "2023-11-24",
+          "extra": {
+            "excerpts_count": 1,
+            "total_excerpt_chars": 2114
+          }
+        },
+        {
+          "rank": 4,
+          "title": "select!: Racing Futures — codeloopback",
+          "url": "http://codeloopback.dev/articles/tokio-select-macro",
+          "host": "codeloopback.dev",
+          "snippet": "# select!: Racing Futures\n\n`tokio::select!` waits on several futures at once, runs the handler of the first one that completes, and drops the rest. This lesson covers its syntax, how to use it in a loop, and the rule that decides whether dropping a future loses data: cancel safety. Examples in this lesson are not machine-checked (they are marked `rust,ignore` ); their output is derived from the timelines in the text.\n\n...\n\ntimeout\npair: Some((1, 2))\n```\n\nThe first attempt stores 1 in `first` before it is dropped. The second attempt starts from the stored value, and 2 arrives at 100 ms, before the second 60 ms timeout ends at 120 ms. Cancel-safe futures keep no such state. `mpsc::Receiver::recv` is one of them, so `recv` alone can go in any `select!` branch.\n\n## Cancel safety of common APIs\n\nThe statements below come from the \"Cancel safety\" sections of the Tokio 1.x documentation ( `tokio` 1\\.53 source) and of `tokio-stream` 0\\.1. \"Safe\" means the docs say that if another branch wins, no data was consumed or lost. A method marked \"queue place\" is safe for data, but its docs say that cancelling loses the caller's position in the fair queue.\n\n|API |Cancel safe |Notes from the docs |\n| --- | --- | --- |\n|`mpsc::Receiver::recv` , `recv_many` |safe |no message was received |\n|`mpsc::UnboundedReceiver::recv` |safe |same guarantee |\n|`mpsc::Sender::send` |safe, but the value is lost |the message was not sent and is dropped; use `reserve` then `Permit::send` to keep it |\n|`mpsc::Send",
+          "snippet_len": 1500,
+          "date": "2026-09-29",
+          "extra": {
+            "excerpts_count": 1,
+            "total_excerpt_chars": 6025
+          }
+        },
+        {
+          "rank": 5,
+          "title": "select in tokio - Rust",
+          "url": "https://docs.rs/tokio/latest/tokio/macro.select.html",
+          "host": "docs.rs",
+          "snippet": "## [§](#cancellation-safety) Cancellation safety\n\nWhen using `select!` in a loop to receive messages from multiple sources,\nyou should make sure that the receive call is cancellation safe to avoid\nlosing messages. This section goes through various common methods and\ndescribes whether they are cancel safe. The lists in this section are not\nexhaustive.\n\nCancellation safety describes what happens when a future is dropped\nbefore it completes. Whether something is cancellation safe depends on\nthe behavior of the future passed to `select!` , which may come from an\nasync method, an async expression, or another future-producing operation.\n\nThe following methods are cancellation safe:\n\n* [`tokio::sync::mpsc::Receiver::recv`](https://docs.rs/tokio/latest/tokio/sync/mpsc/struct.Receiver.html#method.recv)\n\n...\n\n* [`tokio::net::UnixListener::accept`](https://docs.rs/tokio/latest/tokio/net/struct.UnixListener.html#method.accept)\n* [`tokio::signal::unix::Signal::recv`](https://docs.rs/tokio/latest/tokio/signal/unix/struct.Signal.html#method.recv)\n* [`tokio::io::AsyncReadExt::read`](https://docs.rs/tokio/latest/tokio/io/trait.AsyncReadExt.html#method.read) on any `AsyncRead`\n* [`tokio::io::AsyncReadExt::read_buf`](https://docs.rs/tokio/latest/tokio/io/trait.AsyncReadExt.html#method.read_buf) on any `AsyncRead`\n\n...\n\nThe following methods are not cancellation safe and can lead to loss of data:\n\n* [`tokio::io::AsyncReadExt::read_exact`](https://docs.rs/tokio/latest/tokio/io/trait.AsyncReadExt.",
+          "snippet_len": 1500,
+          "date": null,
+          "extra": {
+            "excerpts_count": 1,
+            "total_excerpt_chars": 3298
+          }
+        },
+        {
+          "rank": 6,
+          "title": "tokio::select! cancellation safety: what each future loses | ImportStatic",
+          "url": "https://importstatic.com/rust/tokio-select-cancellation-safety",
+          "host": "importstatic.com",
+          "snippet": "A `tokio::select!` loop that reads a socket or feeds a channel next to a timer can lose data whenever the timer branch finishes first. Tokio's documentation lists the methods this applies to: it labels `read_exact` as not cancel safe, and says a cancelled `mpsc::Sender::send` is guaranteed not to have sent anything. It doesn't show what each failure looks like in a running program, and they look different.\n\nWe ran four such loops on tokio 1.53.2 with a 1 ms heartbeat in the other branch. The `read_exact` loop read 10,000 frames on loopback and stopped with an error on the first frame that arrived in two pieces. The other three kept running: `read_line` returned truncated lines, `send` delivered 3,224 of 10,000 items without returning an error, and a `sleep` branch never fired.\n\n## How select! cancels a branch\n\n`select!` polls all its branches and runs the handler of the first one to complete. The futures of the other branches are dropped. From the [Tokio tutorial](https://tokio.rs/tokio/tutorial/select) : \"With asynchronous Rust, cancellation is performed by dropping a future.\"\n\nIn a loop, `rd.read_exact(&mut buf)` written inside the macro is a new future on every pass, so whatever the previous one had done is kept only if it was stored outside the future. The [`select!` documentation](https://docs.rs/tokio/1.53.2/tokio/macro.select.html) defines cancellation safety in those terms:\n\n...\n\n1,128,547,654 is `0x43444546` , four consecutive payload bytes read as a length. The drop",
+          "snippet_len": 1500,
+          "date": "2026-10-12",
+          "extra": {
+            "excerpts_count": 1,
+            "total_excerpt_chars": 4365
+          }
+        },
+        {
+          "rank": 7,
+          "title": "Rust 高并发实战（2）：Future、Poll/Waker 与 Tokio 结构化并发 | RainLib",
+          "url": "https://blog.rainlib.com/blog/rust-high-concurrency-2",
+          "host": "blog.rainlib.com",
+          "snippet": "## 五、 `select!` 与取消 [​](#五select-与取消)\n\n```\ntokio :: select! { biased ; _ = cancel . cancelled ( ) => Err ( Error :: Cancelled ) , result = receive_and_process ( ) => result , _ = tokio :: time :: sleep ( deadline ) => Err ( Error :: Timeout ) , }\n```\n\n未胜出的分支通常被 drop。检查每个操作的 cancellation safety：读取是否已消费部分数据、发送是否丢失队列位置、副作用是否已经提交。\n\ntimeout 停止等待不等于远程事务回滚，也不等于 `spawn_blocking` 停止。写操作要有幂等键、事务状态或补偿。\n\n...\n\n### 12\\.1 Drop Future 的精确含义 [​](#121-drop-future-的精确含义)\n\nDrop 会销毁 Future 状态和它持有的 RAII 资源，例如 semaphore permit、buffer、socket handle 引用；它不会撤回已经发送的网络包、数据库 commit 或已经开始的 `spawn_blocking` closure。\n\n因此取消正确性要分两层：本进程资源是否释放；外部副作用是否幂等、事务化或可补偿。只看到 permit 回收，不能证明订单没有重复创建。\n\n### 12\\.2 `select!` 的错误用法 [​](#122-select-的错误用法)\n\n循环中把非 cancel-safe 的 Future 每次重新创建，可能反复丢失部分进度。正确做法是把需要保留状态的 Future pin 在循环外，或使用文档明确 cancel-safe 的 recv/read API。对消息协议，给每条消息序号并在处理完成后 ack，避免取消造成“已取出但未处理”静默丢失。\n\n## 十三、避免锁住 Runtime [​](#十三避免锁住-runtime)\n\n不要从 async 上下文随意调用 `Handle::block_on` 或嵌套 runtime；这可能 panic 或死锁。同步/异步桥接应在边界选择 `spawn_blocking` 、专用线程，或由同步入口拥有 runtime，再通过 channel 交换数据。\n\n## 十四、本期验收 [​](#十四本期验收)\n\n* 用 `try_join!` 实现固定三路聚合；\n* 用 JoinSet 实现最多 32 路动态 fan-out，并覆盖错误/panic/取消；\n* 在每个 `.await` 注入取消，记录副作用状态；\n* 压满 mpsc，确认发送等待和 queue depth 可观测。\n\n上一篇： [Rust-1：所有权与并发成本](https://blog.rainlib.com/blog/rust-high-concurrency-1) · 下一篇： [Rust-3：Axum 生产级有界服务](https://blog.rainlib.com/blog/rust-high-concurrency-3) 。",
+          "snippet_len": 1374,
+          "date": "2026-08-26",
+          "extra": {
+            "excerpts_count": 1,
+            "total_excerpt_chars": 1374
+          }
+        },
+        {
+          "rank": 8,
+          "title": "tokio/tokio/src/macros/select.rs at master",
+          "url": "https://github.com/tokio-rs/tokio/blob/master/tokio/src/macros/select.rs",
+          "host": "github.com",
+          "snippet": "````rust\n        ///  * [`tokio::sync::mpsc::UnboundedReceiver::recv`](crate::sync::mpsc::UnboundedReceiver::recv)\n        ///  * [`tokio::sync::broadcast::Receiver::recv`](crate::sync::broadcast::Receiver::recv)\n        ///  * [`tokio::sync::watch::Receiver::changed`](crate::sync::watch::Receiver::changed)\n        ///  * [`tokio::net::TcpListener::accept`](crate::net::TcpListener::accept)\n        ///  * [`tokio::net::UnixListener::accept`](crate::net::UnixListener::accept)\n        ///  * [`tokio::signal::unix::Signal::recv`](crate::signal::unix::Signal::recv)\n        ///  * [`tokio::io::AsyncReadExt::read`](crate::io::AsyncReadExt::read) on any `AsyncRead`\n        ///  * [`tokio::io::AsyncReadExt::read_buf`](crate::io::AsyncReadExt::read_buf) on any `AsyncRead`\n        ///  * [`tokio::io::AsyncWriteExt::write`](crate::io::AsyncWriteExt::write) on any `AsyncWrite`\n        ///  * [`tokio::io::AsyncWriteExt::write_buf`](crate::io::AsyncWriteExt::write_buf) on any `AsyncWrite`\n        ///  * [`tokio_stream::StreamExt::next`](https://docs.rs/tokio-stream/0.1/tokio_stream/trait.StreamExt.html#method.next) on any `Stream`\n        ///  * [`futures::stream::StreamExt::next`](https://docs.rs/futures/0.3/futures/stream/trait.StreamExt.html#method.next) on any `Stream`\n        ///\n        /// The following methods are not cancellation safe and can lead to loss of data:\n        ///\n        ///  * [`tokio::io::AsyncReadExt::read_exact`](crate::io::AsyncReadExt::read_exact)\n        ///  * ",
+          "snippet_len": 1500,
+          "date": null,
+          "extra": {
+            "excerpts_count": 1,
+            "total_excerpt_chars": 3906
+          }
+        },
+        {
+          "rank": 9,
+          "title": "看不见的控制流 — Rust 异步取消的几点思考 | Greptime",
+          "url": "https://greptime.cn/blogs/2023-01-12-rust",
+          "host": "greptime.cn",
+          "snippet": "这个问题其中的原理并不复杂，但是（对我来说）能够定位到它并不轻易。在把其他问题都排除掉之后我知道问题就发生在这里，在这个 `.await` 上。也许是太多次成功的异步函数调用麻痹了注意，亦或是我的心智模型中没有把这两点联系起来，联想到这点着实费了一番心思。\n\n### cancellation [​](#cancellation)\n\n目前为止的内容是问题复盘的标准流程，接下来，让我们来展开讨论一下 cancellation，它是与 runtime 的行为相关的。\n\n虽然 Rust 中的很多 runtime 都有类似的行为，但是这不是一个必须的特性，比如这个自己写的 [runtime](https://github.com/waynexia/texn) 就不支持 cancellation。因为问题发生在 tokio 上，因此这里会以它为例，而其他的 runtime 也是类似的。在 tokio 中，可以使用 [`JoinHandle::abort()`](https://docs.rs/tokio/latest/tokio/task/struct.JoinHandle.html#method.abort) 来取消一个 task。task 结构中有一个“cancel marker bit”来跟踪一个任务是否被取消了。如果它发现一个 task 被取消了，就会停止执行这个 task。\n\nrust\n\n```\n// If the task is running, we mark it as cancelled. The thread\n// running the task will notice the cancelled bit when it\n// stops polling and it will kill the task.\n//\n// The set_notified() call is not strictly necessary but it will\n// in some cases let a wake_by_ref call return without having\n// to perform a compare_exchange.\nsnapshot.set_notified();\nsnapshot.set_cancelled();\n```\n\n背后的逻辑也很简单，就是 runtime 放弃了继续轮询你的 task，就和 `?` 差不多。某种程度上可能更棘手一点，因为我们不能像 `Err` 那样处理这个 cancellation。不过这代表我们需要考虑每一个 `.await` 都有可能随时被 cancel 掉吗？这也太麻烦了。\n\n以本文这个 metadata 更新的情况为例，如果把 cancel 纳入考虑范围，我们需要检查文件是否和内存中的状态一致，如果不一致就要回滚持久化的改动等等。坏消息是，在某些方面答案是肯定的，runtime 可以对你的 future 做任何事情。不过好在大多数情况下它们都还是很遵守规矩的。\n\n## Current Solution [​](#current-solution)\n\n### explicit detach [​](#explicit-detach)\n\n现在是否有手段能防止 task 被取消呢？在 tokio 中我们可以通过 drop `JoinHandle` 来 detach 一个任务到后台。一个 detached task 意味着没有前台的 handle 来控制这个任务，从某种意义上来说也就使得其他人不",
+          "snippet_len": 1500,
+          "date": "2023-01-12",
+          "extra": {
+            "excerpts_count": 1,
+            "total_excerpt_chars": 4650
+          }
+        },
+        {
+          "rank": 10,
+          "title": "Async Rust gotcha: evolving tokio::select! code has sharp edges | Viacheslav Biriukov",
+          "url": "https://biriukov.dev/posts/async-rust-gocha-tokio-cancelation-select-future-then",
+          "host": "biriukov.dev",
+          "snippet": "… or a story about Cancellation safety, `FutureExt::then()` , insufficient tests, and I/O actors.\n\n_Posted: Feb 2026_\n\n#### TL;DR [\\#](#tldr)\n\n* Be careful evolving and refactoring your application with [`tokio::select!`](https://docs.rs/tokio/latest/tokio/macro.select.html) , because the missing or too simple tests could lead to data losses due to cancellation safety issues. Assume **any branch can be dropped at any `.await`** unless you’ve designed it to be restart/cancel-safe.\n* [`stream.next().then()`](https://docs.rs/futures/latest/futures/future/trait.FutureExt.html#method.then) is not cancellation safe if you have an `await` point inside the async closure – **data can be lost** .\n* **Make your tests exercise [`Poll::Pending`](https://doc.rust-lang.org/beta/std/task/enum.Poll.html) paths.** If you test with [`tokio::io::duplex()`](https://docs.rs/tokio/latest/tokio/io/fn.duplex.html) , check that it goes pending, otherwise cancellation bugs might not show up.\n* **Follow the single I/O actor model** – no mutexes, no sharing I/O objects.\n* Use [`tokio::mpsc`](https://docs.rs/tokio/latest/tokio/sync/mpsc/fn.channel.html) channels with allocated permits by calling [`reserve()`](https://docs.rs/tokio/latest/tokio/sync/mpsc/struct.Sender.html#method.reserve) to consume data from streams **only when you have capacity** on the next step (producer side). This propagates backpressure and preserves data.\n\n...\n\n## What happens: the cancellation-safety mental model [\\#](#what-happen",
+          "snippet_len": 1500,
+          "date": null,
+          "extra": {
+            "excerpts_count": 1,
+            "total_excerpt_chars": 3979
+          }
+        }
+      ]
+    },
+    "brave": {
+      "provider": "brave",
+      "status": 200,
+      "latency_ms": 840,
+      "error": null,
+      "count": 10,
+      "meta": {},
+      "items": [
+        {
+          "rank": 1,
+          "title": "rust select! 与取消安全的 Future-腾讯云开发者社区-腾讯云",
+          "url": "https://cloud.tencent.com/developer/article/2532143",
+          "host": "cloud.tencent.com",
+          "snippet": "对非取消安全的 Future 进行 drop 并不是错误的行为，除非依赖 Future 里的状态。类似 unsafe 代码，需要编程者手动保证安全。",
+          "snippet_len": 74,
+          "date": "2025-06-17T00:00:00",
+          "extra": {
+            "extra_snippets_count": 3
+          }
+        },
+        {
+          "rank": 2,
+          "title": "400 - Dealing with cancel safety in async Rust | RFD | Oxide",
+          "url": "https://rfd.shared.oxide.computer/rfd/0400",
+          "host": "rfd.shared.oxide.computer",
+          "snippet": "Sender::send was only documented to be cancel-unsafe after this RFD was written and the author submitted a PR to the Tokio project, in Tokio 1.33.",
+          "snippet_len": 146,
+          "date": "2025-09-01T00:00:00",
+          "extra": {
+            "extra_snippets_count": 4
+          }
+        },
+        {
+          "rank": 3,
+          "title": "Cancel safety in async and tokio::select!{} - help - The Rust Programming Language Forum",
+          "url": "https://users.rust-lang.org/t/cancel-safety-in-async-and-tokio-select/92381",
+          "host": "users.rust-lang.org",
+          "snippet": "The underlying issue with cancellation safety is that all futures in the select other than the future that yields Poll::Ready will be…",
+          "snippet_len": 134,
+          "date": "2023-04-12T02:24:56",
+          "extra": {
+            "extra_snippets_count": 2
+          }
+        },
+        {
+          "rank": 4,
+          "title": "Rust Tokio 并发编程案例",
+          "url": "http://timd.cn/rust/tokio/usecase/",
+          "host": "timd.cn",
+          "snippet": "可以用如下方式定义取消安全性：如果你有一个尚未完成的 Future，那么删除并重新创建该 Future 必须是空操作。该定义基于在循环中使用 select! 的情况。",
+          "snippet_len": 83,
+          "date": null,
+          "extra": {
+            "extra_snippets_count": 4
+          }
+        },
+        {
+          "rank": 5,
+          "title": "tokio::select! cancellation safety: what each future loses | ImportStatic",
+          "url": "https://importstatic.com/rust/tokio-select-cancellation-safety",
+          "host": "importstatic.com",
+          "snippet": "A dropped read_exact has already taken some bytes off the stream and they&#x27;re gone.",
+          "snippet_len": 87,
+          "date": "2026-10-12T07:15:00",
+          "extra": {
+            "extra_snippets_count": 4
+          }
+        },
+        {
+          "rank": 6,
+          "title": "select in tokio - Rust",
+          "url": "https://docs.rs/tokio/latest/tokio/macro.select.html",
+          "host": "docs.rs",
+          "snippet": "Macro select Copy item path: tokio::io::AsyncReadExt::read_to_string · tokio::io::AsyncWriteExt::write_all",
+          "snippet_len": 106,
+          "date": null,
+          "extra": {
+            "extra_snippets_count": 0
+          }
+        },
+        {
+          "rank": 7,
+          "title": "Async Rust gotcha: evolving tokio::select! code has sharp edges | Viacheslav Biriukov",
+          "url": "https://biriukov.dev/posts/async-rust-gocha-tokio-cancelation-select-future-then/",
+          "host": "biriukov.dev",
+          "snippet": "A third future is responsible for cancellation only. This keeps cancellation in one place and removes the repeated tokio::select! When the cancel future completes, tokio::try_join!",
+          "snippet_len": 180,
+          "date": null,
+          "extra": {
+            "extra_snippets_count": 0
+          }
+        },
+        {
+          "rank": 8,
+          "title": "Build with Naz : Rust async in practice tokio::select!, actor pattern & cancel safety | developerlife.com",
+          "url": "https://developerlife.com/2024/07/10/rust-async-cancellation-safety-tokio/",
+          "host": "developerlife.com",
+          "snippet": "However, the nature of a Rust Future is what may cause a problem with “cancellation safety” in the tokio::select!",
+          "snippet_len": 113,
+          "date": "2024-07-10T15:00:00",
+          "extra": {
+            "extra_snippets_count": 1
+          }
+        },
+        {
+          "rank": 9,
+          "title": "rust tokio select!宏详解_tokio::select!-CSDN博客",
+          "url": "https://blog.csdn.net/luchengtao11/article/details/134605619",
+          "host": "blog.csdn.net",
+          "snippet": "本文介绍Tokio中select!的用法，重点是使用过程中可能遇到的问题，比如阻塞问题、优先级问题、cancel safe问题。",
+          "snippet_len": 64,
+          "date": "2023-11-27T00:00:01",
+          "extra": {
+            "extra_snippets_count": 4
+          }
+        },
+        {
+          "rank": 10,
+          "title": "tokio::select! (Rust): Guide & Docs 2026 | Rustify",
+          "url": "https://rustify.rs/glossary/select",
+          "host": "rustify.rs",
+          "snippet": "…select! picks one at random (to avoid starvation). Be aware of cancellation safety: operations dropped mid-flight may lose data.",
+          "snippet_len": 129,
+          "date": "2026-08-13T00:00:00",
+          "extra": {
+            "extra_snippets_count": 0
+          }
+        }
+      ]
+    },
+    "exa": {
+      "provider": "exa",
+      "status": 200,
+      "latency_ms": 486,
+      "error": null,
+      "count": 10,
+      "meta": {
+        "resolvedSearchType": ""
+      },
+      "items": [
+        {
+          "rank": 1,
+          "title": "select! 的取消安全：分支输了，数据丢了 · tokio - Rust in Everything",
+          "url": "https://rustineverything.app/docs/tokio/10-pitfalls/select-cancel-safety",
+          "host": "rustineverything.app",
+          "snippet": "# select! 的取消安全：分支输了，数据丢了\n\n> 主线位置：主线之外，用户层 API。`select!` 在当前任务里同时 poll 几个 future，一个完成，其余的被 drop。\n\n这个问题没有报错。表现是：`select!` 循环里偶尔少一条消息、少半行数据；或者某个分支永远等不到结果。\n\n```\nflowchart TB\n  lp[循环开始] --> mk[创建各分支的 future]\n  mk --> sel[select! poll]\n  sel -->|分支 A 先完成| run[执行 A 的处理代码]\n  run --> drop[分支 B 的 future 被 drop]\n  drop --> lost{B 做到一半了吗}\n  lost -->|是| bad[已读的数据丢失]\n  lost -->|否| ok[无影响]\n  drop --> lp\n\n```\n\n宏怎么展开、分支什么时候被 drop、tokio 文档对 cancel safety 的定义和哪些方法是 cancel safe 的清单，见 select! 与 join!。那一页用 channel 演示过「取到消息后被取消」。这里看另外两种常见形态。\n\n## 触发它的代码\n\n### 丢半行：read_line\n\n对端把一行分两次发出，中间隔 30ms。读端在 `select!` 里 `read_line`，另一个分支是每 10ms 一次的心跳：\n\n```rust\nuse std::time::Duration;\nuse tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader, DuplexStream};\nuse tokio::time::{interval, sleep};\n\n// The peer sends one line in two pieces, 30ms apart, then a second line.\nfn peer() -> DuplexStream {\n  let (client, mut server) = tokio::io::duplex(64);\n  tokio::spawn(async move {\n    server.write_all(b\"hello \").await.unwrap();\n    sleep(Duration::from_millis(30)).await;\n    server.write_all(b\"world\\nsecond line\\n\").await.unwrap();\n  });\n  client\n}\n\nasync fn buggy() {\n  let mut reader = BufReader::new(peer());\n  let mut tick = interval(Duration::from_millis(10));\n  let mut line = String::new();\n  loop {\n    tokio::select! {\n      n = reader.read_line(&mut line) => {\n        if n.unwrap() == 0 { break }\n        println!(\"  got {line:?}\");\n        line.clear();\n      }\n      _ = tick.tick() => {} // heartbeat, metrics, s",
+          "snippet_len": 1500,
+          "date": null,
+          "extra": {}
+        },
+        {
+          "rank": 2,
+          "title": "select in tokio - Rust",
+          "url": "https://docs.rs/tokio/latest/tokio/macro.select.html",
+          "host": "docs.rs",
+          "snippet": "## § Cancellation safety\n\nWhen using `select!` in a loop to receive messages from multiple sources, you should make sure that the receive call is cancellation safe to avoid losing messages. This section goes through various common methods and describes whether they are cancel safe. The lists in this section are not exhaustive.\n\nCancellation safety describes what happens when a future is dropped before it completes. Whether something is cancellation safe depends on the behavior of the future passed to `select!`, which may come from an async method, an async expression, or another future-producing operation.\n\nThe following methods are cancellation safe:\n\n- `tokio::sync::mpsc::Receiver::recv`\n- `tokio::sync::mpsc::UnboundedReceiver::recv`\n- `tokio::sync::broadcast::Receiver::recv`\n- `tokio::sync::watch::Receiver::changed`\n- `tokio::net::TcpListener::accept`\n- `tokio::net::UnixListener::accept`\n- `tokio::signal::unix::Signal::recv`\n- `tokio::io::AsyncReadExt::read` on any `AsyncRead`\n- `tokio::io::AsyncReadExt::read_buf` on any `AsyncRead`\n- `tokio::io::AsyncWriteExt::write` on any `AsyncWrite`\n- `tokio::io::AsyncWriteExt::write_buf` on any `AsyncWrite`\n- `tokio_stream::StreamExt::next` on any `Stream`\n- `futures::stream::StreamExt::next` on any `Stream`\n\nThe following methods are not cancellation safe and can lead to loss of data:\n\n- `tokio::io::AsyncReadExt::read_exact`\n- `tokio::io::AsyncReadExt::read_to_end`\n- `tokio::io::AsyncReadExt::read_to_string`\n- `tokio::io::AsyncWrite",
+          "snippet_len": 1500,
+          "date": null,
+          "extra": {}
+        },
+        {
+          "rank": 3,
+          "title": "select! 与 join! · tokio - Rust in Everything",
+          "url": "https://rustineverything.app/docs/tokio/08-api/select-and-join",
+          "host": "rustineverything.app",
+          "snippet": "## cancel safety\n\n`select!` 的文档（第 90 行）这样定义：一个还没完成的 future，drop\n\n...\n\n上面已经看到，`select!` 一个分支胜出后，其余分支的 future 被 drop。在循环里用 `select!` 时，下一轮会重新创建这些 future。问题出在 future 停在第二个或之后的 `.await` 上时：前面的 `.await` 已经产生了效果，drop 掉它，这些效果就丢了。\n\n...\n\n}\n\n```",
+          "snippet_len": 235,
+          "date": null,
+          "extra": {}
+        },
+        {
+          "rank": 4,
+          "title": "Tokio select and the Cancellation Safety Traps to Avoid",
+          "url": "https://rusthacks.dev/library/tokio-select-cancellation-safety",
+          "host": "rusthacks.dev",
+          "snippet": "A future makes progress only when it is polled. `select!` polls several futures and, when one completes, drops the others. Dropping runs destructors for whatever the future held at\n\n...\n\n## A reproducible loss\n\nHere is the classic bug. A function reads two messages from a channel and combines them. It is called inside a `select!` loop with a periodic tick. If the tick arrives between the two reads, the first message is gone:\n\n...\n\ntokio::spawn(async move {\n        for n in 1..=4u32 {\n\n...\n\nlet mut tick = interval(Duration::from_millis(100));\n    let mut pairs = Vec::new();\n    loop {\n        tokio::select! {\n            p = read_pair(&mut rx) => match p {\n                Some(p) => pairs.push(p),\n                None => break,\n            },\n            _ = tick.tick() => {}\n        }\n    }\n    println!(\"pairs read: {pairs:?}\");\n\n...\n\n```\n\nText Copy\n\n```\npairs read: []\n```\n\nFour values were sent, 1 through 4, and the program should have printed `[(1, 2), (3, 4)]`. It printed an empty list. Values arrive every 150 ms and the tick fires every 100 ms, so each call to `read_pair` takes its first value and is then canceled by a tick before the second one arrives. Every first value is dropped along with the future that held it, the next call starts from scratch, and no pair ever completes. When the sender finishes, `recv` returns `None` and the loop ends with nothing to show. There was no error and no panic, and the symptom (less data than was sent) is what you would see in product",
+          "snippet_len": 1500,
+          "date": null,
+          "extra": {}
+        },
+        {
+          "rank": 5,
+          "title": "RFD 400 Dealing with cancel safety in async Rust | Oxide",
+          "url": "https://rfd.shared.oxide.computer/rfd/0400",
+          "host": "rfd.shared.oxide.computer",
+          "snippet": "### Cancel safety\n\nWe say that a future is cancel-safe if it can be dropped before being completed, without any implications for the rest of the system.\n\nAs an example, Tokio’s MPSC channels have an asynchronous method to receive a message, called `Receiver::recv`. This method is cancel-safe: it either completes and resolves to a message, or is dropped and no messages are received. `Receiver::recv` does not have an intermediate state where a message has been retrieved from the queue but has not been delivered to the caller.\n\nNotably, the cancel safety of `Receiver::recv` is a matter of careful API design and implementation. It is certainly possible to write a version of `Receiver::recv` that holds on to a message across an await point, causing potential data loss. But that’s not how the current version of `recv` works. That it will continue to work this way is guaranteed in the API documentation (and presumably Tokio’s tests).\n\nIn our definition, cancel safety is a local property of a future.\n\n### Cancel correctness\n\nWe define cancel correctness as a global property: the ability of a system to behave correctly, considering that futures within it might be cancelled.\n\nCancel correctness is violated if all three of the following conditions are met:\n\n1. The system has a cancel-unsafe future somewhere in it.\n2. This future is cancelled.\n3. Cancelling the future violates some property of the system.\n\nBreaking these down one by one:\n\nThe system has a cancel-unsafe future somewhere i",
+          "snippet_len": 1500,
+          "date": null,
+          "extra": {}
+        },
+        {
+          "rank": 6,
+          "title": "How select! in Tokio Silently Drops Half-Finished Work",
+          "url": "https://dixon.cx/blog/tokio-select-cancellation-safety.html",
+          "host": "dixon.cx",
+          "snippet": "2.\n\n...\n\n```\n\n...\n\nIt sits there, still holding its partial-read state, ready to be polled again next time round the inner loop. Nothing was dropped, so nothing is lost.\n\nThis \"outer future survives the losing race\" pattern is the standard answer to",
+          "snippet_len": 249,
+          "date": "2026-07-23T10:16:03.000Z",
+          "extra": {}
+        },
+        {
+          "rank": 7,
+          "title": "Cancelling async Rust · sunshowers",
+          "url": "https://sunshowers.io/posts/cancelling-async-rust/",
+          "host": "sunshowers.io",
+          "snippet": "What actually matters is the context the cancellation happens in, or in other words whether the cancellation actually causes some kind of larger property in the system to be violated.\n\n- For example, if you drop a future which sends a message, but for",
+          "snippet_len": 251,
+          "date": "2025-10-03T00:00:00.000Z",
+          "extra": {}
+        },
+        {
+          "rank": 8,
+          "title": "Async Rust gotcha: evolving tokio::select! code has sharp edges | Viacheslav Biriukov",
+          "url": "https://biriukov.dev/posts/async-rust-gocha-tokio-cancelation-select-future-then/",
+          "host": "biriukov.dev",
+          "snippet": "## What happens: the cancellation-safety mental model # \n\n`tokio::select!` polls multiple futures and picks the first branch that can make progress. When one branch wins, the other futures are dropped. Dropping a future is cancellation, and it can happen at any `.await`.\n\nIn the code above, the stream branch future is effectively:\n\n1. `stream.next()` – pulls an item from the stream, then\n2. `FutureExt::then()` – does async side effects on that item.\n\nIf `stream.next()` returns `Ready(Some(item))`, the stream has already advanced – the item is gone from the source.\n\nNow the `then()` future starts doing its processing and may hit an `.await` and return `Poll::Pending`.\n\nIf, while that processing is pending, the tick branch becomes ready (returns `Poll::Ready`), `select!` can pick the tick branch and drop the in-flight `then` future.\n\nThat means:\n\n- your processing future is canceled mid-flight,\n- the item is already consumed from the stream,\n- the stream cannot “re-yield” it,\n- result: lost work, lost item.\n\n> Tokio’s docs call this out under cancellation safety.",
+          "snippet_len": 1077,
+          "date": null,
+          "extra": {}
+        },
+        {
+          "rank": 9,
+          "title": "消除 - Comprehensive Rust 🦀",
+          "url": "https://google.github.io/comprehensive-rust/zh-CN/async/pitfalls/cancellation.html",
+          "host": "google.github.io",
+          "snippet": "- 每当 `tick()` 分支先完成操作时，`next() 及其 ` buf\\` 均会被丢弃。\n\n...\n\nlet raw = std::mem::take(&mut\n\n...\n\nlet s = String::from_utf8(raw)\n        // ...\n    }\n}\n}\n```\n- `Interval::tick` is cancellation-safe because it keeps track of whether a tick has been ‘delivered’.",
+          "snippet_len": 253,
+          "date": null,
+          "extra": {}
+        },
+        {
+          "rank": 10,
+          "title": "Select | Tokio - An asynchronous Rust runtime",
+          "url": "https://tokio.rs/tokio/tutorial/select",
+          "host": "tokio.rs",
+          "snippet": "With asynchronous Rust, cancellation is performed by dropping a future. Recall from \"Async in depth\", async Rust operation are implemented using ... If the future is dropped, the operation cannot proceed because all associated state has been dropped.",
+          "snippet_len": 250,
+          "date": null,
+          "extra": {}
+        }
+      ]
+    },
+    "keenable": {
+      "provider": "keenable",
+      "status": 200,
+      "latency_ms": 527,
+      "error": null,
+      "count": 10,
+      "meta": {},
+      "items": [
+        {
+          "rank": 1,
+          "title": "select in tokio - Rust",
+          "url": "https://docs.rs/tokio/latest/tokio/macro.select.html",
+          "host": "docs.rs",
+          "snippet": "Waits on multiple concurrent branches, returning when the **first** branch completes, cancelling the remaining branches.\n\nAdditionally, each branch may include an optional `if` precondition. If the precondition returns `false`, then the branch is disabled. The provided `<async expression>` is still evaluated but the resulting future is never polled. This capability is useful when using `select!` within a loop.\nThe complete lifecycle of a `select!` expression is as follows:\n1. Evaluate all provided `<precondition>` expressions. If the precondition returns `false`, disable the branch for the remainder of the current call to `select!`. Re-entering `select!` due to a loop clears the “disabled” state.\n2. Aggregate the `<async expression>`s from each branch, including the disabled ones. If the branch is disabled, `<async expression>` is still evaluated, but the resulting future is not polled.\n3. If **all** branches are disabled: go to step 6.\n4. Concurrently await on the results for all remaining `<async expression>`s.\n5. Once an `<async expression>` returns a value, attempt to apply the value to the provided `<pattern>`. If the pattern matches, evaluate the `<handler>` and return. If the pattern **does not** match, disable the current branch for the remainder of the current call to `select!`. Continue from step 3.\n6. Evaluate the `else` expression. If no else expression is provided, panic.\n\n## §Cancellation safety\nWhen using `select!` in a loop to receive messages from multiple so",
+          "snippet_len": 1500,
+          "date": null
+        },
+        {
+          "rank": 2,
+          "title": "select! 的取消安全：分支输了，数据丢了 · tokio",
+          "url": "https://rustineverything.app/docs/tokio/10-pitfalls/select-cancel-safety",
+          "host": "rustineverything.app",
+          "snippet": "这个问题没有报错。表现是：`select!` 循环里偶尔少一条消息、少半行数据；或者某个分支永远等不到结果。\n\n只有读到换行、future 完成时，才把结果写回 `output`。中途被 drop，`buf` 随 future 销毁，调用方的 `String` 是空的，`BufReader` 里那部分数据已经被消费。它的文档写明了这一点：「This method is not cancel safe. ... some data may have been partially read, and this data is lost.」\n\n- tokio 文档里 `# Cancel safety` 一节写着 not cancel safe 的方法：`read_exact`、`read_to_end`、`read_to_string`、`read_line`、`write_all`，以及各种锁和信号量的等待（丢的是排队位置）。完整清单在 [select! 与 join!](https://rustineverything.app/docs/tokio/08-api/select-and-join) 的表里。\n\n`read_line` 换成 `lines().next_line()`，进度存在 `Lines` 里：\n```rust\nasync fn with_lines() {\nlet mut lines = BufReader::new(peer()).lines();\nlet mut tick = interval(Duration::from_millis(10));\nloop {\ntokio::select! {\nl = lines.next_line() => match l.unwrap() {\nSome(l) => println!(\"  got {l:?}\"),\nNone => break,\n},\n_ = tick.tick() => {}\n}\n}\n}\n```\n\n类似的替换：`read_exact` 换成 `read`/`read_buf` 加自己的缓冲区和计数；`write_all` 换成 `write` 加自己的偏移量；按帧读写用 `tokio_util::codec` 的 `FramedRead`，进度存在 `Framed` 结构里。\n\n| 情况 | 改法 |\n|---|---|\n| 有现成的 cancel safe 版本（`next_line`、`read`、`recv`、`FramedRead`） | 直接换 |\n| 一个长操作，必须完成且只做一次 | `tokio::pin!` 固定在循环外，`&mut fut` |\n| 一串有顺序的异步步骤（读一帧、解析、回写） | 放进独立任务，用 channel 和主循环通信 |\n| 程序正在关闭，丢掉半截数据无所谓 | 不用改，取消就是想要的效果 |",
+          "snippet_len": 1228,
+          "date": null
+        },
+        {
+          "rank": 3,
+          "title": "Tokio_Tutorial_Patterns_and_Use_Cases/select/tokio_cancellation_safety.md at main · mstampfer/Tokio_Tutorial_Patterns_and_Use_Cases",
+          "url": "https://github.com/mstampfer/Tokio_Tutorial_Patterns_and_Use_Cases/blob/main/select/tokio_cancellation_safety.md",
+          "host": "github.com",
+          "snippet": "This code demonstrates how to correctly handle **cancellation-unsafe operations** when using `tokio::select!`. Understanding cancellation safety is critical for writing robust async Rust code that doesn't lose data or leave operations incomplete.\n## The Cancellation Safety Problem\nWhen you use `.await` inside a `select!` branch, if another branch becomes ready while waiting, the current future is **dropped/cancelled**. This creates a serious problem:\n### Unsafe Pattern ❌\n```\ntokio::select! {\nSome(data) = rx.recv() => {\n// PROBLEM: If shutdown signal arrives here,\n// process_data() is cancelled mid-execution!\nprocess_data(data).await;\n}\n_ = shutdown_rx.recv() => {\nprintln!(\"Shutting down\");\n}\n}\n```\n**What goes wrong:**\n1. Message received from channel (removed from channel)\n2. Processing starts: `process_data(data).await`\n3. Shutdown signal arrives\n4. `process_data()` future is **dropped** - processing incomplete!\n5. Data is **lost** - already removed from channel, never fully processed\n## The Solution: Two-Phase Approach\nThe key insight is to **separate receiving from processing**:\n1. **Phase 1** (cancellable): Use `select!` to receive data OR shutdown signal\n2. **Phase 2** (non-cancellable): Process data outside `select!` where it can't be cancelled\n### Safe Pattern ✅\n```\nloop {\n// Phase 1: Receive (cancellable)\nlet data = tokio::select! {\ndata = rx.recv() => data,\n_ = shutdown_rx.recv() => {\nshutdown = true;\nNone\n}\n};\n// Phase 2: Process (non-cancellable)\nif let Some(data) ",
+          "snippet_len": 1500,
+          "date": null
+        },
+        {
+          "rank": 4,
+          "title": "what stops when you time out, select, abort, or drop · Hedronite Lesson",
+          "url": "https://hedronite.com/lessons/development/2026-10-28-tokio-cancellation-select-timeout-joinset-and-cancel-safety.html",
+          "host": "hedronite.com",
+          "snippet": "In async Rust, **cancellation** means dropping a future before it finishes. There is no exception and no signal. The runtime simply stops polling it and runs its destructors. Because a future only pauses at `.await`, it can only be stopped there. Any state it changed before that point stays changed.\n\n**Cancel safety** is the property that dropping a future at any `.await` loses nothing. A cancel-safe operation either completed or left the world as it found it.\n\n`select!` polls several futures at once and runs the branch of whichever finishes first. Every other branch is dropped. That is cancellation, and it happens on every loop iteration that a branch loses.\n\nThe timer won the race fifteen times, so `recv` was dropped fifteen times. Every message still arrived, in order. The guarantee is written in the method's docs: \"This method is cancel safe. If `recv` is used as a branch in `tokio::select!` and another branch completes first, it is guaranteed that no messages were received on this channel.\" The channel only removes a message in the same step that hands it to you, so there is no window where the item is out of the queue but not yet yours.\nThe `select!` docs keep a list. Cancel safe: `mpsc::Receiver::recv`, `broadcast::Receiver::recv`, `watch::Receiver::changed`, `TcpListener::accept`, `AsyncReadExt::read`, `AsyncWriteExt::write`, and `StreamExt::next` on any stream. Not cancel safe, with possible data loss: `read_exact`, `read_to_end`, `read_to_string`, `write_all`. Also ",
+          "snippet_len": 1500,
+          "date": "2026-10-28T00:00:00Z"
+        },
+        {
+          "rank": 5,
+          "title": "Rust tokio select 取消：让 Agent 审查取消安全、优雅关停与任务泄漏",
+          "url": "https://geek-doc.cn/ai-tools/agent-usage/rust-agent-tokio-select-cancellation",
+          "host": "geek-doc.cn",
+          "snippet": "让 Agent 写 Rust 异步代码，编译器能拦住所有权和生命周期错误，拦截率接近 100%；但有一类错误编译器一言不发、测试也常常全绿、上线后才在半夜的关停或超时里爆炸——那就是 `tokio::select!` 的**取消安全（cancellation safety）**问题。`select!` 的语义是「哪个分支先就绪就执行哪个，其余分支的 future 直接 drop」。drop 一个 future 本身无害，有害的是那个 future 在上一轮 poll 里已经做了半截事：从 channel 里取出了消息但还没处理、向 socket 写了一半数据、持着锁等待另一个资源。Agent 生成的代码在这三个坑里翻车的概率极高，因为它的训练语料里「能跑的 select! 示例」远多于「取消安全的 select! 示例」。\n\ntokio 官方文档给每个异步 API 标注了「Cancel safety」一节，但 Agent 生成代码时不会主动替你核对这些标注。实践中 select! 分支的取消事故集中在三类模式，按出现频率排序：\n| 模式 | 典型写法 | 取消时发生什么 | 安全替代 |\n|---|---|---|---|\n| 丢消息 | `rx.recv()` 后接耗时处理 | 消息已从 channel 取出，分支 drop 后消息消失 | 用 `tokio::select!` 偏置 + 处理逻辑放进分支体，或换 `mpsc::Receiver` 外借语义 |\n| 半写入 | `write_all(buf)` 跨 poll | 写了前 N 字节，future drop，对端收到截断帧 | 拆成「整帧 buffer 就绪后一次写」或用带恢复点的协议 |\n| 锁泄漏/死等 | select! 里 `.lock().await` 或持守卫跨 await | 守卫 drop 时释放，但逻辑上临界区被切成两半 | 锁粒度缩到同步段，跨 await 用消息传递替代共享状态 |\n\n再给审查一个速查底座：tokio 常用 API 的取消安全标注并不是均匀的。`mpsc::Receiver::recv`、`broadcast::Receiver::recv`、`tokio::time::sleep`、`CancellationToken::cancelled` 这些是取消安全的，随便 drop 不丢东西；`UnixStream::read` 类读取大多安全（没读到就当没发生）；而 `write_all`、`Framed` 的 `send`、以及任何「先取后做」的两段式操作都暗藏窗口。让 Agent 审查时要求它对每个分支用到的 API 明确引用文档标注——它引不出来，说明它在猜，这条结论要打回。\n\n请对每个分支逐项输出：\n1. 分支里调用了哪些异步 API，查 tokio 文档确认其 Cancel safety 标注；\n2. 该分支是否会在被 drop 时丢失已取出的数据（如 mpsc 消息）；\n3. 是否可能产生半完成的 IO（写了一半的字节/帧）；\n4. 是否持有锁、事务、连接等「获取-释放必须成对」的资源跨 await；\n5. 循环间需要保持的状态是否绑定在分支内部的临时 future 上；\n6. 对每个不安全的点，给出最小改动修复方案（不要重构整个函数）。\n\n让 Agent 生成关停代码时，prompt 里要钉死四个要求：所有长运行任务持有一个 token（或子 token）并在 select! 里监听 `token.cancelled()`；收到取消后",
+          "snippet_len": 1500,
+          "date": "2026-10-15T00:00:00Z"
+        },
+        {
+          "rank": 6,
+          "title": "tokio::select! cancellation safety: what each future loses",
+          "url": "https://importstatic.com/rust/tokio-select-cancellation-safety",
+          "host": "importstatic.com",
+          "snippet": "A `tokio::select!` loop that reads a socket or feeds a channel next to a timer can lose data whenever the timer branch finishes first. Tokio's documentation lists the methods this applies to: it labels `read_exact` as not cancel safe, and says a cancelled `mpsc::Sender::send` is guaranteed not to have sent anything. It doesn't show what each failure looks like in a running program, and they look different.\n\n`select!` polls all its branches and runs the handler of the first one to complete. The futures of the other branches are dropped. From the [Tokio tutorial](https://tokio.rs/tokio/tutorial/select): \"With asynchronous Rust, cancellation is performed by dropping a future.\"\nIn a loop, `rd.read_exact(&mut buf)` written inside the macro is a new future on every pass, so whatever the previous one had done is kept only if it was stored outside the future. The [`select!` documentation](https://docs.rs/tokio/1.53.2/tokio/macro.select.html) defines cancellation safety in those terms:\n> If you have a future that has not yet completed, then it must be a no-op to drop that future and recreate it.\n\n| Safe to cancel | Loses data | Loses its place in a queue |\n|---|---|---|\n| `mpsc::Receiver::recv`, `broadcast::Receiver::recv`, `watch::Receiver::changed` | `read_exact`, `read_to_end`, `read_to_string` | `Mutex::lock` |\n| `TcpListener::accept`, `UnixListener::accept` | `read_u16` to `read_u128`, the float readers | `RwLock::read` and `write` |\n| `read`, `read_buf`, `read_u8`, `fill_buf` | ",
+          "snippet_len": 1500,
+          "date": "2026-10-12T07:15:00Z"
+        },
+        {
+          "rank": 7,
+          "title": "Tokio Select and Cancellation Safety Explained With Traps",
+          "url": "https://rusthacks.dev/library/tokio-select-cancellation-safety",
+          "host": "rusthacks.dev",
+          "snippet": "In async Rust, dropping a future cancels it. That is the foundation of timeouts and `select!`, and it is also a way to lose data silently: if a future had consumed something before its first suspension point and is dropped at a later one, that something is gone. A future for which this cannot happen is called *cancel safe*. Documentation for each Tokio method says whether it is, and the ones that are not have caused real incidents. This post shows what happens to a cancelled future, builds a loss you can reproduce, lists which common operations are safe, and gives three patterns that make a loop around `select!` correct. Everything compiled on Rust 1.99, edition 2024, with tokio 1.\n## What cancellation is\nA future makes progress only when it is polled. `select!` polls several futures and, when one completes, *drops the others*. Dropping runs destructors for whatever the future held at its current await point, and nothing else: the code after that await never runs. For a future waiting at its very first await, the drop loses nothing. For a future that has already done part of its work, the work it did is gone unless it was stored somewhere that outlives the future.\n\nStep 1 ran, the timeout fired, and `resource a` was dropped. Step 2 never ran and `resource b` was never created. The cleanup was automatic, which is the good news: RAII works across cancellation. The bad news is anything that was *consumed* in step 1 and not put back.\n\nThe rule of thumb: an operation is cancel saf",
+          "snippet_len": 1500,
+          "date": null
+        },
+        {
+          "rank": 8,
+          "title": "Async Pitfalls and Cancellation Safety",
+          "url": "https://gruberb.github.io/bulletproof-rust-web/async-pitfalls.html",
+          "host": "gruberb.github.io",
+          "snippet": "`tokio::select!` is our main tool for waiting on multiple async operations at once. It polls all of its branches, and when the first one completes, it drops the rest and runs the matching handler.\n```rust\n#![allow(unused)]\nfn main() {\ntokio::select! {\nmsg = rx.recv() => {\n// A message arrived from the channel.\nhandle_message(msg).await;\n}\n_ = shutdown.cancelled() => {\n// A shutdown signal was received.\ntracing::info!(\"shutting down\");\nreturn;\n}\n}\n}\n```\nThe important thing here is what happens to the branch that loses. When `shutdown.cancelled()` completes first, the `rx.recv()` future gets dropped. For `recv()`, that’s totally fine: the channel still holds whatever messages were in its buffer, and the next call to `recv()` picks up where we left off. That property is what we call cancellation safety.\n## What “cancellation safe” means\nA future is cancellation safe if dropping it partway through doesn’t lose data or leave shared state in a broken condition. The Tokio docs explicitly mark each method with whether it’s cancellation safe, and I’d strongly recommend checking before you put any operation inside a `select!` branch.\nOperations that are cancellation safe include `channel.recv()`, `TcpListener::accept()`, `sleep()`, and `CancellationToken::cancelled()`. Dropping these just means “I stopped waiting,” and nothing is lost.\nOperations that are **not** cancellation safe include `read_exact()`, `write_all()`, and `read_to_string()`. Think about what happens if `write_all` has",
+          "snippet_len": 1500,
+          "date": null
+        },
+        {
+          "rank": 9,
+          "title": "Cancel safety in async and tokio::select!{}",
+          "url": "https://users.rust-lang.org/t/cancel-safety-in-async-and-tokio-select/92381/2",
+          "host": "users.rust-lang.org",
+          "snippet": "The underlying issue with cancellation safety is that all futures in the select other than the future that yields `Poll::Ready` will be dropped. If those futures own some form of state, then your future is not cancellation safe, since that owned state will be dropped when another future returns `Poll::Ready`.\nThe easy way to avoid this is for the futures in the `select!` to not own state, but to borrow it from elsewhere; for example, if `buffered_stream` owns all the state, and the future returned by `read_msg()` mutates `buffered_stream` instead of storing its own state, you're cancellation-safe. This happens with [`recv` on Tokio channels](https://docs.rs/tokio/1.27.0/tokio/sync/mpsc/struct.Receiver.html#method.recv), since all the state is in the channel, and *not* in the future returned by `recv()`.",
+          "snippet_len": 814,
+          "date": "2023-04-12T09:49:12Z"
+        },
+        {
+          "rank": 10,
+          "title": "Inconsistent cancel safety documentation",
+          "url": "https://github.com/tokio-rs/tokio/issues/8175",
+          "host": "github.com",
+          "snippet": "When reviewing the cancel safety documentation across Tokio I noticed that there exists multiple versions of what should be a standardized description. For example:\n- `mpsc::Receiver`: This method is cancel safe. If `recv` is used as the event in a `tokio::select!` statement and some other branch completes first, it is guaranteed that no messages were received on this channel.\n- `time::Interval`: This method is cancellation safe. If `tick` is used as the branch in a `tokio::select!` and another branch completes first, then no tick has been consumed.\n- `task::JoinHandle`: The `&mut JoinHandle<T>` type is cancel safe. If it is used as the event in a `tokio::select!` statement and some other branch completes first, then it is guaranteed that the output of the task is not lost.\n\nCancel safety is a property of async functions (technically async blocks), not types, so `task::JoinHandle` is not really cancel safe. Such notices may still be useful to beginners, however. `select` should clarify that cancel safety only applies to async functions.",
+          "snippet_len": 1052,
+          "date": "2026-05-29T06:17:38Z"
+        }
+      ]
+    }
+  }
+}

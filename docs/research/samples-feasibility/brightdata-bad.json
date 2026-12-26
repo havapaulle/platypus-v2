@@ -1,0 +1,17 @@
+{
+  "utc": "2026-12-25T05:36:46+00:00",
+  "endpoint": "https://ub.api.brightdata.com/request",
+  "method": "POST",
+  "auth_test": "invalid",
+  "json": {
+    "zone": "serp_api1",
+    "url": "https://www.google.com/search?q=%E5%AB%A6%E5%A8%A5%E5%85%AD%E5%8F%B7+%E6%9C%88%E8%83%8C%E6%A0%B7%E5%93%81+%E8%BF%94%E5%9B%9E%E5%9C%B0%E7%90%83&brd_json=1",
+    "format": "raw"
+  },
+  "http": 401,
+  "content_type": "text/html; charset=utf-8",
+  "bytes": 19,
+  "limits": {},
+  "response_selection": "Invalid credentials",
+  "elapsed_ms": 854
+}

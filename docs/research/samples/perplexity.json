@@ -1,0 +1,539 @@
+[
+ {
+  "utc": "2026-12-24T19:56:52+00:00",
+  "args": [
+   "--query",
+   "Node.js fetch API documentation",
+   "--max_results",
+   "10"
+  ],
+  "wall_ms": 5991,
+  "root": {
+   "id": "str",
+   "results": "array:dict"
+  },
+  "results": [
+   {
+    "fields": {
+     "last_updated": "str",
+     "snippet": "str",
+     "title": "str",
+     "url": "str"
+    },
+    "dates": {
+     "last_updated": "2026-12-18"
+    },
+    "snippet_length": 1866,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "nodejs.org"
+   },
+   {
+    "fields": {
+     "last_updated": "str",
+     "snippet": "str",
+     "title": "str",
+     "url": "str"
+    },
+    "dates": {
+     "last_updated": "2026-11-26"
+    },
+    "snippet_length": 2589,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "nodejs.org"
+   },
+   {
+    "fields": {
+     "last_updated": "str",
+     "snippet": "str",
+     "title": "str",
+     "url": "str"
+    },
+    "dates": {
+     "last_updated": "2026-12-16"
+    },
+    "snippet_length": 8848,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "nodejs.org"
+   },
+   {
+    "fields": {
+     "date": "str",
+     "last_updated": "str",
+     "snippet": "str",
+     "title": "str",
+     "url": "str"
+    },
+    "dates": {
+     "date": "2026-12-20",
+     "last_updated": "2026-12-21"
+    },
+    "snippet_length": 2418,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "other"
+   },
+   {
+    "fields": {
+     "last_updated": "str",
+     "snippet": "str",
+     "title": "str",
+     "url": "str"
+    },
+    "dates": {
+     "last_updated": "2026-12-16"
+    },
+    "snippet_length": 650,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "nodejs.org"
+   },
+   {
+    "fields": {
+     "date": "str",
+     "last_updated": "str",
+     "snippet": "str",
+     "title": "str",
+     "url": "str"
+    },
+    "dates": {
+     "date": "2026-12-21",
+     "last_updated": "2026-12-21"
+    },
+    "snippet_length": 1469,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "other"
+   },
+   {
+    "fields": {
+     "date": "str",
+     "last_updated": "str",
+     "snippet": "str",
+     "title": "str",
+     "url": "str"
+    },
+    "dates": {
+     "date": "2026-06-08",
+     "last_updated": "2026-12-15"
+    },
+    "snippet_length": 2251,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "other"
+   },
+   {
+    "fields": {
+     "date": "str",
+     "last_updated": "str",
+     "snippet": "str",
+     "title": "str",
+     "url": "str"
+    },
+    "dates": {
+     "date": "2026-11-13",
+     "last_updated": "2026-12-11"
+    },
+    "snippet_length": 832,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "other"
+   },
+   {
+    "fields": {
+     "date": "str",
+     "last_updated": "str",
+     "snippet": "str",
+     "title": "str",
+     "url": "str"
+    },
+    "dates": {
+     "date": "2023-11-28",
+     "last_updated": "2026-12-24"
+    },
+    "snippet_length": 677,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "other"
+   },
+   {
+    "fields": {
+     "last_updated": "str",
+     "snippet": "str",
+     "title": "str",
+     "url": "str"
+    },
+    "dates": {
+     "last_updated": "2026-11-09"
+    },
+    "snippet_length": 746,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "other"
+   }
+  ],
+  "status": "json"
+ },
+ {
+  "utc": "2026-12-24T19:56:58+00:00",
+  "args": [
+   "--query",
+   "NASA Artemis mission latest news",
+   "--max_results",
+   "10",
+   "--search_recency_filter",
+   "month"
+  ],
+  "wall_ms": 1654,
+  "root": {
+   "id": "str",
+   "results": "array:dict"
+  },
+  "results": [
+   {
+    "fields": {
+     "date": "str",
+     "last_updated": "str",
+     "snippet": "str",
+     "title": "str",
+     "url": "str"
+    },
+    "dates": {
+     "date": "2026-12-23",
+     "last_updated": "2026-12-24"
+    },
+    "snippet_length": 11236,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "nasa.gov"
+   },
+   {
+    "fields": {
+     "date": "str",
+     "last_updated": "str",
+     "snippet": "str",
+     "title": "str",
+     "url": "str"
+    },
+    "dates": {
+     "date": "2026-12-22",
+     "last_updated": "2026-12-24"
+    },
+    "snippet_length": 3368,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "nasa.gov"
+   },
+   {
+    "fields": {
+     "date": "str",
+     "last_updated": "str",
+     "snippet": "str",
+     "title": "str",
+     "url": "str"
+    },
+    "dates": {
+     "date": "2026-12-12",
+     "last_updated": "2026-12-23"
+    },
+    "snippet_length": 2673,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "nasa.gov"
+   },
+   {
+    "fields": {
+     "date": "str",
+     "last_updated": "str",
+     "snippet": "str",
+     "title": "str",
+     "url": "str"
+    },
+    "dates": {
+     "date": "2026-12-22",
+     "last_updated": "2026-12-22"
+    },
+    "snippet_length": 8233,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "nasa.gov"
+   },
+   {
+    "fields": {
+     "date": "str",
+     "last_updated": "str",
+     "snippet": "str",
+     "title": "str",
+     "url": "str"
+    },
+    "dates": {
+     "date": "2026-12-18",
+     "last_updated": "2026-12-18"
+    },
+    "snippet_length": 4367,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "other"
+   },
+   {
+    "fields": {
+     "date": "str",
+     "last_updated": "str",
+     "snippet": "str",
+     "title": "str",
+     "url": "str"
+    },
+    "dates": {
+     "date": "2026-12-19",
+     "last_updated": "2026-12-22"
+    },
+    "snippet_length": 1616,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "other"
+   },
+   {
+    "fields": {
+     "date": "str",
+     "last_updated": "str",
+     "snippet": "str",
+     "title": "str",
+     "url": "str"
+    },
+    "dates": {
+     "date": "2026-12-08",
+     "last_updated": "2026-12-15"
+    },
+    "snippet_length": 2385,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "nasa.gov"
+   },
+   {
+    "fields": {
+     "date": "str",
+     "last_updated": "str",
+     "snippet": "str",
+     "title": "str",
+     "url": "str"
+    },
+    "dates": {
+     "date": "2026-12-13",
+     "last_updated": "2026-12-15"
+    },
+    "snippet_length": 1242,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "nasa.gov"
+   },
+   {
+    "fields": {
+     "last_updated": "str",
+     "snippet": "str",
+     "title": "str",
+     "url": "str"
+    },
+    "dates": {
+     "last_updated": "2026-12-18"
+    },
+    "snippet_length": 2890,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "other"
+   },
+   {
+    "fields": {
+     "date": "str",
+     "last_updated": "str",
+     "snippet": "str",
+     "title": "str",
+     "url": "str"
+    },
+    "dates": {
+     "date": "2026-12-15",
+     "last_updated": "2026-12-24"
+    },
+    "snippet_length": 1521,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "other"
+   }
+  ],
+  "status": "json"
+ },
+ {
+  "utc": "2026-12-24T19:57:31+00:00",
+  "args": [
+   "--query",
+   "Node.js fetch API documentation",
+   "--max_results",
+   "10",
+   "--search_domain_filter",
+   "[\"nodejs.org\"]"
+  ],
+  "wall_ms": 1786,
+  "root": {
+   "id": "str",
+   "results": "array:dict"
+  },
+  "results": [
+   {
+    "fields": {
+     "last_updated": "str",
+     "snippet": "str",
+     "title": "str",
+     "url": "str"
+    },
+    "dates": {
+     "last_updated": "2026-11-13"
+    },
+    "snippet_length": 1870,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "nodejs.org"
+   },
+   {
+    "fields": {
+     "last_updated": "str",
+     "snippet": "str",
+     "title": "str",
+     "url": "str"
+    },
+    "dates": {
+     "last_updated": "2026-11-26"
+    },
+    "snippet_length": 2589,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "nodejs.org"
+   },
+   {
+    "fields": {
+     "last_updated": "str",
+     "snippet": "str",
+     "title": "str",
+     "url": "str"
+    },
+    "dates": {
+     "last_updated": "2026-12-16"
+    },
+    "snippet_length": 7016,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "nodejs.org"
+   },
+   {
+    "fields": {
+     "last_updated": "str",
+     "snippet": "str",
+     "title": "str",
+     "url": "str"
+    },
+    "dates": {
+     "last_updated": "2026-12-16"
+    },
+    "snippet_length": 2507,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "nodejs.org"
+   },
+   {
+    "fields": {
+     "last_updated": "str",
+     "snippet": "str",
+     "title": "str",
+     "url": "str"
+    },
+    "dates": {
+     "last_updated": "2026-12-16"
+    },
+    "snippet_length": 635,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "nodejs.org"
+   },
+   {
+    "fields": {
+     "last_updated": "str",
+     "snippet": "str",
+     "title": "str",
+     "url": "str"
+    },
+    "dates": {
+     "last_updated": "2026-12-11"
+    },
+    "snippet_length": 1174,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "nodejs.org"
+   },
+   {
+    "fields": {
+     "last_updated": "str",
+     "snippet": "str",
+     "title": "str",
+     "url": "str"
+    },
+    "dates": {
+     "last_updated": "2026-12-16"
+    },
+    "snippet_length": 1037,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "nodejs.org"
+   },
+   {
+    "fields": {
+     "last_updated": "str",
+     "snippet": "str",
+     "title": "str",
+     "url": "str"
+    },
+    "dates": {
+     "last_updated": "2026-11-12"
+    },
+    "snippet_length": 856,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "nodejs.org"
+   },
+   {
+    "fields": {
+     "date": "str",
+     "last_updated": "str",
+     "snippet": "str",
+     "title": "str",
+     "url": "str"
+    },
+    "dates": {
+     "date": "2026-12-09",
+     "last_updated": "2026-12-16"
+    },
+    "snippet_length": 474,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "nodejs.org"
+   },
+   {
+    "fields": {
+     "date": "str",
+     "last_updated": "str",
+     "snippet": "str",
+     "title": "str",
+     "url": "str"
+    },
+    "dates": {
+     "date": "2026-12-09",
+     "last_updated": "2026-12-23"
+    },
+    "snippet_length": 396,
+    "unlisted_count": 0,
+    "valid_url": true,
+    "host_group": "nodejs.org"
+   }
+  ],
+  "status": "json"
+ }
+]

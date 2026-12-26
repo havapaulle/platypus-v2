@@ -1,0 +1,69 @@
+{
+  "utc": "2026-12-25T06:11:14.292206+00:00",
+  "method": "POST",
+  "endpoint": "https://api.firecrawl.dev/v2/search",
+  "test": "window",
+  "params": {
+    "query": "嫦娥六号 月背样品 返回地球",
+    "sources": [
+      "web"
+    ],
+    "lane": "instant",
+    "limit": 5,
+    "date": {
+      "from": "2024-06-25",
+      "to": "2024-06-26"
+    },
+    "includeDomains": [
+      "gov.cn",
+      "news.cn",
+      "xinhuanet.com",
+      "people.com.cn",
+      "cctv.com",
+      "chinanews.com.cn"
+    ],
+    "excludeDomains": [
+      "finance.people.com.cn"
+    ]
+  },
+  "status": 200,
+  "ms": 10292,
+  "bytes": 594,
+  "root_fields": [
+    "success",
+    "data",
+    "id",
+    "creditsUsed",
+    "lane",
+    "maxCredits",
+    "maxCreditsReached"
+  ],
+  "response_selection": {
+    "success": true,
+    "creditsUsed": 2,
+    "lane": "instant",
+    "maxCredits": null,
+    "maxCreditsReached": false,
+    "data_fields": [
+      "web"
+    ],
+    "data": {
+      "web": [
+        {
+          "fields": [
+            "url",
+            "title",
+            "description",
+            "position"
+          ],
+          "title": "“嫦娥六姑娘”回家了！路上还打了个“太空水漂”",
+          "position": 1,
+          "url": "https://www.cnsa.gov.cn/n6758823/n6758844/n10518102/n10518157/c10572872/content.html",
+          "url_sha256": "8a862727385eb544a02ebdd2dc337b70046cb60f00593acf09cb22758cd2aa1a",
+          "description_chars": 83,
+          "description_excerpt": "6月25日，由航天科技集团五院抓总研制的嫦娥六号探测器，携带着人类首次在月球背面获取的样品，以半弹道跳跃式再入返回的方式回到地球，稳稳降落在我国内蒙古四子王旗 ..."
+        }
+      ]
+    }
+  }
+}

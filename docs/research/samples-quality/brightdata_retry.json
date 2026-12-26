@@ -1,0 +1,352 @@
+{
+  "q1_en_tech_error": {
+    "status": 200,
+    "latency_ms": 1390,
+    "err": "response body was rejected",
+    "code": "verifying",
+    "count": 0,
+    "items": []
+  },
+  "q2_en_tech_feature": {
+    "status": 200,
+    "latency_ms": 2251,
+    "err": null,
+    "code": null,
+    "count": 6,
+    "items": [
+      {
+        "rank": 1,
+        "title": "The best new features in Python 3.15 - Zicos",
+        "url": "https://fr.zicos.com/tech/i32601642-The-best-new-features-in-Python-315.html",
+        "host": "fr.zicos.com",
+        "snippet": "With Python 3.15, developers writing extensions that use the free-threaded (aka “no-GIL”) build of Python can now use the Stable ABI. UTF-8 is now the default ...",
+        "snippet_len": 162,
+        "date": null
+      },
+      {
+        "rank": 2,
+        "title": "What's New in Python 3.15? Features, Updates, and ...",
+        "url": "https://medium.com/@nareshit/whats-new-in-python-3-15-features-updates-and-developer-changes-17969255110d",
+        "host": "medium.com",
+        "snippet": "Python 3.15 is scheduled for final release on October 1, 2026, and it brings more meaningful changes than a typical yearly update. allows ...",
+        "snippet_len": 141,
+        "date": null
+      },
+      {
+        "rank": 3,
+        "title": "What's New in Python 3.15: A Deep Dive with Practical ...",
+        "url": "https://www.google.com/goto?url=CAESqQEBxCJF11_ioS5644fUg6BJLmCAscty8iCAoKfE8OqkjZXp20z-f7B0bCLOcX5CRitTh9CxFuj_Ue496YRvf3D8euKZJGR27h3yAJR9YHa8bN5cIqFY414LhuQuN50OxqhpBW6RmC6q0epOKJLHxjHcUUbOI8WYOm3wffov4TVrGS42IY2LjughaHqZmspkPNk1A-t6P_P6GNDKid_nc76chZw3-c4Bkyab&gsessionid=skoZTpuhK5EkrNUUwQM1Zzk-b2s-K6_y_cbyOvLHfmYtIlp5GEk8Vw",
+        "host": "google.com",
+        "snippet": "Python 3.15 focuses heavily on developer ergonomics, startup latency, and runtime visibility. with free-threading and early",
+        "snippet_len": 123,
+        "date": null
+      },
+      {
+        "rank": 4,
+        "title": "What's New in Python 3.15? Major New Features ...",
+        "url": "https://www.google.com/goto?url=CAESxAEBxCJF17lFy84Qppqe4IQNjbmi6YVCtf3CvnUY6abEwcR96UJQ3dRSEHWyUY0D7OeCRpYIZ-ZZp0OgDYE__oENEct6qmSpE5Go-CuC-gRGhrCQPCwgqhdK_sskR-Gpn-sAEUzrfMRgtT6lASQdr9vCDLIIkQq3PfNtor0FPjD2pXpU5AdyDLpZQHm9hTxPLc-tSVMuJdFyjTzjyBMG9d2auRkl_hRUeFEi6J9TxD7gA5mNEUpGbUoas7PNxomhopB6CMis&gsessionid=skoZTpuhK5EkrNUUwQM1Zzk-b2s-K6_y_cbyOvLHfmYtIlp5GEk8Vw",
+        "host": "google.com",
+        "snippet": "What's NEW in Python 3.15? · Faster execution across different platforms · Better efficiency without changing your code.Read more",
+        "snippet_len": 129,
+        "date": null
+      },
+      {
+        "rank": 5,
+        "title": "Python 3.15 Is a Much Bigger Deal Than It Looks",
+        "url": "https://www.google.com/goto?url=CAESuQEBxCJF1411xwEHcn8WxFffSeOZWeYY1ZdkNH-F8c6h-jiRICa6pgmSx0GVYClzIPwCw20lmtBX7MOzMsL-HPDnPIvwzGMxUOLFa4fx1_n8tgIkrUPGSOTNT3j1s9ecbQMluNFh7iVVrofnOnk9ex8hmDfvaO3Wugf8PZaVG3768BWhB14ZOsb8UCAH9PT3w4LhAfgRjTzzSMXwgjcJ4f9QgCputJxDQTu8_fURbeh6Js8W7nsCLHlZIw&gsessionid=skoZTpuhK5EkrNUUwQM1Zzk-b2s-K6_y_cbyOvLHfmYtIlp5GEk8Vw",
+        "host": "google.com",
+        "snippet": "Python 3.15 introduces explicit lazy imports, a built-in frozendict, a new sentinel type, unpacking inside comprehensions, a new profiling ...",
+        "snippet_len": 142,
+        "date": null
+      },
+      {
+        "rank": 6,
+        "title": "Python 3.15 Released: New Features, Performance ...",
+        "url": "https://www.google.com/goto?url=CAESoAEBxCJF15mP2gDGr3a5PpZm8q2-hlUXF7annTEtycB5TFhpo_jpf5MrWaEy7g9B8T2c6MoGf6RYLBkJbW7xsmz7hIyy-FYWn7XRQ3YEY5xT8f1bfatItaOCIY8ZC3QKkZFZ3kARM70KLFDGCyIbDr74Uk4f__X79hCleGdZyD6HbZQvzrjqr7CrlphCRfPs9D4xwcJoGxSMlMvrzq_ekI0c&gsessionid=skoZTpuhK5EkrNUUwQM1Zzk-b2s-K6_y_cbyOvLHfmYtIlp5GEk8Vw",
+        "host": "google.com",
+        "snippet": "PEP 798 extends unpacking to list, set and dictionary comprehensions, and generator expressions. It provides a compact way to flatten ...Read more",
+        "snippet_len": 146,
+        "date": null
+      }
+    ]
+  },
+  "q3_zh_tech": {
+    "status": 200,
+    "latency_ms": 678,
+    "err": null,
+    "code": null,
+    "count": 9,
+    "items": [
+      {
+        "rank": 1,
+        "title": "https://zhuanlan.zhihu.com/p/89066393",
+        "url": "https://zhuanlan.zhihu.com/p/89066393",
+        "host": "zhuanlan.zhihu.com",
+        "snippet": null,
+        "snippet_len": 0,
+        "date": null
+      },
+      {
+        "rank": 2,
+        "title": "https://www.cnblogs.com/apachecn/p/19076737",
+        "url": "https://www.cnblogs.com/apachecn/p/19076737",
+        "host": "cnblogs.com",
+        "snippet": null,
+        "snippet_len": 0,
+        "date": null
+      },
+      {
+        "rank": 3,
+        "title": "Rust 异步编程中的取消安全性：CancellationToken 与select! ...",
+        "url": "https://www.google.com/goto?url=CAESewHEIkXXGxy9mjkAwF_I_AH207wz2T85Rz4HH5KQYK8XcW4-QYzJ1nPyXC8jT9gbWOoU8YpwY0BKvJdWenUDFygY9nGNMMIMFzXXF-eh0pOiQacHrgGq46_zqD_0Ss8KaYGCsXNfcXZp30ASrdd1kMur9B7qz2J9wX0V4Q&gsessionid=u3vhVDlOuJW-suEUbZom8RRrjD--rx4Rsy9SgyLEV67h9_AwF3oTpg",
+        "host": "google.com",
+        "snippet": "Tokio 的文档明确指出： TcpStream::read 是取消安全的（读不到数据只是回到调用前状态），但 mpsc::Sender::send 不是（消息可能已被消费但未送出）。",
+        "snippet_len": 92,
+        "date": null
+      },
+      {
+        "rank": 4,
+        "title": "Tokio 异步编程避坑大全：7 月踩过的15 个坑和正确解法的 ...",
+        "url": "https://www.google.com/goto?url=CAESdgHEIkXXOAcDy4pJMpLd1otOjxCLPQaPjmfzPP4tzmc2zNujPDFac8wkSa3gTpYq6AJNRvR9_7gyr53m074fmJM9QYIW0i18QAFO5sDcq_B7P5a3LuGHASmgLoA2zeJWgq48nyZfmJN3a1wNvAUuRahZlSPMTyg&gsessionid=u3vhVDlOuJW-suEUbZom8RRrjD--rx4Rsy9SgyLEV67h9_AwF3oTpg",
+        "host": "google.com",
+        "snippet": "Tokio 异步编程避坑大全：7 月踩过的15 个坑和正确解法的系统整理. 一、异步编程的三层认知模型. 在开始列坑之前，先聊聊我对Rust 异步的理解框架。",
+        "snippet_len": 79,
+        "date": null
+      },
+      {
+        "rank": 5,
+        "title": "Rust 异步编程的常见陷阱",
+        "url": "https://www.google.com/goto?url=CAESeAHEIkXXBZz8vliaWtq5KC2KhHm7LEyOieYVjH3cyN6BVY16fdCIejbRUNvPfpMT36FgP1VfP1rpppNwLHctyDTG6K4qYblcFIERSJgWQE0IpIdVMwmXM92vIJbtqf__xeLLo7yFluuk6UidFOmkxkMQyDe-oqcWYw&gsessionid=u3vhVDlOuJW-suEUbZom8RRrjD--rx4Rsy9SgyLEV67h9_AwF3oTpg",
+        "host": "google.com",
+        "snippet": "异步编程模型本身复杂，加之Rust 严格的编译期检查，开发者容易陷入一些常见陷阱。本文将深入剖析几个典型问题，帮助读者规避潜在风险，写出更健壮的异步 ...",
+        "snippet_len": 78,
+        "date": null
+      },
+      {
+        "rank": 6,
+        "title": "Tokio 取消任务：异步代码不能只会spawn",
+        "url": "https://www.google.com/goto?url=CAESdgHEIkXXLFdvJVGEuGKrSWV70vKJTzVcbnemI6uZIOoD5pSNFtMLhe7Mur3qDQdGkckuW3Uk_zjp3veIC7caufS49KxNIkJ-TfLFmZaL5iZ1v2xFzq-jSPGYrxZTSJpNaw93_Bg60HmGTaR4_qapukWBVCVKpkw&gsessionid=u3vhVDlOuJW-suEUbZom8RRrjD--rx4Rsy9SgyLEV67h9_AwF3oTpg",
+        "host": "google.com",
+        "snippet": "Tokio 中常见取消方式包括 select! 等待取消信号、使用 JoinHandle::abort 、通过channel 通知任务退出，或使用 CancellationToken 。不同方式适合不同 ...",
+        "snippet_len": 105,
+        "date": null
+      },
+      {
+        "rank": 7,
+        "title": "Rust 异步编程的常见陷阱",
+        "url": "https://www.google.com/goto?url=CAESeAHEIkXX-SPYjQ08dWShlongs80K7HuupH1OJjVpXO_M1EC_GeazzjZtlXOr7kbKT4Z6lBdfRYYh7vktfwgC739djX4108M53SCTurHexKfrraw4hohWtBfiJQRhf7g26gD0t3B9UY3qdXg_eVWR30VDJOnDPhYnWw&gsessionid=u3vhVDlOuJW-suEUbZom8RRrjD--rx4Rsy9SgyLEV67h9_AwF3oTpg",
+        "host": "google.com",
+        "snippet": "解决方案是始终使用异步友好的原语，如tokio::time::sleep 和tokio::sync::Mutex。 生命周期管理不当会引发隐蔽错误。异步代码中经常需要跨await 点传递 ...",
+        "snippet_len": 97,
+        "date": null
+      },
+      {
+        "rank": 8,
+        "title": "Tokio 异步问题怎么留证：从最小复现开始",
+        "url": "https://www.google.com/goto?url=CAESdgHEIkXXUZLE_3p5tUYqIiNc2faujDOS58xRIY5OW5KdvllJYkSecnKXmEwz5141T_Nufg9PfYqh84kW0txXCTxjPwoT8w-ZRooXhPJyuMMMcsK-oS8Uaeq2KHGu4uuote1IXClyMoTypqKjIxOlhIB_Ba0wd-E&gsessionid=u3vhVDlOuJW-suEUbZom8RRrjD--rx4Rsy9SgyLEV67h9_AwF3oTpg",
+        "host": "google.com",
+        "snippet": "异步问题很难靠记忆讲清楚，我自己过半小时都可能忘掉触发顺序。排查前先写下执行命令、输入规模、运行时配置和预期现象，别人拿到同一份代码，才有机会 ...",
+        "snippet_len": 75,
+        "date": null
+      },
+      {
+        "rank": 9,
+        "title": "Pin 与Tokio：从一个可取消的异步任务讲起原创",
+        "url": "https://www.google.com/goto?url=CAESewHEIkXXI04sq0K-XBh0awqPYE17pE_Qd3ON8ZaZZKVqudU3HffE9uHeNQ0c09_NexkAsLk6Fv2xWJu96gdbYlhdENgNO0ZKwXdzx3zZpmZQuTwmvx80VQZWahvGOhQtL6u8m_KhdmQoqomq_GNzgNhcktQXcdrjNaUOrQ&gsessionid=u3vhVDlOuJW-suEUbZom8RRrjD--rx4Rsy9SgyLEV67h9_AwF3oTpg",
+        "host": "google.com",
+        "snippet": "Pin 解决的是地址稳定性，Tokio 解决的是调度。把两个问题分开，异步代码的安全边界会清楚很多。 小 ...",
+        "snippet_len": 56,
+        "date": null
+      }
+    ]
+  },
+  "q7_factcheck_seo": {
+    "status": 200,
+    "latency_ms": 1919,
+    "err": null,
+    "code": null,
+    "count": 9,
+    "items": [
+      {
+        "rank": 1,
+        "title": "USB4",
+        "url": "https://en.wikipedia.org/wiki/USB4",
+        "host": "en.wikipedia.org",
+        "snippet": "asymmetric USB 40Gbps, 100 W cable USB4 enables. USB4 defines signaling rates of 20 Gbit/s, 40 Gbit/s and 80 Gbit/s. Optional USB 2.0 (Low-, Full-, High-Speed) ...",
+        "snippet_len": 163,
+        "date": null
+      },
+      {
+        "rank": 2,
+        "title": "USB4 Version 2.0 – Next frontier in High-Speed Data ...",
+        "url": "https://community.cadence.com/cadence_blogs_8/b/fv/posts/usb4-version-2-0-next-frontier-in-high-speed-data-tunneling",
+        "host": "community.cadence.com",
+        "snippet": "This specification enables up to 80 Gbps link speed per direction in symmetric mode, and up to 120 Gbps link speed in asymmetric mode.",
+        "snippet_len": 134,
+        "date": null
+      },
+      {
+        "rank": 3,
+        "title": "USB4 Version 2.0 Said to get 120 Gbps Asymmetric Mode",
+        "url": "https://www.google.com/goto?url=CAESlgEBxCJF1-4Alo1BIWnu4dnvdwi5hKAYaOSdrSFdPz8St_UXUJE2gT4qgEQM69YwSbXyNfr4Vt_xQ34-aTII_ypeCMUFWAQNFdB6y2sLGZGyJMfekrVjUclexEIE94Z4TMLeAU5Hfuf-3QCZoXcCNP03xAsADy4QOLkPD7H9XgcbP57TlDVZs3P5kvDDUm7n8qEBFlQaJtM&gsessionid=KX5bWykvApVZItMLbiWwLK52Sw_x8mFBKpUGYLHITTNX7Efxw9ruDQ",
+        "host": "google.com",
+        "snippet": "USB4 Version 2.0 spec with support for speeds of up to 80 Gbps, 120 Gbps asymmetric mode has popped up, the four data pairs. USB4 Version 2.0 ...",
+        "snippet_len": 145,
+        "date": null
+      },
+      {
+        "rank": 4,
+        "title": "USB4 version 2.0 to support 120 Gbps asymmetric mode",
+        "url": "https://www.google.com/goto?url=CAESzgEBxCJF1-1HY7RIhzZB_1UowrSqoqND8ZuEcgH0rz1XxFZVR4dEcHLDIABHfxKvOYVhEXdQFk8tJOYuHrq_Z5C_VJ9rA3mTEOd1v6QlSDH6R4PYJfTT17xrx5PTv2QNCZK7SVZP7SUY368qPgHA4WQx1vjO4_-B5zQv6SOr6iVBE0jglerwHnODC20S1fqRb11PE6oypkWVSfQs2_Zb8o4ZIjgljKIrXWO0CTirc5MNibTEVtiZcgeW8ta5nRoJSqM5bZuBbnV0J302Ak83sw&gsessionid=KX5bWykvApVZItMLbiWwLK52Sw_x8mFBKpUGYLHITTNX7Efxw9ruDQ",
+        "host": "google.com",
+        "snippet": "The 120 Gbps mode will use three of the four data pairs for upstream data and the fourth 40 Gbps data pair will be for downstream data from and ...",
+        "snippet_len": 147,
+        "date": null
+      },
+      {
+        "rank": 5,
+        "title": "USB4 Specification",
+        "url": "https://www.google.com/goto?url=CAESVgHEIkXXQtLrYSUMMko6poYPpgLeMBaANnYmnMn2wqhgTcL9v4SsqyV-WsxnTf0gTI1ZpypNpqBdg_i3gt7PQCH1oGJYfr_9KI_PdlpJTawmcI5GKkSX&gsessionid=KX5bWykvApVZItMLbiWwLK52Sw_x8mFBKpUGYLHITTNX7Efxw9ruDQ",
+        "host": "google.com",
+        "snippet": "USB4 doubles the maximum aggregate bandwidth of USB ・ up to 80 Gbps operation over 80 Gbps certified cables ・ available for download here.",
+        "snippet_len": 138,
+        "date": null
+      },
+      {
+        "rank": 6,
+        "title": "Will USB4 v2 be able to do asymmetric connections even ...",
+        "url": "https://www.google.com/goto?url=CAESpwEBxCJF15_u3QUzYAnsCvDfr3VPKx_hSj0nIc4r0Nfzglj33eesqgksXDEWj9AAY-fTGh2psitbGmstbbQJ37PSCKElIlSOpEVXptpp2ew1ePOjuCxi1qQib6a168tmhOOCsTYqqheflGy2LStMB5N62twAgjOYybJ2AdkrYKDAA_3wg55fRoNrvFBHMLjNwEW4Q5HxhSaQShatRfo-WowDSgirkUx5CQ&gsessionid=KX5bWykvApVZItMLbiWwLK52Sw_x8mFBKpUGYLHITTNX7Efxw9ruDQ",
+        "host": "google.com",
+        "snippet": "This is just a general question about which capabilities of the upcoming USB4 v2 (Thunderbolt 5) will still work with cables that are not capable of 40 ...",
+        "snippet_len": 155,
+        "date": null
+      },
+      {
+        "rank": 7,
+        "title": "Welcome to the 80Gpbs Ultra-High Speed Era of USB4",
+        "url": "https://www.google.com/goto?url=CAESgQEBxCJF12AUnvZ1uQbwSi9S7hBenJSOcoTlBF-GoLquRb9wYyC-lEdOj8vg1pdjHlFbf65B5LhAG1rXS0PvDg2NEn1iwA9bKM2QCdLhP-RDwLeYZQ4dYsjGwQNqGqKx6DKZGbJDW0zgPQrD1mMMRbt4l8NEaQiXlvEX4Vgdh_At9dU&gsessionid=KX5bWykvApVZItMLbiWwLK52Sw_x8mFBKpUGYLHITTNX7Efxw9ruDQ",
+        "host": "google.com",
+        "snippet": "The new Asymmetric Link support further increases the bandwidth up to 120Gbps. Defining common terms in the new PAM3 signal coding. PAM3 vs.",
+        "snippet_len": 140,
+        "date": null
+      },
+      {
+        "rank": 8,
+        "title": "USB4 Explained: Speeds, Features & Compatibility Guide",
+        "url": "https://www.google.com/goto?url=CAESXwHEIkXXdAbT8gU8XAF5J8rK1rQ98QbzcMZXdrBwMCR3vJHdBHotzLNLoKhHO5-AHqN5pXhkD4-hZJHf7lsOMR2K9PsVNwjUoZ9_g-gPGWyN5yIxNSR9qptSWdAElUYS&gsessionid=KX5bWykvApVZItMLbiWwLK52Sw_x8mFBKpUGYLHITTNX7Efxw9ruDQ",
+        "host": "google.com",
+        "snippet": "USB4 supports speeds of up to 80 Gbps. USB 2.0 devices for maximum flexibility. All USB4 devices must support at least 20 Gbps.",
+        "snippet_len": 127,
+        "date": null
+      },
+      {
+        "rank": 9,
+        "title": "ASMedia and Via Labs are developing USB4 v2 controllers ...",
+        "url": "https://www.google.com/goto?url=CAESxAEBxCJF1106zkr6eRjtjG1g-KuNqTfor_N8M6kVwC0kNc05rSEb0-oavwTHphU0BlccBCImt7mQSrmCiE_IvEXqtFVWk6vVTSLwcr-opehW2u9f0r3v-kQ8tVulxzzUa0U78FXW3OOYGLAxzILVIOWncYKaJDtExj7KcsXu271geKccHzFw87hz-Y0fElKyd7K-AlSM7pAkItf7_424QHCMr1mj-EYhKbEePEVFLT10j2fFyiF3QwA9hB_7XP-9BXKSktgl&gsessionid=KX5bWykvApVZItMLbiWwLK52Sw_x8mFBKpUGYLHITTNX7Efxw9ruDQ",
+        "host": "google.com",
+        "snippet": "USB4 version 2.0 represents a significant upgrade to USB4 by doubling the maximum symmetrical bandwidth from 40 Gbps to 80 Gbps and enabling ...",
+        "snippet_len": 144,
+        "date": null
+      }
+    ]
+  },
+  "q8_domain_scoped": {
+    "status": 200,
+    "latency_ms": 1920,
+    "err": null,
+    "code": null,
+    "count": 10,
+    "items": [
+      {
+        "rank": 1,
+        "title": "https://codedamn.com/learn/nextjs-fundamentals/ser...",
+        "url": "https://codedamn.com/learn/nextjs-fundamentals/server-side-rendering/revalidate-parameter.vo2Uk5qRAIk",
+        "host": "codedamn.com",
+        "snippet": null,
+        "snippet_len": 0,
+        "date": null
+      },
+      {
+        "rank": 2,
+        "title": "Debunking revalidatePath in Next.js: A Dev's Guide",
+        "url": "https://www.linkedin.com/posts/saurabhinfosys_confused-about-revalidatepath-in-nextjs-activity-7355937369285439488-2wnG",
+        "host": "linkedin.com",
+        "snippet": "You need to pair revalidatePath with: router.refresh() for client-side update or return updated data from Server Actions This post breaks it ...",
+        "snippet_len": 144,
+        "date": null
+      },
+      {
+        "rank": 3,
+        "title": "Nextjs revalidateTags of a query called in a server action ...",
+        "url": "https://www.google.com/goto?url=CAESuwEBxCJF16v3RhV9cT2BpSYEK8TbHNvso8tif5Xj5ixblkYgZS5mCyEZHbaIqCi54PLa21XI4Kf61am2-G9NcRJoFdduf4Gl8HQreBb-juKr3x23fSgm1n-W4NJeeN9jPgfZnCczhX8NCif2xAjEapJ63KFGTmM3dchXqGFuJcUr_PZfAbW28K8BC5UG40l5hUJIX7Uo4tMhQatHXojkFPFJHOsxPD_kVgxjJqADUOF4SQ3F9l41zoi-ku0-&gsessionid=RVzxbRmGqBIwF7FR6qVxQjGaCOJnYSRpEcSjCZpRUDU72YTQKQrqfw",
+        "host": "google.com",
+        "snippet": "When I create a new customer, I can see my logs in my server, telling me that creation is successfull, that it is revalidating tag, but my query ...Read more",
+        "snippet_len": 157,
+        "date": null
+      },
+      {
+        "rank": 4,
+        "title": "Understanding Data Caching and Revalidation in Next.js ...",
+        "url": "https://www.google.com/goto?url=CAESmAEBxCJF1wIFwTlnvu2vpq4EgabFAUa8-4pLCCJyRIl7gB_zc8agbUMO-hx22FB1cWGsuKPEDPLlrM26j8QI9sUvqdZ2OCjxlbIOliZFTvp_lnYeXGP3Xn2PKB_GmG-73ZdSQ_oYJW1Gu1yT78B1w7p_5UdxdfdjSg7mRjfCh7KoHOjM-UhVCKkoIJneCwWA6MyxOAvVFvf-kA&gsessionid=RVzxbRmGqBIwF7FR6qVxQjGaCOJnYSRpEcSjCZpRUDU72YTQKQrqfw",
+        "host": "google.com",
+        "snippet": "Delving into the mechanisms behind data caching and revalidation strategies in Next.js App Router, and how they impact fetch requests.",
+        "snippet_len": 134,
+        "date": null
+      },
+      {
+        "rank": 5,
+        "title": "Maximize Your Next.js Performance with revalidateTag",
+        "url": "https://www.google.com/goto?url=CAESmQEBxCJF17c-IL5l83th9n3y7YAeSGz2O4cYN3JDZrH2e1G0JzIl96xf5W3Tj0g8aRc3oDIZYJVMcWS0UBIl0d5wE6U8eY67RzaLyNWGrsYVCmVx3-MPGj-iL_Ld-JDetUTUv_zQMpAleaV2xKoeYHE1s_yCXBLONlozFc6GKwwelvF7KoGRvexdwBhzerisqlVEumNiT52rCZI&gsessionid=RVzxbRmGqBIwF7FR6qVxQjGaCOJnYSRpEcSjCZpRUDU72YTQKQrqfw",
+        "host": "google.com",
+        "snippet": "revalidateTag is a feature in Next.js that enables you to invalidate and re-fetch data for multiple routes based on a shared tag.",
+        "snippet_len": 129,
+        "date": null
+      },
+      {
+        "rank": 6,
+        "title": "revalidateTag",
+        "url": "https://www.google.com/goto?url=CAESggEBxCJF15Au3jj6ePBxyGXyRlu6smHcbCj3JU7Ci1SDIOYwJ0N1g4dfals1QLJYbKTkvGtZEFQmNP12tH6200ZTFu7avc3kHVXjzFBuBRI-pozegdXBRkFrvub2JyoHmZyGnBq_6J9y_ltCCVOIT9nS0o_Xsz4HZt3knQ2d-jxThNx0&gsessionid=RVzxbRmGqBIwF7FR6qVxQjGaCOJnYSRpEcSjCZpRUDU72YTQKQrqfw",
+        "host": "google.com",
+        "snippet": "revalidateTag is available in both Node.js and Edge runtimes. revalidateTag only invalidates the cache when the path is next visited.Read more",
+        "snippet_len": 142,
+        "date": null
+      },
+      {
+        "rank": 7,
+        "title": "How to use revalidatePath in the nextjs client component",
+        "url": "https://www.google.com/goto?url=CAESowEBxCJF1x1sUPuyzFzLrJrbZYwCD41MCZOrfB8403ru8kUsX4sxwz1YJxd0SBnVtfy2dZTM8lVQaKIHz2FyMBsSR3T0RMmstfywwSMpnmP_ZwSoLPE6nHTFKuGORrPKhK0qRXGnnFH4JO4TFsN19Yk5HGs4wUcniBWMs0Ucm27pAZmcyJOgFiXfdqEryVxtb1eXUyWzywt196P9tSkwdp_0q6UK&gsessionid=RVzxbRmGqBIwF7FR6qVxQjGaCOJnYSRpEcSjCZpRUDU72YTQKQrqfw",
+        "host": "google.com",
+        "snippet": "What I want is to stop caching when that request succeeds, like revalidatePath, and fetch the new posts from the server when it is moved to the ...Read more",
+        "snippet_len": 156,
+        "date": null
+      },
+      {
+        "rank": 8,
+        "title": "NextJS Tag Revalidation Caching Strategy",
+        "url": "https://www.google.com/goto?url=CAESqQEBxCJF13y2sL2s0J3d6YaZUFZ97N5wKw-DpeE2OqMv4_E7_Qc5UGd7NaYgKuAdCEuvFT_UIHnv6FabXKGCCg44F2P_3iiUgxRqWqpEGJwuvkXBc_RFpZpY0ept_V9Zu-jYVlbuKSDIGgOiflkXTUMygGQsJ4CQF2bVVirStzd1DZM0Nvo02sbVXhM26RJJHeUPPI4JcqRPAJslzSpB2XOk2qKFLK5lX7H5&gsessionid=RVzxbRmGqBIwF7FR6qVxQjGaCOJnYSRpEcSjCZpRUDU72YTQKQrqfw",
+        "host": "google.com",
+        "snippet": "A technical walkthrough of how we implemented the NextJS tag revalidation caching strategy using Sanity, webhooks, and the Next App Router.",
+        "snippet_len": 139,
+        "date": null
+      },
+      {
+        "rank": 9,
+        "title": "Revalidation - React & Next.js Academy",
+        "url": "https://www.google.com/goto?url=CAESkAEBxCJF10w-lZUhxsUePlVQmBKd_q2gQjAlOwZhOJpUdENpQMrQ5WrPfaP55zXa8mO7WBdBLmlTQRHojGsqZsBYqK2PpvmRje_-ps_zOXfLiSDm5AtrJlKVANaLPN36c66YTnVA0vUrzCbgR2zx98CFOvYSNSU1LiB4DZzIIGO9nmlKj09IRgVSD9n85BFSubs&gsessionid=RVzxbRmGqBIwF7FR6qVxQjGaCOJnYSRpEcSjCZpRUDU72YTQKQrqfw",
+        "host": "google.com",
+        "snippet": "Revalidation refreshes cached output by time or on demand. Server Actions; revalidatePath targets a route. data or UI after time passes or a change occurs. ...",
+        "snippet_len": 159,
+        "date": null
+      },
+      {
+        "rank": 10,
+        "title": "cacheTag, revalidateTag, updateTag and revalidatePath",
+        "url": "https://www.youtube.com/watch?v=PT5qgZvn4CU",
+        "host": "youtube.com",
+        "snippet": "How on-demand revalidation works in Next.js 16. Tag cached entries with cacheTag, refresh them from a CMS webhook with revalidateTag and the ...",
+        "snippet_len": 144,
+        "date": null
+      }
+    ]
+  }
+}

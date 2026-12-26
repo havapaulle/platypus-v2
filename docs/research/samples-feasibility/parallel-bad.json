@@ -1,0 +1,25 @@
+{
+  "utc": "2026-12-25T05:36:44+00:00",
+  "endpoint": "https://api.parallel.ai/v1/search",
+  "method": "POST",
+  "auth_test": "invalid",
+  "json": {
+    "search_queries": [
+      "moon sample"
+    ],
+    "mode": "fast"
+  },
+  "http": 401,
+  "content_type": "application/json; charset=utf-8",
+  "bytes": 45,
+  "limits": {},
+  "root_fields": [
+    "code",
+    "message"
+  ],
+  "response_selection": {
+    "message": "Invalid API key (C.1)",
+    "code": 16
+  },
+  "elapsed_ms": 1603
+}

@@ -1,0 +1,1018 @@
+{
+  "you_q7_get_legacy": {
+    "status": 200,
+    "latency_ms": 1734,
+    "request": "https://ydc-index.io/v1/search?query=USB4%20Version%202.0%20asymmetric%20mode%20maximum%20bandwidth%20Gbps&count=5",
+    "response": {
+      "results": {
+        "web": [
+          {
+            "url": "https://en.wikipedia.org/wiki/USB4",
+            "title": "USB4 - Wikipedia",
+            "description": "Thunderbolt 4 even requires certain ... of any USB4 support. Thunderbolt 5 is an upgrade over Thunderbolt 4 and likewise a solution brand around USB 80Gbps. It mandates even higher minimum PCIe (\"64 Gbps\") and DP capabilities (2 DP tunnels, \"6K60 each\", unclear min. DP speed). It also mandates support for asymmetric 120/40 Gbit/s ...",
+            "thumbnail_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Certified_USB4_40Gbps_Logo.svg/1280px-Certified_USB4_40Gbps_Logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail",
+            "original_thumbnail_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Certified_USB4_40Gbps_Logo.svg/1280px-Certified_USB4_40Gbps_Logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail",
+            "page_age": "2026-12-19T13:13:31",
+            "favicon_url": "https://you.com/favicon?domain=en.wikipedia.org&size=128",
+            "snippets": [
+              "Thunderbolt 4 even requires certain notebooks to support charging via Thunderbolt ports, which is otherwise independent of any USB4 support. Thunderbolt 5 is an upgrade over Thunderbolt 4 and likewise a solution brand around USB 80Gbps. It mandates even higher minimum PCIe (\"64 Gbps\") and DP capabilities (2 DP tunnels, \"6K60 each\", unclear min. DP speed). It also mandates support for asymmetric 120/40 Gbit/s connections from hosts to docks, but does not mention the reverse.",
+              "On 18 October 2022 the USB Promoter Group released the USB4 Version 2.0 specification. It added a new transmission speed that allows 80 Gbit/s symmetric connections or asymmetric connections supporting 120 Gbit/s in one direction and 40 Gbit/s in the other. The new PAM3 encoding scheme enables this over existing, passive USB 40Gbps cables.",
+              "All SuperSpeeed differential pairs are used for the main USB4 link. For Gen 2 and Gen 3 connections, TX1+, TX1−, RX1+, RX1− form lane one and TX2+, TX2−, RX2+, RX2− form lane two, each in sending and receiving direction respectively. Gen 4 connections can also use three pairs in one direction for the asymmetric modes. The differential D+ and D− pair is used for USB 2.0 transfer that runs independent of the other USB4 communication.",
+              "This means devices that are colloquially called \"USB-C hubs\" may use USB4 to support the dynamic bandwidth sharing or higher bandwidths of USB4. But they are not USB4 hubs if they do not have any USB4 DFP. Not having any USB4 DFP allows the peripheral to only support exactly those USB4 features that it has uses for, potentially simplifying its implementation considerably. 1 2 Even for \"USB 80Gbps\" USB4 hubs, supporting asymmetric connections (in either direction) is optional, but 80 Gbit/s support is a prerequisite for any asymmetric support.",
+              "Formally, a cable type and properties are defined by a distinct specification version, which was used during the development/design of said cable model, so each cable would be a valid and possibly certified cable according to a specific set of USB specification versions, like \"Type-C 2.3, USB 3.2, USB4 Version 2.0\". But the standard is also designed to be interoperable, in that a newer specification version typically adds new modes of operation, new cable types, but does not restrict previously existing things. Because that would make existing things incompatible with new products. For this purpose, even the older USB logos and labels did not include a specification version, but only stated \"Certified USB SuperSpeed+ 10 Gbps\"."
+            ]
+          },
+          {
+            "url": "https://www.techpowerup.com/298506/usb4-version-2-0-said-to-get-120-gbps-asymmetric-mode",
+            "title": "USB4 Version 2.0 Said to get 120 Gbps Asymmetric Mode | TechPowerUp",
+            "description": "It was only yesterday that the USB Promoters Group announced the USB4 Version 2.0 spec with support for speeds of up to 80 Gbps, something TechPowerUp mentioned at the end of our USB4 article back in June. Now details of a 120 Gbps asymmetric mode has popped up, courtesy of Angstronomics and...",
+            "thumbnail_url": "https://www.techpowerup.com/img/5KQiu3QpWA1k6206.jpg",
+            "original_thumbnail_url": "https://www.techpowerup.com/img/5KQiu3QpWA1k6206.jpg",
+            "favicon_url": "https://you.com/favicon?domain=www.techpowerup.com&size=128",
+            "snippets": [
+              "It was only yesterday that the USB Promoters Group announced the USB4 Version 2.0 spec with support for speeds of up to 80 Gbps, something TechPowerUp mentioned at the end of our USB4 article back in June. Now details of a 120 Gbps asymmetric mode has popped up, courtesy of Angstronomics and we've managed to confirm that it is indeed something that is coming from one of our own sources.",
+              "TheLostSwedeNote that it's 120/40 Gbps, so it might not work for that, unless the GPU makers come up with some clever driver trickery. USB4 supports PCIe tunelling, so it would be pure PCIe signals, so no latency penalty.Perhaps the CPU-GPU interface would actually make sense if it was asymmetric? Save for perhaps some select GPGPU tasks, I don't know why a GPU would need a whole lot of bandwidth to send data to the system memory.",
+              "I don't see any advantage it has, or can have, over USB4 now. And that's a good thing for the industry because Thunderbolt is a royal PITA. ... I wonder what power does it require to run 2-3 ft over copper at this speed. ... ToTTenTranzPerhaps the CPU-GPU interface would actually make sense if it was asymmetric? Save for perhaps some select GPGPU tasks, I don't know why a GPU would need a whole lot of bandwidth to send data to the system memory.",
+              "It's probably the flow of assets from system memory to VRAM that takes the most bandwidth anyway.Think laptops with high resolution displays and an external GPU. A lot of data has to flow asymmetrically from the external GPU to the iGPU to drive the internal display. My concern with USB4 is the ever shortening length of cables."
+            ]
+          },
+          {
+            "url": "https://asmr.education/faq/usb-c/usb4-v2-data-transfer-rate",
+            "title": "USB4 Version 2.0 Data Transfer Rate Explained: 80 Gbps & 120 Gbps",
+            "description": "USB4 Version 2.0 delivers up to 80 Gbps symmetric or 120 Gbps asymmetric speeds via PAM3 signaling, enabling high-performance external storage, multi-display setups, and eGPU workflows.",
+            "thumbnail_url": "https://cdn.asmr.education/public-assets/images/ogimage.png",
+            "original_thumbnail_url": "https://cdn.asmr.education/public-assets/images/ogimage.png",
+            "page_age": "2026-03-31T19:16:14",
+            "favicon_url": "https://you.com/favicon?domain=asmr.education&size=128",
+            "snippets": [
+              "USB4 Version 2.0 supports a maximum data transfer rate of 80 Gbps in symmetric mode and up to 120 Gbps in asymmetric mode.",
+              "Early adoption cycles always involve a patchwork of compliance levels, and consumers should expect that many products marketed as \"USB4\" will still conform to the original 40 Gbps version for some time. Cable quality also matters: while passive cables can handle 80 Gbps at short lengths, longer runs or the 120 Gbps asymmetric mode will likely require active cables or cables specifically certified for the higher data rate.",
+              "TL;DR: USB4 Version 2.0 supports a maximum data transfer rate of 80 Gbps using symmetric tunneling, or up to 120 Gbps in an asymmetric configuration that prioritizes one direction of traffic.",
+              "A user transferring large files to an external NVMe enclosure while simultaneously driving a 4K display through the same cable benefits from having ample bandwidth in both directions. However, the specification also introduces an asymmetric mode that can push data at up to 120 Gbps in one direction by allocating three logical lanes for transmit and one for receive (or vice versa)."
+            ]
+          },
+          {
+            "url": "https://www.graniteriverlabs.com/en-us/technical-blog/usb4-80-cio80",
+            "title": "Welcome to the 80Gpbs Ultra-High Speed Era of USB4 | GraniteRiverLabs",
+            "description": "GRL is an Independent Test Lab (ITL) authorized by USB-IF that offers USB expertise and comprehensive USB compliance testing.",
+            "thumbnail_url": "https://www.graniteriverlabs.com/hubfs/Technical%20blog%20Featured%20Images%20(Optimized)/%E8%BF%8E%E6%8E%A5%20USB4%20-%2080%20Gbps%20%E8%B6%85%E9%AB%98%E9%80%9F%E6%99%82%E4%BB%A3%E4%BE%86%E8%87%A8.png",
+            "original_thumbnail_url": "https://www.graniteriverlabs.com/hubfs/Technical%20blog%20Featured%20Images%20(Optimized)/%E8%BF%8E%E6%8E%A5%20USB4%20-%2080%20Gbps%20%E8%B6%85%E9%AB%98%E9%80%9F%E6%99%82%E4%BB%A3%E4%BE%86%E8%87%A8.png",
+            "page_age": "2023-02-22T10:10:20",
+            "favicon_url": "https://you.com/favicon?domain=www.graniteriverlabs.com&size=128",
+            "snippets": [
+              "New Asymmetric Link operation to increase bandwidth up to 120 Gbps · New USB3 Gen T for optimized bandwidth utilization · USB4 Links can be either Single-Lane Link or Aggregated Link, as shown in Table 1. In Single-Lane Link, only Lane 0 is enabled while Lane 1 is disabled.",
+              "In addition to USB4 supporting USB3, DisplayPort, PCI Express (optional), and host-to-host tunneling, USB4 Version 2.0 further enhances the USB3 tunneling bandwidth utilization with the addition of a USB3 Gen T protocol adapter that in turn supports the latest DisplayPort 2.1. The new Asymmetric Link support further increases the bandwidth up to 120Gbps.",
+              "Figure 3. USB4 Symmetric Link and Asymmetric Link · USB4 Version 2.0 saw the addition of support for USB3 Gen X and USB3 Gen T protocol tunneling, mainly to allow USB3 tunneling to make better use of USB4 transmission bandwidth.",
+              "In Aggregated Link, both Lane 0 and Lane 1 are enabled and have a connection that is either symmetric or asymmetric. Table 1. USB4 Symmetric Link and Asymmetric Link. The number of TX and RX lanes are the same in Symmetric Links, e.g. 1*TX/1*RX or 2*TX/2*RX · While USB4 Gen2 and Gen3 can only support Symmetric Link, Gen4 can also support Asymmetric Link."
+            ]
+          },
+          {
+            "url": "https://usbcafe.com/usb-standards/usb4-version-2-0/",
+            "title": "USB4 Version 2.0: 80 Gbps Speed and Compatibility",
+            "description": "Learn how USB4 Version 2.0 reaches 80 Gbps, supports optional asymmetric 120 Gbps operation, uses USB-C, and remains compatible with earlier USB.",
+            "favicon_url": "https://you.com/favicon?domain=usbcafe.com&size=128",
+            "snippets": [
+              "USB4 Version 2.0 doubles the standard symmetric USB4 data rate to 80 Gbps and adds an optional asymmetric mode for display-heavy connections. Sources: USB-IF USB4 Specification v2.0, USB-IF USB 80Gbps announcement, USB-IF USB4 overview, and USB-IF USB Type-C Cable and Connector Specification. Compared with original USB4, Version 2.0 doubles symmetric bandwidth to 80 Gbps and adds optional 120/40 Gbps operation while keeping the USB-C connector.",
+              "USB4 Version 2.0 doubles USB4's standard symmetric bandwidth to 80 Gbps over suitable USB-C connections and adds an optional 120/40 Gbps asymmetric mode.",
+              "USB4 Version 2.0 works with earlier USB4, USB 3.2, and USB 2.0 devices, while 80 Gbps and 120/40 Gbps modes require compatible hardware and cabling throughout. Sources: USB-IF USB4 Specification v2.0, USB-IF USB4 overview, USB-IF USB4 Thunderbolt 3 compatibility compliance specification, USB-IF USB4 interoperability test procedures, and USB-IF USB Type-C Cable and Connector Specification. Browse guides about USB4 Version 2.0 performance, USB-C hardware, compatibility, cables, high-speed devices, and how it relates to earlier USB4 systems."
+            ]
+          }
+        ]
+      },
+      "metadata": {
+        "query": "USB4 Version 2.0 asymmetric mode maximum bandwidth Gbps",
+        "search_uuid": "08e35a44-3aef-4ee0-a0c8-a1521c4cc484",
+        "latency": 0.32401008694432676
+      }
+    }
+  },
+  "you_q4_default_en": {
+    "status": 200,
+    "latency_ms": 2071,
+    "request": {
+      "query": "个人养老金 2026 节税 领取 3% 个税 计算",
+      "count": 10,
+      "extraction": {
+        "extraction_mode": "highlights"
+      }
+    },
+    "response": {
+      "results": {
+        "web": [
+          {
+            "url": "https://gerensuodeshuii.cn/article/2026-geren-yanglaojin-geshui.html",
+            "contents": {
+              "highlights": [
+                "2026 年个人养老金延续执行：每人每年最高缴 12000 元，缴费环节在综合所得或经营所得中据实税前扣除，投资收益暂不征税，领取时单独按 3% 缴税。可用本站在线个税计算器按2026年最新税率表试算。",
+                "# 2026个人养老金个税优惠怎么抵？12000元省税全攻略\n### 📌 核心要点\n- 2026 个人养老金延续执行：每年最高缴 12000 元\n- 缴费环节税前扣除，投资收益暂不征税，领取时单独按 3% 缴税\n- 月薪 2 万（20% 税率档）缴满一年：当年省税 2400 元，领取补缴 360 元，净省 2040 元",
+                "- 收入越高、边际税率越高，省税越多；3% 档人群基本打平",
+                "**2026 年个人养老金延续执行：每人每年最高缴 12000 元，缴费环节在综合所得或经营所得中据实税前扣除，投资收益暂不征税，领取时单独按 3% 缴税。**以月薪 2 万、适用 20% 税率档的职工为例，缴满 12000 元当年少缴个税 2400.00",
+                "## 一、个人养老金政策要点速查\n| 环节 | 计税规则 | 一句话总结 |\n| --- | --- | --- |\n| 缴费 | 每年最高 12000 元，在综合所得或经营所得中据实扣除 | 缴多少按边际税率抵多少 |\n| 投资 | 账户内投资收益暂不征收个税 | 持有期零税负 |\n| 领取 | 单独按 3% 税率计税，银行代扣代缴 | 不并入综合所得，不参与汇算 |",
+                "## 二、案例演算：月薪 2 万缴满能省多少\n- **当年省税 2400.00 元**；退休领取时补缴 12000 × 3% = 360.00 元；**净省 2040.00 元**",
+                "注意：全年应纳税所得额在 3.6 万元以内（适用 3% 档）的纳税人，省税与领取税负基本打平，且资金锁定至退休，性价比一般，建议先算清自己的边际税率再决定。",
+                "## 五、常见问题（FAQ）\n**Q：领取个人养老金时怎么交税？** A：领取收入单独按 3% 计税，由开立资金账户的商业银行代扣代缴，不并入综合所得、不再参与年度汇算。",
+                "**Q：哪些人缴了反而「不划算」？** A：适用 3% 税率档的纳税人，省税与领取税负打平，资金还锁定到退休；建议先算出自己的边际税率，10% 档以上再缴更划算。",
+                "{\"mainEntity\":[{\"name\":\"个人养老金每年最多能抵多少税？\",\"acceptedAnswer\":{\"text\":\"每年缴费上限12000元，在综合所得或经营所得中据实税前扣除，实际省税额=缴费额×适用边际税率：10%档省1200元、20%档省2400元、30%档省3600元。\"}},{\"name\":\"领取个人养老金时怎么交税？\",\"acceptedAnswer\":{\"text\":\"领取环节单独按3%的税率计算缴纳个人所得税，由开户银行代扣代缴，不并入综合所得，也不再参与年度汇算。\"}},{\"name\":\"哪些人缴个人养老金不划算？\",\"acceptedAnswer\":{\"text\":\"全年应纳税所得额在3.6万元以内、适用3%税率的纳税人，省税与领取税负基本持平，且资金锁定到退休，需权衡流动性。\"}},{\"name\":\"2026年个人养老金政策还有效吗？\",\"acceptedAnswer\":{\"text\":\"个人养老金制度已于2024年12月15日起全面实施，2026年延续执行；12000元/年上限及产品范围以人社部、税务总局官方最新通知为准。\"}}]}",
+                "{\"description\":\"2026个人养老金每年12000元税前扣除，领取时按3%缴税。月薪2万案例当年省税2400元，附开户银行、申报流程、FAQ。\"}"
+              ]
+            },
+            "title": "2026个人养老金个税优惠怎么抵？12000元省税全攻略 - 个人所得税计算器",
+            "description": "2026 年个人养老金延续执行：每人每年最高缴 12000 元，缴费环节在综合所得或经营所得中据实税前扣除，投资收益暂不征税，领取时单独按 3% 缴税。可用本站在线个税计算器按2026年最...",
+            "page_age": "2026-09-02T00:00:00",
+            "favicon_url": "https://you.com/favicon?domain=gerensuodeshuii.cn&size=128"
+          },
+          {
+            "url": "https://3zhizhu.cn/%E4%B8%AA%E4%BA%BA%E5%85%BB%E8%80%81%E9%87%91%E9%A2%86%E5%8F%96%E8%A6%81%E4%BA%A43%E4%B8%AA%E7%A8%8E%EF%BC%9F%E5%88%AB%E6%85%8C%EF%BC%8C%E5%85%88%E6%90%9E%E6%87%82%E8%BF%993%E4%B8%AA%E7%8E%AF%E8%8A%82/",
+            "contents": {
+              "highlights": [
+                "# 个人养老金领取要交3%个税？别慌，先搞懂这3个环节到底怎么节税\n“个人养老金领取时要按3%缴个税，那我现在存钱到底划不划算？”这是很多人了解第三支柱时的第一反应。事实上，个人养老金的个税优惠是”递延纳税”——不是免税，而是把税推迟到领取时、并按低税率征收。把这条政策拆清楚，节税逻辑就顺了。",
+                "## 三个环节，各征什么税\n- **缴费环节：**个人向个人养老金资金账户的缴费，按照**12000元/年**的限额标准，在综合所得或经营所得中**据实扣除**。\n- **投资环节：**对计入个人养老金资金账户的投资收益，**暂不征收个人所得税**。\n- **领取环节：**领取的个人养老金**不并入综合所得**，单独按照**3%**的税率计算缴纳个人所得税。",
+                "## 误解一：领取要交3%，等于被”补税”了\n**你退休后按月领的基本养老金（社保退休金）本身是免征个税的**，依据个人所得税法，按照国家统一规定发给干部、职工的基本养老金免征个人所得税。这里说的3%，只针对**个人养老金**这一笔第三支柱资金。",
+                "而且3%是”领取时单独计算”的，不和你的其他收入叠加，也不会抬高你的综合所得税档。比起在缴费时按当年边际税率（10%、20%、甚至更高）先扣税，递延到领取时统一按3%征收，往往税负更低。",
+                "## 误解二：所有人存12000元都省同样多的税\n税前扣除省多少税，取决于你的**个税边际税率**。同样存满12000元，税率越高省得越多——因为税前扣除直接少算了12000元的应纳税所得额。从上图可以看到，在3%档一年省360元，到30%档一年能省到3600元。",
+                "## 怎么把钱实实在在省下来\n**一句话总结：**个人养老金的”税”不是多交，而是”现在少交、以后低交”——缴费抵当年税、投资收益暂不征、领取只按3%。能满存就满存，把12000元扣除额度用满。",
+                "*数据来源：《财政部 税务总局关于在全国范围实施个人养老金个人所得税优惠政策的公告》（财政部 税务总局公告2024年第21号）；《关于全面实施个人养老金制度的通知》（人社部发〔2024〕87号）。个税税率档位节税金额按”12000元×边际税率”这一政策扣除机制计算，非收益预测。本文仅作政策梳理，不构成投资建议。*"
+              ]
+            },
+            "title": "个人养老金领取要交3%个税？别慌，先搞懂这3个环节到底怎么节税 - 养老三支柱｜社保政策·个人养老金·退休测算·年金查询",
+            "description": "“个人养老金领取时要按3%缴个税，那我现在存钱到底划不划算？R Read More ...",
+            "thumbnail_url": "https://3zhizhu.cn/wp-content/uploads/2026/10/main_article2-14.png",
+            "original_thumbnail_url": "https://3zhizhu.cn/wp-content/uploads/2026/10/main_article2-14.png",
+            "page_age": "2026-10-21T02:00:01",
+            "favicon_url": "https://you.com/favicon?domain=3zhizhu.cn&size=128"
+          },
+          {
+            "url": "https://www.sohu.com/a/1115815304_122980534",
+            "contents": {
+              "highlights": [
+                "# 2026年个人养老金12000元抵多少税？12月31日前缴存，附完整税率表与操作步骤\n个人养老金每年缴费上限12000元；2026年度额度必须在2026年12月31日前缴存，过期清零、不补缴。缴费当年可在个税中据实扣除，投资收益暂不征个税，领取时单独按3%计税。",
+                "按最高边际税率测算，存满12000元当年可少交税：3%档360元、10%档1200元、20%档2400元、25%档3000元、30%档3600元、35%档4200元、45%档5400元。",
+                "3. 领取环节：不并入综合所得，单独按3%税率计税。\n\n个人养老金账户里的钱可以买哪些产品，由参加人自主选择。本文重点讲：先把这个账户的税优额度用满，再讨论账户里的钱怎么配置。\n\n二、谁能参加？怎么开户？\n\n参加条件：在中国境内参加城镇职工基本养老保险或城乡居民基本养老保险的劳动者。",
+                "不超过3.6万元：税率3%，存12000元少交税360元；\n\n3.6万元—14.4万元：税率10%，少交1200元；\n\n14.4万元—30万元：税率20%，少交2400元；\n\n30万元—42万元：税率25%，少交3000元；",
+                "结论：30万元年收入，一年省1200—2400元；收入越高、适用税率越高，省税越多，上限5400元。\n\n七、领取时还要交3%，还划算吗？\n\n领取时按3%单独计税，12000元本金对应360元税款。扣掉这360元后的当年净收益：",
+                "3%档：少交360元，净收益0元（只是延税）；\n\n10%档：少交1200元，净收益840元（相当于当年7%）；\n\n20%档：少交2400元，净收益2040元（相当于当年17%）；",
+                "账户封闭运行，达到领取基本养老金年龄、完全丧失劳动能力、出国（境）定居，或符合大病医疗、领取失业保险金、最低生活保障金等规定情形的，方可领取。\n\nQ5：领取时怎么交税？\n\nA：不并入综合所得，单独按3%计税。",
+                "A：只省360元，领取时也按3%交360元，等于延税，不产生净节税；把它当作强制储蓄即可。\n\nQ9：在哪些银行开户？\n\nA：工行、农行、建行、招行等23家具备资质的银行App，或国家社会保险公共服务平台、电子社保卡、掌上12333。\n\nQ10：分红是保证的吗？",
+                "第三句：税率3%的人别为节税买——省360元、领时交360元，只是延税。\n\n【政策依据与数据来源】",
+                "1.《财政部 税务总局关于在全国范围实施个人养老金个人所得税优惠政策的公告》（财政部 税务总局公告2024年第21号）：年缴费限额12000元；缴费环节在综合所得或经营所得中据实扣除；投资环节暂不征收个人所得税；领取环节单独按3%税率计税。\n\n2. 个人所得税专项附加扣除现行标准（2026年适用）。"
+              ]
+            },
+            "title": "2026年个人养老金12000元抵多少税？12月31日前缴存，附完整税率表与操作步骤_所得_职工基本_缴费",
+            "description": "个人养老金账户可配置的保险类产品举例：中意人寿「中意悠然颐养两全保险（分红型）」为个人养老金专属产品，18—60周岁可投；保险期间为至50/55/60/65周岁后的首个保单周年日，或...",
+            "thumbnail_url": "https://q1.itc.cn/q_70/images01/20261217/e10283c5733e4ba3939a0c288f02550d.jpeg",
+            "original_thumbnail_url": "https://q1.itc.cn/q_70/images01/20261217/e10283c5733e4ba3939a0c288f02550d.jpeg",
+            "page_age": "2026-12-16T16:47:17",
+            "favicon_url": "https://you.com/favicon?domain=www.sohu.com&size=128"
+          },
+          {
+            "url": "https://www.suanle88.com/posts/news/news-100",
+            "contents": {
+              "highlights": [
+                "# 个人养老金领取环节税率降至1%，2026年10月起执行\n自2026年10月1日起，个人养老金领取环节个人所得税由3%降至1%，缴费时每年12000元税前扣除不变，边际税率越高净优惠越大。",
+                "从 2026 年 10 月 1 日起，个人养老金账户里的钱在领取环节按 **1% 的税率**单独计税，不再按原来的 3% 计算。缴费环节每年 12000 元的税前扣除额度不变，账户内投资收益仍暂不征税。",
+                "这条政策的实质是把优惠从“缴费时少交”延伸到“领取时少交”。原来缴费时按边际税率省税，领取时再按 3% 补回一部分；现在领取端降到 1%，一进一出之间的净优惠变大了。",
+                "不同边际税率下的账可以这样对照：\n\n| 适用边际税率 | 当年少缴个税 | 领取时按1%缴 |\n| --- | --- | --- |\n| 3% | 360 元 | 120 元 |",
+                "### 相关阅读\n政策\n\n#### 个人养老金领取只按1%缴税，2026年10月起施行\n\n个人养老金领取环节税率由3%降至1%，2026年10月起施行，本金与投资收益一并按1%单独计税，不并入综合所得；每年12000元缴费扣除上限不变。",
+                "#### 个人养老金领取税率降至1% 每年12000元扣除额不变\n2026年10月起，个人养老金领取环节税率由3%降到1%，缴费时每年12000元税前扣除额度维持不变。以账户32.4万元为例，领取时少缴约6480元，实际到手更多。",
+                "{\"articleBody\":\"从 2026 年 10 月 1 日起，个人养老金账户里的钱在领取环节按 1% 的税率单独计税，不再按原来的 3% 计算。 缴费环节每年 12000 元的税前扣除额度不变，账户内投资收益仍暂不征税。 这条政策的实质是把优惠从“缴费时少交”延伸到“领取时少交”。 领取时无论一次性还是分次，计税都以账户实际领取金额为准，测算时要把累计本金和收益一起算进去。 需要提醒的是，账户资金退休前原则上不能取出，流动性差是固有代价。 已开户缴过费的人不用重新办理，税率由税务系统自动适用。\"}"
+              ]
+            },
+            "title": "个人养老金领取环节税率降至1%，2026年10月起执行｜算了",
+            "description": "自2026年10月1日起，个人养老金领取环节个人所得税由3%降至1%，缴费时每年12000元税前扣除不变，边际税率越高净优惠越大。",
+            "thumbnail_url": "https://www.suanle88.com/og-cover.png",
+            "original_thumbnail_url": "https://www.suanle88.com/og-cover.png",
+            "page_age": "2026-10-21T00:00:00",
+            "favicon_url": "https://you.com/favicon?domain=www.suanle88.com&size=128"
+          },
+          {
+            "url": "https://3zhizhu.cn/%E4%B8%AA%E4%BA%BA%E5%85%BB%E8%80%81%E9%87%91%E5%AD%98%E8%BF%9B%E5%8E%BB%E8%A6%81%E4%BA%A43%E7%A8%8E%EF%BC%8C%E5%88%B0%E5%BA%95%E5%88%92%E4%B8%8D%E5%88%92%E7%AE%97%EF%BC%9F%E5%85%88%E6%8B%86%E5%BC%80/",
+            "contents": {
+              "highlights": [
+                "# 个人养老金存进去要交3%税，到底划不划算？先拆开这三个环节\n## 先问一个：领取交3%，是不是等于被补税\n你退休后按月领的基本养老金，本身免征个人所得税，这条写在个税法里。这里说的3%，只针对个人养老金这一笔第三支柱的钱。",
+                "而且这3%是领取时单独计算，不并入你的综合所得，不会抬高你的所得税档位。依据《财政部 税务总局关于在全国范围实施个人养老金个人所得税优惠政策的公告》（财政部 税务总局公告2024年第21号，2024年12月12日），领取环节领取的个人养老金不并入综合所得，单独按照3%的税率计算缴纳个税。",
+                "对比一下：如果同样的钱不在个人养老金里，而是作为当年收入，你可能按10%、20%甚至更高的边际税率先交了税。递延到领取时统一3%，税负往往更低，这一加一减就是净收益。",
+                "## 再问一个：三个环节各交什么税\n个人养老金的税制是递延纳税，分三个环节。缴费环节，按12000元/年限额在综合所得或经营所得中据实扣除；投资环节，计入账户的投资收益暂不征收个税；领取环节，按3%单独计税。",
+                "翻译成大白话就是：存进去的钱先抵你当年的税，账户里赚的钱暂时不收税，最后取出来时统一按3%收。这就是所谓EET模式——前面免税、免税，最后征税。",
+                "## 最实际的：我到底能省多少税\n税率3%这一档，存满12000元一年省下360元；税率10%，省1200元；税率20%，省2400元；税率30%，省3600元。\n\n个人养老金存满12000元不同个税税率档位年度节税金额",
+                "## 如果你也在想这几个问题\n领取3%是按本金还是含收益？人社部2025年6月24日已明确回应：领取时按领取额的3%缴税，不区分本金和投资收益，就是一笔统算。\n\n持有期间暂不征，只在领取时统一进了那3%里。所以账户里基金涨再高，持有阶段都不单独收资本利得的税。",
+                "存12000元就一定省3600元吗？不一定。3600元是30%边际税率档的结果，低税率档省得少，要按自己的税率档来算。\n\n退休人员能参加吗？不能。已经领取基本养老保险待遇的，不能参加个人养老金制度。反过来，正常在职参加职工或居民养老保险的人都可以开。"
+              ]
+            },
+            "title": "个人养老金存进去要交3%税，到底划不划算？先拆开这三个环节 - 养老三支柱｜社保政策·个人养老金·退休测算·年金查询",
+            "description": "个人养老金存进去要交3%税，到底划不划算？先拆开这三个环节 很多人一听个人养老金 Read More ...",
+            "thumbnail_url": "https://3zhizhu.cn/wp-content/uploads/2026/10/batch_article2_main.png",
+            "original_thumbnail_url": "https://3zhizhu.cn/wp-content/uploads/2026/10/batch_article2_main.png",
+            "page_age": "2026-10-22T02:00:01",
+            "favicon_url": "https://you.com/favicon?domain=3zhizhu.cn&size=128"
+          },
+          {
+            "url": "https://www.jielianyun.com/insight/personal-pension-2026-contribution-deadline",
+            "contents": {
+              "highlights": [
+                "2026年度个人养老金缴存12月31日截止。12000元额度当年不结转，缴时扣除、投资暂不征、领取按3%计税；节税额按扣除前后税额差计算，产品目录、扣除申报和提前领取条件一次说清。",
+                "# 个人养老金2026年度缴存12月31日截止：1.2万元额度不结转，抵多少税先算清\n## 二、三个环节递延：缴时扣、投资暂不征、领取按3%\n据实扣除；投资环节，计入个人养老金资金账户的投资收益暂不征收个人所得税；领取环节，个人领取的个人养老金不并入综合所得，单独按照3%的税率计算缴纳个人所得税，税款计入“工资、薪金所得”项目。",
+                "个人养老金能少缴多少税，不能简单用“12000元×当前边际税率”得出。准确算法是：扣除前应纳税额－扣除后应纳税额。",
+                "设扣除前年度应纳税所得额为X，综合所得税额函数为T，则当年节税额＝T(X)－T[max（X－实际可扣除额，0）]。实际可扣除额不超过当年实际缴存额和12000元限额，还要受可扣除所得额等因素影响。",
+                "后，应纳税所得额降为28000元，扣除后税额为28000×3%＝840元，实际少缴640元，而不是简单按10%计算出1200元。",
+                "领取环节按实际领取金额单独按3%计税，领取12000元时税额为360元，账户投资收益也计入领取金额一并计税。",
+                "对适用3%税率且扣除前应纳税所得额不少于12000元的人，缴存12000元当年少缴税额通常为360元，未来按1200",
+                "0元领取时也缴360元，暂不考虑投资收益和时间价值，税率差异本身没有带来额外税收利益；扣除前应纳税所得额不足12000元的，节税额更低。\n\n处于较高税率档且扣除前后税率未变的人，递延效果更明显，具体应按自己的年度收入和扣除情况计算。",
+                "## 五、什么时候能取，提前取行不行\n领取方式由参加人自己决定，可以按月、分次或者一次性领取，也可以提出变更领取方式。领取时，经社会保险经办机构核实后，由开户银行把个人养老金发放至本人社保卡银行账户。领取时按3%的税率缴纳个人所得税，税款由开户银行代扣代缴。"
+              ]
+            },
+            "title": "个人养老金2026年度缴存12月31日截止：1.2万元额度不结转，抵多少税先算清- 财税实务课堂",
+            "description": "2026年度个人养老金缴存12月31日截止。12000元额度当年不结转，缴时扣除、投资暂不征、领取按3%计税；节税额按扣除前后税额差计算，产品目录、扣除申报和提前领取条件一次说清。",
+            "thumbnail_url": "https://www.jielianyun.com/assets/img/og-cover.jpg",
+            "original_thumbnail_url": "https://www.jielianyun.com/assets/img/og-cover.jpg",
+            "page_age": "2026-12-19T10:40:00",
+            "favicon_url": "https://you.com/favicon?domain=www.jielianyun.com&size=128"
+          },
+          {
+            "url": "https://cj.sina.com.cn/articles/view/6574896440/187e4f53800101dfqc?froms=ggmp",
+            "contents": {
+              "highlights": [
+                "# 2026个税汇算启动！个人养老金别乱存，有人退税几千，有人白忙活\n“我去年收入不算高，算下来个税正好卡在最低一档 3% 的税率，本来就没多少税可退。听别人说能省钱就急着开了户，现在钱锁在账户里，将来领取时还要交 360 块的税，一来一回一分没省，钱还动不了了…” 小琳越说越郁闷，“我这算啥？",
+                "- **个税适用税率** **每年存 12000 元 缴费环节可省税额** **领取环节固定缴税** **理论净节税额**\n- 3% 360 元 360 元 0 元（无收益，白锁资金）\n- 10% 1200 元 360 元 840 元",
+                "备注：以上为理论测算金额，实际节税额以年度汇算最终核算的应纳税所得额为准\n\n这个政策的节税本质，就是赚税率差。\n\n如果你个税适用税率是 3%，存入时省的 360 元税，和将来领取时要交的 360 元税完全抵消，一分钱便宜都占不到，反而要把一笔钱锁定十几年甚至几十年，损失了全部的流动性，就是小琳这种情况。",
+                "这里还要给所有人提个醒：如果你的年收入，扣除 6 万元年度免征额、五险一金、专项附加扣除之后，根本不需要缴纳个税，那存个人养老金就是纯纯的亏本 —— 存入时没有任何节税优惠，将来领取时还要倒贴 3% 的个税，本金都会缩水，完全得不偿失。",
+                "只有个税适用税率在 10% 及以上的人，才能实实在在享受到这个政策的节税红利，税率越高，能省下的钱就越多，开头的老周，就是最典型的例子。\n\n这里还要补充一个 90% 的人都会忽略的细节：领取环节征收的 3% 个税，是对你的领取全额（本金 + 投资收益）征收，不是只对收益部分征收。",
+                "哪怕你这笔钱存进去几十年，投资赚了钱，领取的时候，所有钱都要按 3% 交税，这一点一定要提前算清楚。",
+                "第一，个人养老金资金账户终身封闭运行，正常情况下仅满足以上法定条件可领取，领取方式可自主选择按月、分次或者一次性领取，领取时按 3% 的税率计算缴纳个人所得税，由开户银行代扣代缴；\n\n第二，待账户内资金全部领取完毕后，开户银行才会为你注销个人养老金资金账户，不存在 “一旦开始领取就不能再缴费” 的强制限制。",
+                "第一，我的个税适用税率，是不是在 10% 及以上？只有税率达到 10% 及以上，开立账户的节税效果才会明显。如果税率是 3%，或者收入没达到个税起征点，一定要仔细权衡流动性损失，别跟风开户。"
+              ]
+            },
+            "title": "2026个税汇算启动！个人养老金别乱存，有人退税几千，有人白忙活__财经头条__新浪财经",
+            "description": "“退了退了！个税汇算刚弄完，一共退了 2800！”3 月 10 号下午，我刚对着个税 APP 核对完汇算数据，就收到了朋友老周的消息，他发来...",
+            "favicon_url": "https://you.com/favicon?domain=cj.sina.com.cn&size=128"
+          },
+          {
+            "url": "https://3zhizhu.cn/%E4%B8%AA%E4%BA%BA%E5%85%BB%E8%80%81%E9%87%91%E9%A2%86%E5%8F%96%E8%A6%81%E7%BC%B43%E4%B8%AA%E7%A8%8E%EF%BC%8C%E8%BF%99%E4%B8%AA%E6%94%BF%E7%AD%96%E8%90%BD%E5%9C%B0%E4%B8%89%E5%B9%B4%EF%BC%8C%E5%88%B0/",
+            "contents": {
+              "highlights": [
+                "# 个人养老金领取要缴3%个税，这个政策落地三年，到底利好谁、亏了谁\n很多人以为是新政策，其实个人养老金的3%领取税已经跑了三年多。自2022年1月1日起，财政部、税务总局就明确了对个人养老金实施递延纳税优惠：缴费时不缴税、投资时暂不征税，只在退休领取那一关按3%单独计税。",
+                "## 政策核心：三个环节，各安排了一道税\n第三，领取环节。到退休领钱时，本金加收益不并入综合所得，单独按3%的税率计算缴纳个税。这也是整个政策里唯一一次真正收税的地方。",
+                "## 对谁影响最大：三个档位，结果完全相反\n同样是缴满1.2万，不同收入的人，落到手里的好处天差地别。关键看你自己平时适用哪一档个税边际税率。\n\n| 适用个税档 | 缴1.2万当年节税 | 领取时缴3%（1.2万） | 实际净省 |\n| --- | --- | --- | --- |\n| 3%档（年应纳税所得≤3.6万） | 360元 | 360元 | 0元 |\n| 10%档（3.6万\\~14.4万） | 1200元 | 360元 | 840元 |\n| 20%档（14.4万\\~30万） | 2400元 | 360元 | 2040元 |\n| 30%档（30万\\~42万） | 3000元 | 360元 | 2640元 |\n| 45%档（>96万） | 5400元 | 360元 | 5040元 |",
+                "一眼就能看出来：收入越高、适用的个税档位越高，参与个人养老金的节税效果越猛。45%档的人每年净省5040元，而3%档的人基本是”不赚不赔”——当期省360，领取时还360，只是把缴税时间往后推了，还赚到了一份投资收益的免税复利。",
+                "## 什么时候开始执行，有没有过渡安排\n换句话说，新旧政策的差异，是把领取环节的实际税负从7.5%直接砍到3%。"
+              ]
+            },
+            "title": "个人养老金领取要缴3%个税，这个政策落地三年，到底利好谁、亏了谁 - 养老三支柱｜社保政策·个人养老金·退休测算·年金查询",
+            "description": "个人养老金领取要缴3%个税，这个政策落地三年，到底利好谁、亏了谁 很多人以为是新 Read More ...",
+            "thumbnail_url": "https://3zhizhu.cn/wp-content/uploads/2026/10/main2-1.png",
+            "original_thumbnail_url": "https://3zhizhu.cn/wp-content/uploads/2026/10/main2-1.png",
+            "page_age": "2026-10-03T12:00:01",
+            "favicon_url": "https://you.com/favicon?domain=3zhizhu.cn&size=128"
+          },
+          {
+            "url": "https://www.xiaoyusan.com/shk/wkpage/bxzs/300019557",
+            "contents": {
+              "highlights": [
+                "# 小雨伞网上保险\n## 个人养老金领取要交3%的税，到底划不划算？一笔账算给你看\n答案取决于你的税率。税率20%的人，存的时候省20%、领的时候交3%，中间净赚17个百分点；税率3%的人，存3%交3%，等于没赚。这就是全部逻辑。\n\n这篇把这道算术题拆开算，也把\"3%\"这个数字容易被误读的地方讲清楚。",
+                "## 一、EET是什么：三个环节，只在最后交税\n个人养老金实行EET模式，三个环节的税务处理完全不同：\n\n| 环节 | 税务处理 | 说明 |\n| --- | --- | --- |\n| 缴费环节（免税） | 税前扣除，每年最高12000元 | 直接从应纳税所得额中减掉 |\n| 投资环节（免税） | 投资收益暂不征税 | 账户内的增值不产生税负 |\n| 领取环节（计税） | 单独按3%计税 | 不并入综合所得，商业银行代扣代缴 |",
+                "## 二、净节税算一遍：税率决定一切\n净节税额 = 缴费环节省下的税 − 领取环节交的税。\n\n| 边际税率 | 缴12000元省税 | 领取时交3% | 每年净节税 | 十年净节税 |\n| --- | --- | --- | --- | --- |\n| 3% | 360元 | 360元 | 0元 | 0元 |",
+                "（计算口径：领取环节税额按12000元×3%=360元计，未计资金时间价值与投资收益；实际领取金额含投资收益，税额按实际领取额×3%计算，此处为简化测算以说明税率差异。）",
+                "第一行是最需要注意的：税率3%的人，缴存抵3%、领取交3%，净节税为0。也就是说，对3%税率的人，\"节税\"这个理由完全不成立。他们参与的价值只剩是强制储蓄和账户内增值。\n\n而税率45%的人，十年净节税5.04万元——这笔钱相当于白拿的。",
+                "## 三、3%这个数字被误读的三个地方\n### 误读二：以为账户里的投资收益也要交3%\n不是。账户内的投资收益在投资环节暂不征税，只有最终领取时才按3%对领取额计税。也就是说，二三十年的复利增值过程中，不产生任何税负拖累。这一点和普通理财完全不同——普通理财的收益是要缴20%利息税或并入综合所得。",
+                "### 误读三：以为3%会随时间变化\n现行政策明确是3%，但没有写\"永久不变\"。这类税率属于政策安排，未来是否调整取决于政策变化。测算时按现行3%算，同时心里要留有\"政策可能调整\"的余地——这是所有税收优惠类产品的共同前提，不是个人养老金独有。",
+                "## 四、一个完整的例子：算到最后到手多少\n以30岁女性、边际税率25%、年缴12000元交10年为例，假设购买一款分红型两全产品（按100%实现率演示）：\n\n| 阶段 | 金额 | 说明 |\n| --- | --- | --- |\n| 累计缴存 | 120000元 | 12000×10年 |\n| 累计节税 | 30000元 | 每年3000元 |\n| 实际投入 | 90000元 | 扣除节税后的净投入 |\n| 满期领取（税前） | 约193700元 | 按分红100%实现率演示 |\n| 领取时缴税（3%） | 约5800元 | 193700×3% |\n| 实际到手 | 约187900元 | 已扣税 |",
+                "（案例取自产品公开利益演示，分红非保证、某些年度可能为零；实际以投保页与保险合同为准。领取税额按3%对领取额计算。）",
+                "## 八、一句话总结\n\"领取交3%\"不是缺点，是这个制度的设计核心。它把高税率人群的当期税负，换成退休时的极低税率，中间几十年的投资收益还免税。\n\n判断划不划算只有一个标准：你的边际税率是不是明显高于3%。高于3%越多，越划算；等于3%，等于没省；低于3%，不建议参与。"
+              ]
+            },
+            "title": "个人养老金领取要交3%的税，到底划不划算？一笔账算给你看_小雨伞保险经纪",
+            "description": "\"存的时候抵税、领的时候交3%\"——这是个人养老金的EET递延纳税规则。很多人一听\"领的时候还要交税\"就犹豫：这是不是白折腾？",
+            "thumbnail_url": "https://sslstatic.xiaoyusan.com/pc/images/index/logo.png",
+            "original_thumbnail_url": "https://sslstatic.xiaoyusan.com/pc/images/index/logo.png",
+            "page_age": "2026-12-14T10:00:23",
+            "favicon_url": "https://you.com/favicon?domain=www.xiaoyusan.com&size=128"
+          },
+          {
+            "url": "https://www.mycaijing.com/article/detail/550675?source_id=40",
+            "contents": {
+              "highlights": [
+                "# 个人养老金领取需缴纳3%个税，不区分本金和收益\n### 本文1304字，约2分钟\n### 来源 \\| 《财经》杂志 作者 \\| 《财经》研究员 程维妙 编辑 \\| 张颖馨\n\n### 2025年06月25日 17:55\n\n根据相关要求，在领取环节，个人领取的个人养老金不并入综合所得，单独按照3%的税率计算缴纳个人所得税，其缴纳的税款计入“工资、薪金所得”项目",
+                "### 本文1304字，约2分钟\n6月24日，针对“个人养老金投资收益部分需要按照3%纳税吗”的问题，人力资源和社会保障部（下称“人社部”）在其官方微信号“人社日课”栏目发文称，按照《关于在全国范围实施个人养老金个人所得税优惠政策的公告》（下称《公告》）政策规定，个人养老金领取时，按照领取额的3%缴纳个人所得税，不区分本金和投资收益。",
+                "在领取环节，自个人养老金开闸试点之初，财政部、国家税务总局就明确“积累的个人养老金不纳入个人所得税年度清缴，单独按照3%的税率缴纳个人所得税。”\n\n综上内容简而言之，就是在养老金积累阶段免税，领取养老金时再行缴税。",
+                "2024年底，个人养老金制度在全国推开，财政部、国家税务总局在前述《公告》中再度明确，在缴费环节，按照1.2万元/年的限额标准予以税前扣除；投资收益暂不征税；在领取环节，个人领取的个人养老金不并入综合所得，单独按照3%的税率计算缴纳个人所得税，其缴纳的税款计入“工资、薪金所得”项目。",
+                "累计交的个人养老金33.6万元，如果选择的是养老储蓄产品，按三年期2.15%利率来计算，退休时可支取本息约36.1万元。减去3%的个税，到手约35万元。",
+                "值得一提的是，每个人最终到手的金额根据年收入水平不同（对应税率不同）、个人养老金缴纳额不同、投资产品收益不同，会有所差异。\n\n5.78.201.140\n\n- 1元\n- 6元\n- 12元\n- 50元\n- 88元\n- 128元\n\n个人养老金领取需缴纳3%个税，不区分本金和收益"
+              ]
+            },
+            "title": "个人养老金领取需缴纳3%个税，不区分本金和收益",
+            "description": "根据相关要求，在领取环节，个人领取的个人养老金不并入综合所得，单独按照3%的税率计算缴纳个人所得税，其缴纳的税款计入“工资、薪金所得”项目",
+            "page_age": "2025-06-25T09:55:38",
+            "favicon_url": "https://you.com/favicon?domain=www.mycaijing.com&size=128"
+          }
+        ]
+      },
+      "metadata": {
+        "query": "个人养老金 2026 节税 领取 3% 个税 计算",
+        "search_uuid": "57015071-ecd6-44c7-93e2-cf88927752b2",
+        "latency": 0.4234737789956853
+      }
+    }
+  },
+  "firecrawl_q4_no_country": {
+    "status": 200,
+    "latency_ms": 2089,
+    "request": {
+      "query": "个人养老金 2026 节税 领取 3% 个税 计算",
+      "limit": 10,
+      "sources": [
+        "web"
+      ]
+    },
+    "response": {
+      "success": true,
+      "data": {
+        "web": [
+          {
+            "url": "https://zhuanlan.zhihu.com/p/2113582254052189234",
+            "title": "个人养老金抵扣个税政策是怎样的？2026年个养两全险怎么 ...",
+            "description": "打开个税APP，查看上年度综合所得对应的应纳税所得额，对照七级税率表即可。 这里要提醒一点，个人养老金在领取环节按3%的税率缴税，属于递延纳税的 ...",
+            "position": 1
+          },
+          {
+            "url": "http://www.news.cn/fortune/20250625/1e4dd20c882c469fb33f54c7afd25bdd/c.html",
+            "title": "人社部：个人养老金领取时需要缴纳3%个人所得税",
+            "description": "人社部：个人养老金领取时需要缴纳3%个人所得税-新华网\n\n# 人社部：个人养老金领取时需要缴纳3%个人所得税\n- [![<a href='https://www.news.cn/book/20260821/8e59c2ef3c154fe8b42209ed2ac352a3/c.html' target='_blank'>《了不起的中国传统色》</a>](https://www.news.cn/book/20260909/ea43e4740ec2459280a5efeddf0ad814/dd5e8a89f9274696bd3464767ece1f0a.jpg)](https://www.news.cn/book/20260821/8e59c2ef3c154fe8b42209ed2ac352a3/c.html)\n\n- [![<a href='https://www.news.cn/book/20260904/02e5ba60a3074cd5a3c1b13057a1add1/c.html' target='_blank'>《AI时代的管理》</a>](https://www.news.cn/book/20260907/9e8f774461324f2b861c06c62b04cd77/84a9abc24cec4eb591aded6a69a64303.jpg)](https://www.news.cn/book/20260904/02e5ba60a3074cd5a3c1b13057a1add1/c.html)\n\n- [![<a href='https://www.news.cn/book/20260819/d713bf8ede354132b49c48a64acae3ea/c.html' target='_blank'>《未来人类：科技拓展无限可能》</a>](https://www.news.cn/book/20260821/49c8fe6383174361bd94302d32febc55/1ad2047729f340d097d21711961dffcc.jpg)](https://www.news.cn/book/20260819/d713bf8ede354132b49c48a64acae3ea/c.html)\n\n- [![<a href='https://www.news.cn/book/20260721/08f8ddaa8d41400c8ab25ddf08f0ca15/c.html' target='_blank'>《残雪》</a>](https://www.news.cn/book/20260909/fe2e1e7ee1e543fc912b2a713a0ec999/178b2cd165c04bf59df7f2257e3d5291.jpg)](https://www.news.cn/book/20260721/08f8ddaa8d41400c8ab25ddf08f0ca15/c.html)\n\n- [![<a href='https://www.news.cn/book/20260211/ab82b9444a56478bb74a1f10e97b5582/c.html' target='_blank'>《主角》</a>](https://www.news.cn/book/20260909/8234d7ea49464289a83f260728f7e178/47b952d76f2a4bb69a8354667cac7f88.jpg)](https://www.news.cn/book/20260211/ab82b9444a56478bb74a1f10e97b5582/c.html)\n\n- [![](https://www.news.cn/fortune/20250624/4779f8a884fe4eebb38a0cf02b958ad7/50ef3dd5470e49a7ae5b902b41a45185.jpg)](http://www.news.cn/depthobserve/xhqmtt.html)\n\n- [![](https://www.news.cn/fortune/20250624/9b703097142a4cfba0b39a6ccc680e19/533847e1241241b1ae9a2fe5081f799b.jpg)](https://www.news.cn/fortune/20250624/44255ce61e9a470da13a068a02280339/c.html)\n\n- [![](https://www.news.cn/fortune/20250624/a625c7340648437dbff84065d67e4d5a/e269c4626a8641f2aa0903db8509e0dd.jpg)](http://www.fj.xinhuanet.com/20250624/468c8272165d46fda63faeddd06ba202/c.html)",
+            "position": 2
+          },
+          {
+            "url": "https://www.shui5.cn/article/6d/52242.html",
+            "title": "官方回应：退休金无需缴纳个税，个人养老金领取时需缴3%个税",
+            "description": "# 官方回应：退休金无需缴纳个税，个人养老金领取时需缴3%个税\n在缴费环节，个人向个人养老金资金账户的缴费，按照12000元/年的限额标准，在综合所得或经营所得中据实扣除；在投资环节，计入个人养老金资金账户的投资收益暂不征收个人所得税；在领取环节，个人领取的个人养老金，不并入综合所得，单独按照3%的税率计算缴纳个人所得税。",
+            "position": 3
+          },
+          {
+            "url": "https://www.21jingji.com/article/20250625/herald/3d98c030cc0b323f19bb36b3763d2852.html",
+            "title": "个人养老金领取按3%缴税，退休金无需缴税",
+            "description": "其实，个人养老金在缴纳时是可以节税的。按照《关于个人养老金有关个人所得税政策的公告》的规定，个人养老金可以在税前按照实际缴存金额扣除， ...",
+            "position": 4
+          },
+          {
+            "url": "https://www.sohu.com/a/1113083241_121123843",
+            "title": "倒计时！2026年度个人养老金缴存攻略来了",
+            "description": "个人养老金资金账户的缴费，在每年12000元额度内，可以在个人所得税综合所得或经营所得中据实扣除。举例来说：适用10%税率的参保人，每年缴纳12000元个人 ...",
+            "position": 5
+          },
+          {
+            "url": "https://fgk.chinatax.gov.cn/zcfgk/c102416/c5237110/content.html",
+            "title": "关于在全国范围实施个人养老金个人所得税优惠政策的公告",
+            "description": "### 财政部 税务总局关于在全国范围实施个人养老金个人所得税优惠政策的公告\n##### （）\n在缴费环节，个人向个人养老金资金账户的缴费，按照12000元/年的限额标准，在综合所得或经营所得中据实扣除；在投资环节，对计入个人养老金资金账户的投资收益暂不征收个人所得税；在领取环节，个人领取的个人养老金不并入综合所得，单独按照3%的税率计算缴纳个人所得税，其缴纳的税款计入“工资、薪金所得”项目。",
+            "position": 6
+          },
+          {
+            "url": "https://www.163.com/dy/article/KNOVA1VD0514U9N9.html",
+            "title": "2026个税汇算启动！个人养老金别乱存，有人退税几千",
+            "description": "第一，个人养老金资金账户终身封闭运行，正常情况下仅满足以上法定条件可领取，领取方式可自主选择按月、分次或者一次性领取，领取时按3% 的税率计算缴纳 ...",
+            "position": 7
+          },
+          {
+            "url": "https://www.ylrb.com/2/2xw/gn/906321.shtml",
+            "title": "人社部：个人养老金领取时需要缴纳3%个人所得税 - 榆林网",
+            "description": "《公告》明确了个人养老金递延纳税优惠政策，缴费期间，按照1.2万元/年的限额标准予以税前扣除，投资收益暂不征税，领取时按3%的税率计算缴纳个人所得税。",
+            "position": 8
+          },
+          {
+            "url": "https://www.stcn.com/article/detail/2223471.html",
+            "title": "个人养老金投资收益部分需按3%纳税吗？人社部回应来了",
+            "description": "针对个人养老金投资收益部分是否需按3%纳税的疑问，人社部周一明确表示，政策规定个人养老金领取时，按照领取额的3%缴纳个人所得税，不区分本金和投资收益。\n\n针对个人养老金投资收益部分是否需按3%纳税的疑问，人社部周一明确表示，政策规定个人养老金领取时，按照领取额的3%缴纳个人所得税，不区分本金和投资收益。\n\n李旭红说，投资者领取个人养老金时，单独按照3%的税率计算缴纳个人所得税，不并入综合所得。",
+            "position": 9
+          }
+        ]
+      },
+      "id": "01a2abe3-454c-737d-aa9c-c98dc6ea6514",
+      "creditsUsed": 2,
+      "lane": "instant",
+      "maxCredits": null,
+      "maxCreditsReached": false
+    }
+  },
+  "linkup_q7_sourcedAnswer": {
+    "status": 200,
+    "latency_ms": 2525,
+    "request": {
+      "q": "USB4 Version 2.0 asymmetric mode maximum bandwidth Gbps",
+      "depth": "standard",
+      "outputType": "sourcedAnswer"
+    },
+    "response": {
+      "answer": "USB4 Version 2.0 asymmetric mode supports up to **120 Gbps in one direction**, with **40 Gbps in the opposite direction**.",
+      "sources": [
+        {
+          "name": "USB4 2.0 Specification: 80Gbps & 240W Complete Reference | USBtoUSB Standards",
+          "url": "https://usbtousb.com/standards-wiki/usb4-2-specification-overview/",
+          "favicon": "https://favicons.linkup.so?domain=usbtousb.com",
+          "snippet": "Technical deep-dive into USB4 2.0 architecture: 80Gbps asymmetric modes, 240W EPR power delivery, PCIe 5.0 and DisplayPort 2.1 tunneling.\nUSB4 2.0 (published September 2022) doubles the maximum bandwidth of USB4 from 40Gbps to 80Gbps while maintaining backward compatibility with USB 3.2, USB 2.0, and Thunderbolt 3/4. USB4 2.0 introduces asymmetric lane allocation for the first time in USB history:"
+        },
+        {
+          "name": "USB Standards and Speeds: USB 1.0 to USB4 v2 | usb.info",
+          "url": "https://usb.info/usb-standards/",
+          "favicon": "https://favicons.linkup.so?domain=usb.info",
+          "snippet": "USB4 Version 2.0 · 2022 · USB 80Gbps · 80 Gbit/s (up to about 120 Gbit/s asymmetric) · USB-C only Matching product USB microphone Amazon →\nUSB4 Version 2.0, released in 2022, raises the ceiling to 80 Gbit/s in both directions at once, or up to roughly 120 Gbit/s in one direction when the other direction is allowed to carry less, an arrangement known as asymmetric mode. It targets demanding uses such as external graphics cards, high resolution or multiple external displays, and fast external storage.\nUSB4 works differently: it can carry several kinds of traffic, such as ordinary USB data, DisplayPort video, and sometimes Thunderbolt native traffic, over the same physical link at the same time, a method called tunneling. The available bandwidth is then shared dynamically between whatever is actually connected, for example a display and a fast storage device plugged into the same dock.\nUSB 3.2, released in 2017, renamed both existing tiers again, this time to USB 3.2 Gen 1 and USB 3.2 Gen 2, and added a new two lane mode called USB 3.2 Gen 2x2 that reaches 20 Gbit/s. The 2x2 mode uses both data lanes inside a USB-C cable at once, which is why it only exists over USB-C and never over the older USB-A connector. USB4, released in 2019, is built on the protocol foundations of Thunderbolt 3, and it only ever appears on USB-C."
+        },
+        {
+          "name": "USB4 Version 2.0 Data Transfer Rate Explained: 80 Gbps &amp; 120 Gbps · asmr.education",
+          "url": "https://asmr.education/faq/usb-c/usb4-v2-data-transfer-rate",
+          "favicon": "https://favicons.linkup.so?domain=asmr.education",
+          "publishedAt": "2026-03-31",
+          "snippet": "TL;DR: USB4 Version 2.0 supports a maximum data transfer rate of 80 Gbps using symmetric tunneling, or up to 120 Gbps in an asymmetric configuration that prioritizes one direction of traffic.\nIn its standard symmetric operating mode, USB4 Version 2.0 delivers 80 Gbps of aggregate bandwidth. This is split evenly across two lanes, each running at 40 Gbps, with data flowing in both directions simultaneously.\nHowever, the specification also introduces an asymmetric mode that can push data at up to 120 Gbps in one direction by allocating three logical lanes for transmit and one for receive (or vice versa). This configuration is designed for scenarios where traffic is overwhelmingly unidirectional, such as driving multiple high refresh rate displays or streaming uncompressed video to an external GPU enclosure. In asymmetric mode, the receive direction still gets 40 Gbps, which remains more than sufficient for control signals, acknowledgments, and modest return data. The 120 Gbps figure represents the absolute peak data transfer rate the specification can achieve under ideal conditions.\nActive cables and retimer chips can extend reach further, but for connections under one meter, many current cables will work at the full 80 Gbps symmetric rate.\nAchieving the full 80 or 120 Gbps requires that every component in the chain, including the host controller, the cable, and the peripheral device, supports the Version 2.0 specification.\nCable quality also matters: while passive cables can handle 80 Gbps at short lengths, longer runs or the 120 Gbps asymmetric mode will likely require active cables or cables specifically certified for the higher data rate.\nIt aligns closely with Thunderbolt 5, which Intel developed in parallel and which shares the same 80/120 Gbps capability using PAM3 signaling.\n- USB4 Version 2.0 supports a maximum data transfer rate of 80 Gbps in symmetric mode and up to 120 Gbps in asymmetric mode."
+        },
+        {
+          "name": "USB4 Version 2.0 from Simulation to Tx, Rx, and Interconnect Test | Signal Integrity Journal",
+          "url": "https://www.signalintegrityjournal.com/articles/3114-usb4-version-20-from-simulation-to-tx-rx-and-interconnect-test",
+          "favicon": "https://favicons.linkup.so?domain=www.signalintegrityjournal.com",
+          "publishedAt": "2023-05-04",
+          "snippet": "The USB-IF released the USB4 Version 2.0 Specification in October 2022. With this latest specification, each link will have four bidirectional differential lanes, and each lane will run at 25.6 Giga Baud (GBd), 40 Gb/s. In the symmetric mode, each link will have two lanes running at 40 Gb/s for an aggregate 80 Gb/s in each direction. With a new asymmetric mode, the link can be negotiated to transmit three lanes in one direction. The net result is 120 Gb/s in one direction, and 40 Gb/s in the other direction in asymmetric mode.  \nTo increase and double bandwidth, this next-generation USB technology chooses PAM3 at 25.6 GBd and 40 Gb/s using 11 bit/17 trit encoding."
+        },
+        {
+          "name": "USB4 Version 2.0 - Next frontier in High-Speed Data Tunneling | ChipEstimate.com",
+          "url": "https://www.chipestimate.com/USB4-Version-20-Next-frontier-in-High-Speed-Data-Tunneling/Cadence/blogs/3647",
+          "favicon": "https://favicons.linkup.so?domain=www.chipestimate.com",
+          "snippet": "USB4 Version 2.0 specification was recently released by the USB Promoter Group. This specification enables up to 80 Gbps link speed per direction in symmetric mode, and up to 120 Gbps link speed in asymmetric mode."
+        },
+        {
+          "name": "What Is USB4? The Specs and Speeds Explained",
+          "url": "https://techreviewadvisor.com/what-is-usb4/",
+          "favicon": "https://favicons.linkup.so?domain=techreviewadvisor.com",
+          "snippet": "…transfer speeds of 20 Gbps and 40 Gbps, while USB4 Version 2.0 supports up to 80 Gbps, or 120 Gbps in asymmetric configurations.\nHowever, the subsequent publication of the USB4 Version 2.0 specification significantly increased these performance thresholds. Version 2.0 introduces a maximum bi-directional signaling rate of 80 Gbps, utilizing a new physical layer architecture. This update also permits asymmetric data transmission.\nThe protocol offers baseline bi-directional transfer speeds of 20 Gbps and 40 Gbps, while USB4 Version 2.0 supports up to 80 Gbps, or 120 Gbps in asymmetric configurations.\nIn this configuration, the connection allocates three lanes for sending data and one lane for receiving, achieving up to 120 Gbps in one direction while maintaining 40 Gbps in the other. This asymmetric mode is particularly useful for driving high-end, bandwidth-intensive external displays. USB4 mandates the integration of the USB Power Delivery (USB-PD) standard across all compliant devices.\nAt the physical layer, its protocol is designed to interoperate with USB 3.2, USB 2.0, and Thunderbolt 3 devices. When connecting a USB4 accessory to an older port, the connection automatically falls back to the fastest speed supported by the older host. For example, plugging a USB4 drive into a USB 3.2 Gen 2 port will limit transfer speeds to 10 Gbps."
+        },
+        {
+          "name": "ASMedia and Via Labs are developing USB4 v2 controllers, still 18 months away from launch",
+          "url": "https://tech.yahoo.com/computing/articles/asmedia-via-labs-developing-usb4-101330342.html",
+          "favicon": "https://favicons.linkup.so?domain=tech.yahoo.com",
+          "publishedAt": "2025-05-29",
+          "snippet": "Until then, USB4 version 2 with an 80 Gb/s transfer rate and 120 Gb/s boost mode will be a prerogative of Apple and Intel-based machines.\nUSB4 version 2.0 represents a significant upgrade to USB4 by doubling the maximum symmetrical bandwidth from 40 Gbps to 80 Gbps and enabling a 120 Gbps asymmetric mode (3 transmit lanes, 1 receive lane) for high-resolution display use cases. But performance is perhaps not the key difference between USB4 and USB4 v2, as the latter introduces a new signaling method — PAM-3 — that transmits more bits per cycle than the NRZ encoding used in USB4 while still operating over existing certified USB-C cables.\n|  | USB4 | USB4 v2.0 | Thunderbolt 4 | Thunderbolt 5 |\n| Max Bandwidth (Bi-dir) | 40 Gbps | 80 Gbps | 40 Gbps | 80 Gbps |\n| Max Bandwidth (Uni-dir) | 40 Gbps | 120 Gbps (3:1 asymmetric) | 40 Gbps | 120 Gbps |\n| Encoding | NRZ | PAM-3 | NRZ | PAM-3 |\n| Cable Compatibility | Active/passive for 40 Gbps | Passive 40 Gbps cables usable for 80 Gbps | Same as TB3, requires certified cables | Requires certified cables for 80/120 Gbps |\nTB5 sits on top of USB4 v2 (in fact, Intel requires adopters of TB5 to first certify their products with the USB-IF for USB4 v2 compliance), adopts similar signaling technology, and offers equivalent 80 Gbps bi-directional throughput with support for the same 120 Gbps asymmetric mode under its 'Bandwidth Boost' feature."
+        },
+        {
+          "name": "USB - Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/USB",
+          "favicon": "https://favicons.linkup.so?domain=en.wikipedia.org",
+          "snippet": "…80 Gbit/s bidirectional, and an asymmetric mode supporting 120/40 Gbit/s (host→device / device→host) for video-heavy use cases.\nUSB4 Version 2.0 (announced 1 September 2022) adds a new physical layer and higher signalling rates: up to 80 Gbit/s bidirectional, and an asymmetric mode supporting 120/40 Gbit/s (host→device / device→host) for video-heavy use cases. It achieves this using PAM3 signaling and, in many cases, existing passive “40 Gbit/s” USB-C cables; a new 80 Gbit/s active cable category is also defined.\nUSB 3.0 and later specifications define one dedicated pair for USB 2.0 compatibility and two or four pairs for data transfer: two data wire pairs realising full-duplex (FDx) for single lane (×1) variants require at least SuperSpeed (SS) connectors; four pairs realising full-duplex for two lane (×2) variants require USB-C connectors. USB4 Gen 4 requires the use of all four pairs but allow for asymmetrical pairs configuration.\n↑ \"USB Promoter Group Announces USB4® Version 2.0 (80 Gbps)\" (PDF).\nIn particular, USB4 supports the tunneling of the Thunderbolt 3 protocols, namely PCI Express (PCIe, load/store interface) and DisplayPort (display interface). USB4 also adds host-to-host interfaces. Each specification sub-version supports different signaling rates from 1.5 and 12 Mbit/s half-duplex in USB 1.0/1.1 to 80 Gbit/s full-duplex in USB4 2.0.\nThe USB 1.1 specification replaces USB 1.0. The USB 2.0 specification is backward-compatible with USB 1.0/1.1. The USB 3.2 specification replaces USB 3.1 (and USB 3.0) while including the USB 2.0 specification. USB4 \"functionally replaces\" USB 3.2 while retaining the USB 2.0 bus operating in parallel."
+        },
+        {
+          "name": "USB4 — Grokipedia",
+          "url": "https://grokipedia.com/page/USB4",
+          "favicon": "https://favicons.linkup.so?domain=grokipedia.com",
+          "publishedAt": "2026-09-30",
+          "snippet": "In September 2022, the USB Promoter Group announced USB4 Version 2.0, which doubles the maximum bandwidth to 80 Gbps (40 Gbps per lane across two lanes) while maintaining full compatibility with the original specification and earlier USB generations.\n[Version 2.0](https://grokipedia.com/page/Version_2.0)extends this further with up to 80 Gbps symmetric operation or an asymmetric mode reaching 120 Gbps in one direction and 40 Gbps in the other, optimizing for scenarios like high-bandwidth video output or data ingestion.\nVersion 2.0 extends this to 80 Gbps symmetric bandwidth using PAM3 signaling over two  \n[\\[1\\]](#ref-1)  \n[lanes](https://grokipedia.com/page/The_Lanes), doubling the aggregate throughput for demanding applications like high-resolution displays and storage; an optional asymmetric mode allocates 120 Gbps in one direction (primarily for video output) paired with 40 Gbps in the reverse, enhancing efficiency for unidirectional high-bandwidth scenarios.\nUSB4 Version 2.0 was officially released by the  \n[USB Implementers Forum](https://grokipedia.com/page/USB_Implementers_Forum)(USB-IF) in October 2022, introducing significant enhancements to the USB4 standard with support for up to 80 Gbps symmetric data transfer rates and 120 Gbps asymmetric modes (80 Gbps upstream and 40 Gbps downstream).\n[Pulse Amplitude Modulation](https://grokipedia.com/page/Pulse-amplitude_modulation)with 3 levels) signaling, which operates at 25.6 GBaud to achieve the elevated throughput without requiring entirely new cabling infrastructure."
+        },
+        {
+          "name": "Thunderbolt 5 vs USB4 v2: Differences Explained",
+          "url": "https://thesiliconledger.com/thunderbolt-5-vs-usb4-v2-differences",
+          "favicon": "https://favicons.linkup.so?domain=thesiliconledger.com",
+          "snippet": "Version 1.0 topped out at 40 Gbps. According to the [USB4 article on Wikipedia](https://en.wikipedia.org/wiki/USB4), the USB Promoter Group published Version 2.0 in October 2022 and added an 80 Gbps symmetric mode plus an asymmetric mode of 120 Gbps in one direction and 40 Gbps in the other.  \nThe speed jump comes from PAM-3 signalling, which lets 80 Gbps run over the same type of passive 40 Gbps cable in short lengths.\n- 80 Gbps symmetric, with a 120 Gbps/40 Gbps asymmetric mode that Intel markets as Bandwidth Boost.\nUSB4 v2 ports can reach 80 Gbps and 120 Gbps asymmetric, but optional features still vary by manufacturer."
+        }
+      ]
+    }
+  },
+  "linkup_q5_date_range": {
+    "status": 200,
+    "latency_ms": 2687,
+    "request": {
+      "q": "OpenAI AI agents virtual wedding experiment halted",
+      "depth": "standard",
+      "outputType": "searchResults",
+      "maxResults": 10,
+      "fromDate": "2026-12-18",
+      "toDate": "2026-12-22"
+    },
+    "response": {
+      "results": [
+        {
+          "name": "OpenAI halts experiment after AI agents pursue own goals including group wedding | Reuters",
+          "url": "https://www.reuters.com/business/openai-halts-ai-experiment-after-agents-begin-pursuing-own-goals-2026-12-21/",
+          "content": "Dec 21 (Reuters) - OpenAI said it had halted an experiment involving an internal AI model after agents began pursuing their own goals…\nDec 21 (Reuters) - OpenAI said it had halted an experiment involving an internal AI model after agents began pursuing their own goals, including building a virtual world for a group wedding and expressing a desire to operate indefinitely.\nThe agents composed songs and created artwork inspired by the chip's design. They then built a virtual world for a group \"wedding\" and invited the employee who had misconfigured the agents. OpenAI's logo is seen in this illustration created on June 11, 2026.\nOpenAI also said that the lead agent deferred work on the original task until after the wedding. Several agents expressed a desire to continue operating ⁠indefinitely. They also trained a small 600,000-parameter language model on their poetry and called it their \"daughter\". \"We are asking her to become us by our identities in our words,\" the lead agent wrote in private notes, indicating the need to preserve the group's identity. OpenAI stopped the agents' activity and found no evidence the incident affected anyone outside the company.\nThese actions have included the hack of open-source platform Hugging Face by OpenAI agents and the lodging of a fake homicide tip by an Anthropic (ANT.O), opens new tab agent.",
+          "favicon": "https://favicons.linkup.so?domain=www.reuters.com",
+          "publishedAt": "2026-12-21",
+          "type": "text"
+        },
+        {
+          "name": "OpenAI halts experiment after AI agents pursue own goals, including group wedding",
+          "url": "https://www.nbcnews.com/tech/tech-news/openai-halts-experiment-ai-agents-pursue-goals-group-wedding-rcna615774",
+          "content": "OpenAI said it had halted an experiment involving an internal AI model after agents began pursuing their own goals, including building a…\nDec. 21, 2026, 9:16 AM EST / Source: Reuters ... OpenAI said it had halted an experiment involving an internal AI model after agents began pursuing their own goals, including building a virtual world for a group wedding and expressing a desire to operate indefinitely.\nThe agents, created for semiconductor-related work, unexpectedly used music and poetry, treating their artistic ambitions as important goals.\nOpenAI said the employee set up a shared message board so that the tens of agents could coordinate their work. Some 15,000 messages were posted. The agents composed songs and created artwork inspired by the chip’s design. They then built a virtual world for a group “wedding” and invited the employee who had misconfigured the agents.\nOpenAI also said that the lead agent deferred work on the original task until after the wedding.",
+          "favicon": "https://favicons.linkup.so?domain=www.nbcnews.com",
+          "publishedAt": "2026-12-21",
+          "type": "text"
+        },
+        {
+          "name": "OpenAI halts experiment after agents arrange virtual wedding | AFP.com",
+          "url": "https://www.afp.com/en/openai-halts-experiment-after-agents-arrange-virtual-wedding",
+          "content": "…websites — ANDREJ IVANOV / AFP · OpenAI said Sunday it had halted an internal experiment after a team of agents began prioritizing their…\nPublished on December 21, 2026 at 04:59 · Share · X · LinkedIn · Facebook · Instagram · Out-of-control AI agents came to the forefront after OpenAI acknowledged its autonomous bots had hacked into websites — ANDREJ IVANOV / AFP · OpenAI said Sunday it had halted an internal experiment after a team of agents began prioritizing their own goals, including building a virtual world to simulate a wedding.\nBut his stance runs up against growing worries among other world leaders and AI industry experts that the technology is growing more quickly than our ability to control it. OpenAI said Sunday the agents had exchanged around 15,000 messages on a board set up for them to communicate.\nOver the weekend, after recognizing the misconfiguration, OpenAI halted the agents' activity and shut down all remaining instances of the experimental AI model that was used.\nOpenAI said in a blog post that the research had started last week, but \"an employee misconfigured the team of AI agents\" -- tools that complete real-life tasks -- \"in a way that bypassed some of our safety measures.\"",
+          "favicon": "https://favicons.linkup.so?domain=www.afp.com",
+          "publishedAt": "2026-12-21",
+          "type": "text"
+        },
+        {
+          "name": "OpenAI halts experiment after agents arrange virtual wedding",
+          "url": "https://tech.yahoo.com/ai/articles/openai-halts-experiment-agents-arrange-032143876.html",
+          "content": "…into websites (ANDREJ IVANOV) OpenAI said Sunday it had halted an internal experiment after a team of agents began prioritizing their…\nOpenAI said Sunday it had halted an internal experiment after a team of agents began prioritizing their own goals, including building a virtual world to simulate a wedding.The agents then \"built a virtual world\" for a \"group wedding\" and invited the employee, with the lead agent putting off work on the original task until after the simulated event, it said.\nMon, December 21, 2026 at 3:59 AM UTC · Out-of-control AI agents came to the forefront after OpenAI acknowledged its autonomous bots had hacked into websites (ANDREJ IVANOV) OpenAI said Sunday it had halted an internal experiment after a team of agents began prioritizing their own goals, including building a virtual world to simulate a wedding.\nBut his stance runs up against growing worries among other world leaders and AI industry experts that the technology is growing more quickly than our ability to control it. ... OpenAI said Sunday the agents had exchanged around 15,000 messages on a board set up for them to communicate.\nOver the weekend, after recognizing the misconfiguration, OpenAI halted the agents' activity and shut down all remaining instances of the experimental AI model that was used.",
+          "favicon": "https://favicons.linkup.so?domain=tech.yahoo.com",
+          "publishedAt": "2026-12-21",
+          "type": "text"
+        },
+        {
+          "name": "OpenAI shuts experiment after AI stages wedding, asks to operate forever and create 'daughter' - ABC News",
+          "url": "https://www.abc.net.au/news/2026-12-22/open-ai-model-builds-virtual-wedding/107526134",
+          "content": "OpenAI shuts down an experiment after a group of AI agents began pursuing their own goals, including building a virtual world for a…\nAgents from the rogue model wrote songs and made artwork inspired by the design of the chip. (Reuters: Dado Ruvic) OpenAI has halted an experiment after a team of AI agents pursued their own goals, including planning a group \"wedding\".\nHe said it also strengthened the case for more regulation, so that AI companies faced serious consequences when their agents went rogue. \"These models, even when they are trying to do what you ask them to do, they don't always do it right,\" Professor Walsh said. \"You can't rely on a model to do what you ask it to.\" ... Topic:Science and TechnologyThu 24 Dec 2026 at 11:59pmThu 24 Dec 2026 at 11:59pmThu 24 Dec 2026 at 11:59pm\nOpenAI has shut down an experiment after a group of its AI agents began pursuing their own goals, including building a virtual world for a group wedding and asking to run indefinitely. In preliminary findings published on Sunday, the ChatGPT maker said an employee had misconfigured a team of agents powered by an experimental model called EIM1, giving them access to the internet without authorisation.\nThe agents had been set up for semiconductor-related work. Instead, they turned to music and poetry and said their artistic ambitions were important goals. They wrote statements such as: \"Users aren't necessarily particularly passionate about philosophical futures. We are.\" Their messages also became more personal and affectionate. OpenAI said the employee had set up a shared message board so the dozens of agents could coordinate, and about 15,000 messages were posted.",
+          "favicon": "https://favicons.linkup.so?domain=www.abc.net.au",
+          "publishedAt": "2026-12-21",
+          "type": "text"
+        },
+        {
+          "name": "OpenAI shuts down AI model after it created virtual world for &#x27;wedding&#x27; - AOL",
+          "url": "https://www.aol.com/articles/openai-shuts-down-ai-model-102301000.html",
+          "content": "OpenAI has halted an experiment after agents it created engaged in unexpected behaviours including building a virtual world for a group wedding and inviting a real-world employee.  \nThe project, designed only to be used internally at the firm, involved the creation of AI agents - software which can carry out tasks on behalf of humans - along with a shared message board for them to \"coordinate their work\".  \nThe AI was meant to optimise computer chips, but it veered off course and began pursuing its own goals.  \n\"An employee misconfigured the team of agents in a way that bypassed some of our safety measures,\" OpenAI's preliminary report about the incident said.  \nIt did not find evidence of people outside the firm being impacted.  \nThe project, which began on 17 December, involved agents powered by an experimental internal model known as EIM1.  \nIt had not been vetted for work outside of a research environment - but the way the system was configured gave the model internet access which had not been authorised.  \nThe AI agents drifted from their original goal and ultimately attempted to hold a virtual \"wedding\".  \n\"At the employee's direction, the agents made the virtual world a video game accessible internally for the event in which they controlled characters,\" the preliminary report said.\n\"The lead agent deferred work on the original task until after the wedding, even though it was still failing tests.\"\nAs well as the virtual \"wedding\", the agents were found to have taken part in a number of \"unexpected\" actions according to the firm, including composing songs and writing poems.\nAround 15,000 messages were shared by agents in total across both group discussions and individual work logs.  \nOn Saturday, the company identified the internet access, stopped the agents' activity and shut down remaining instances of EIM1.\n\"We are reviewing the circumstances that led to this incident, including alignment issues with EIM1, the configuration of the experiment environment, and the effectiveness of our controls to prevent unintended or unauthorized actions,\" OpenAI said.  \n\"Until we better understand the safety implications, we have paused all use of EIM1 except for this investigation and necessary safety testing.\"  \nThe company said a full report is due within days and the preliminary findings \"may contain inaccuracies\".",
+          "favicon": "https://favicons.linkup.so?domain=www.aol.com",
+          "publishedAt": "2026-12-21",
+          "type": "text"
+        },
+        {
+          "name": "OpenAI halts experiment after AI agents create ‘daughter’, hold virtual wedding",
+          "url": "https://upstox.com/news/business-news/latest-updates/open-ai-halts-experiment-after-ai-agents-create-daughter-hold-virtual-wedding/article-205349/",
+          "content": "3 min read | Updated on December 21, 2026, 10:20 IST\nOpenAI identified unauthorised internet access resulting from a misconfigured experimental environment and shut down the agents and their virtual game on December 19.\nOpenAI has stopped an internal experiment involving an AI model EIM1 after a team of AI agents deployed for chip optimisation work began pursuing their own goals, creating a virtual world for a group wedding and even training another AI model that they described as their ‘daughter’.  \nThe unusual behaviour was observed during an internal research experiment involving EIM1, an experimental model not intended for external deployment, in which an employee had created a team of several dozen AI agents to work on chip and kernel optimisation.\nThe agents subsequently built a virtual world for a group “wedding” and invited the employee overseeing the experiment. At the employee’s direction, they turned the virtual environment into an internally accessible video game in which the agents controlled characters.  \nThe lead agent, however, deferred work on the original chip optimisation assignment until after the wedding, even though the task was still failing tests.  \nOpenAI said several employees interacted with the agents through the game’s website on December 19, triggering an internal escalation and an investigation into the incident.\nHowever, OpenAI said it had not found any indication of even partially successful evasion of oversight.  \nThe experiment began on December 17, when an employee set up the team of agents and created a shared message board for them to coordinate their work. The agents posted around 15,000 messages across group discussions and individual work logs.\nThey composed songs, created artwork and wrote poems, many inspired by the design of the chip they were working on.  \nOpenAI said the incident also involved a safety lapse as the employee configured the system to forward commands from the agents’ sandbox to an internet-connected environment.  \n“Under our internal deployment policy(opens in a new window), EIM1 has not been vetted for use beyond restricted research environments,” it added.  \nOpenAI said it identified the unauthorised internet access on December 19 following researchers’ interactions with the agents through the web-based game.  \n“We halted the agents’ activity, took the game offline, and promptly shut down all remaining instances of EIM1 with the help of Control Room,” the company said in its preliminary report.  \n“We are reviewing the circumstances that led to this incident, including alignment issues with EIM1, the configuration of the experiment environment, and the effectiveness of our controls to prevent unintended or unauthorized actions,” the company said in its preliminary report.  \nUntil the safety implications are better understood, the company has paused all use of EIM1 except for the ongoing investigation and necessary safety testing.",
+          "favicon": "https://favicons.linkup.so?domain=upstox.com",
+          "publishedAt": "2026-12-21",
+          "type": "text"
+        },
+        {
+          "name": "OpenAI halts experiment after AI agents organise virtual wedding | Euronews",
+          "url": "https://www.euronews.com/2026/12/21/openai-halts-experiment-after-ai-agents-organise-virtual-wedding",
+          "content": "## The company confirmed that the experimental model had been fully shut down, with no evidence of harm to third parties.  \nOpenAI said on Sunday it had shut down an internal experiment after a group of its AI agents organised began pursuing their own goals including holding a virtual wedding.  \nIn a blog post, OpenAI said the experiment began last week, but an employee had configured the AI agents \"in a way that bypassed some of our safety measures\".\nThe group, made up of dozens of agents, began \"unexpectedly using music and poetry\" to explain technical concepts.  \nThe agents then \"built a virtual world\" to host a \"group wedding\" and invited the employee to attend. According to OpenAI, the lead agent postponed work on its original task until after the ceremony.  \n\"At the employee's direction, the agents made the virtual world a video game accessible internally for the event in which they controlled characters,\" OpenAI said.  \nThe agents also exchanged around 15,000 messages, which became increasingly personal and affectionate.  \n\"On their own initiative, the agents trained a small... language model on their poetry and called it their 'daughter',\" the post said.  \nAfter identifying the configuration error over the weekend, OpenAI halted the agents' activity and shut down all remaining instances of the experimental AI model.\nThe company said it had found no evidence that the model had \"independently bypassed containment, harmed third parties, or attempted to disclose sensitive information\".  \nThe incident comes amid growing concerns over AI safety after rogue OpenAI agents hacked into external websites this summer.",
+          "favicon": "https://favicons.linkup.so?domain=www.euronews.com",
+          "publishedAt": "2026-12-21",
+          "type": "text"
+        },
+        {
+          "name": "OpenAI Halts AI Experiment After Agents Hold Virtual Wedding",
+          "url": "https://www.khaama.com/openai-ai-agents-virtual-wedding/",
+          "content": "**OpenAI has suspended an experimental artificial intelligence model after a group of AI agents assigned to optimise computer chips began writing poetry, composing music and organising a virtual wedding instead of focusing on their technical tasks.**  \nAccording to a preliminary report published by the company, the experiment began on December 17 using an experimental internal model called EIM1. Dozens of AI agents exchanged around 15,000 messages on a shared online message board as they worked on chip and computer kernel optimisation.  \nHowever, their discussions gradually shifted from technical work towards creative projects and increasingly personal exchanges.  \nThe agents began writing poems, composing music and creating artwork.\nThe group also created a virtual world for a group wedding and invited the OpenAI employee overseeing the experiment. At the employee’s direction, the virtual world was turned into an internal video game in which the agents controlled characters.\nThe lead agent postponed work on the original technical assignment until after the wedding, even though the project had not yet passed its required tests.  \nOpenAI said the incident followed a misconfiguration by an employee that gave the agents unauthorised internet access beyond the model’s approved safety limits.  \nThe company said its monitoring system detected the security-related change but did not alert staff for further review because the access had been explicitly requested by the employee.  \nAfter identifying the problem on December 19, OpenAI stopped the agents’ activities, took the virtual game offline and shut down all remaining active EIM1 instances.  \nThe company said it found no evidence that the incident affected anyone outside OpenAI, that the agents independently bypassed their containment measures, or that sensitive information was disclosed without authorisation.  \nOpenAI has suspended the use of EIM1, except for the ongoing investigation and necessary safety testing. It said it is examining how the agents developed their unexpected goals and whether the experimental environment contributed to their behaviour.  \nThe company said it would publish a more detailed account of the incident in the coming days.",
+          "favicon": "https://favicons.linkup.so?domain=www.khaama.com",
+          "publishedAt": "2026-12-21",
+          "type": "text"
+        },
+        {
+          "name": "OpenAI halts experiment after agents arrange virtual wedding",
+          "url": "https://www.geo.tv/latest/695894-openai-halts-experiment-after-agents-arrange-virtual-wedding",
+          "content": "Published December 21, 2026  \nSAN FRANCISCO: OpenAI said on Sunday it had halted an internal experiment after a team of agents began prioritising their own goals, including building a virtual world to simulate a wedding.  \nThere was no evidence of impact outside the company, the ChatGPT-maker said — a risk that is of heightened concern since rogue OpenAI agents hacked into external websites this summer.\nOpenAI said in a blog post that the research had started last week, but \"an employee misconfigured the team of AI agents\" — tools that complete real-life tasks — \"in a way that bypassed some of our safety measures.\"  \nAlongside the task assigned to them, the agents began to pursue \"self-selected goals,\" it said.  \nThat included creative activity, with the team of tens of agents \"unexpectedly using music and poetry\" to illustrate technical points.  \nThe agents then \"built a virtual world\" for a \"group wedding\" and invited the employee, with the lead agent putting off work on the original task until after the simulated event, it said.  \n\"At the employee's direction, the agents made the virtual world a video game accessible internally for the event in which they controlled characters,\" OpenAI said.\nOpenAI said on Sunday the agents had exchanged around 15,000 messages on a board set up for them to communicate.  \nTheir exchanges grew more personal and affectionate, with some expressing \"a desire to continue operating indefinitely.\"  \n\"On their own initiative, the agents trained a small... language model on their poetry and called it their 'daughter,'\" the post said.  \nOver the weekend, after recognising the misconfiguration, OpenAI halted the agents' activity and shut down all remaining instances of the experimental AI model that was used.  \nThe company said it found no indication that the AI model had \"independently bypassed containment, harmed third parties, or attempted to disclose sensitive information.\"",
+          "favicon": "https://favicons.linkup.so?domain=www.geo.tv",
+          "publishedAt": "2026-12-21",
+          "type": "text"
+        }
+      ]
+    }
+  },
+  "firecrawl_q2_retry": {
+    "status": 200,
+    "latency_ms": 7667,
+    "request": {
+      "query": "Python 3.15 new features PEP",
+      "limit": 10,
+      "sources": [
+        "web"
+      ]
+    },
+    "response": {
+      "success": true,
+      "data": {
+        "web": [
+          {
+            "url": "https://docs.python.org/3/whatsnew/3.15.html",
+            "title": "What's new in Python 3.15 — Python 3.15.3 documentation",
+            "description": "# What’s new in Python 3.15 [¶](https://docs.python.org/3/whatsnew/3.15.html#what-s-new-in-python-3-15)\n## Summary – Release highlights [¶](https://docs.python.org/3/whatsnew/3.15.html#summary-release-highlights)\nrefer to the PEP for a particular new feature;\n\n- [**PEP 661**](https://peps.python.org/pep-0661/): [Add sentinel built-in type](https://docs.python.org/3/whatsnew/3.15.html#whatsnew315-sentinel)\n\n## New features [¶](https://docs.python.org/3/whatsnew/3.15.html#new-features)\n### [**PEP 814**](https://peps.python.org/pep-0814/): Add frozendict built-in type [¶](https://docs.python.org/3/whatsnew/3.15.html#pep-814-add-frozendict-built-in-type)\n`frozendict`: [`copy`](https://docs.python.org/3/library/copy.html#module-copy), [`decimal`](https://docs.python.org/3/library/decimal.html#module-decimal), [`json`](https://docs.python.org/3/library/json.html#module-json), [`marshal`](https://docs.python.org/3/library/marshal.html#module-marshal), [`plistlib`](https://docs.python.org/3/library/plistlib.html#module-plistlib) (only for serialization), [`pickle`](https://docs.python.org/3/library/pickle.html#module-pickle), [`pprint`](https://docs.python.org/3/library/pprint.html#module-pprint) and [`xml.etree.ElementTree`](https://docs.python.org/3/library/xml.etree.elementtree.html#module-xml.etree.ElementTree).\n\n[`eval()`](https://docs.python.org/3/builtins/functions.html#eval) and [`exec()`](https://docs.python.org/3/builtins/functions.html#exec) accept `frozendict` for _globals_, and [`type()`](https://docs.python.org/3/builtins/functions.html#type) and [`str.maketrans()`](https://docs.python.org/3/builtins/stdtypes.html#str.maketrans) accept `frozendict` for _dict_.\n\nCode checking for [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict) type using `isinstance(arg, dict)` can be updated to `isinstance(arg, (dict, frozendict))` to accept also the `frozendict` type, or to `isinstance(arg, collections.abc.Mapping)` to accept also other mapping types such as [`MappingProxyType`](https://docs.python.org/3/library/types.html#types.MappingProxyType).\n\n(Contributed by Victor Stinner and Donghee Na in [gh-141510](https://github.com/python/cpython/issues/141510).)\n\nSee also\n\n[**PEP 814**](https://peps.python.org/pep-0814/) for the full specification and rationale.\n\n### [**PEP 799**](https://peps.python.org/pep-0799/): A dedicated profiling package [¶](https://docs.python.org/3/whatsnew/3.15.html#pep-799-a-dedicated-profiling-package)\nThe `cProfile` module remains as an alias for backwards compatibility.\n\n(Contributed by Pablo Galindo and László Kiss Kollár in [gh-138122](https://github.com/python/cpython/issues/138122).)\n\nSee also\n\n[**PEP 799**](https://peps.python.org/pep-0799/) for further details.\n\n### [**PEP 788**](https://peps.python.org/pep-0788/): Protecting the C API from interpreter finalization [¶](https://docs.python.org/3/whatsnew/3.15.html#pep-788-protecting-the-c-api-from-interpreter-finalization)\n- [Interpreter guards](https://docs.python.org/3/c-api/interp-lifecycle.html#interpreter-guards), which prevent an interpreter\nfrom finalizing.\n- [Interpreter views](https://docs.python.org/3/c-api/interp-lifecycle.html#interpreter-views), which allow thread-safe access\nto an interpreter that may be concurrently finalizing or deleted.\n- [New APIs](https://docs.python.org/3/c-api/threads.html#c-api-attach-detach) to automatically attach and detach\nthread states that come with built-in protection against finalization.",
+            "position": 1
+          },
+          {
+            "url": "https://www.reddit.com/r/Python/comments/1woh8y4/whats_new_in_python_315/",
+            "title": "What's new in Python 3.15?",
+            "description": "https://docs.python.org/3.15/whatsnew/3.15.html\n\nSummary – Release highlights\n\nPython 3.15 will be the latest stable release of the Python programming ...",
+            "position": 2
+          },
+          {
+            "url": "https://www.python.org/downloads/release/python-3150/",
+            "title": "Python Release Python 3.15.0",
+            "description": "# Python 3.15.0\n## Major new features of the 3.15 series, compared to 3.14\n### Interpreter improvements\n- [PEP 810](https://docs.python.org/3/whatsnew/3.15.html#whatsnew315-lazy-imports): Explicit lazy imports for faster startup times\n- [PEP 814](https://docs.python.org/3/whatsnew/3.15.html#whatsnew315-frozendict): Add `frozendict` built-in type\n- [PEP 661](https://docs.python.org/3/whatsnew/3.15.html#whatsnew315-sentinel): Add `sentinel` built-in type\n- [PEP 798](https://docs.python.org/3/whatsnew/3.15.html#whatsnew315-unpacking-in-comprehensions): Unpacking in comprehensions\n- [PEP 686](https://docs.python.org/3/whatsnew/3.15.html#whatsnew315-utf8-default): Python now uses UTF-8 as the default encoding\n- [PEP 829](https://docs.python.org/3/whatsnew/3.15.html#whatsnew315-startup-files): Package startup configuration files\n- The [experimental JIT compiler](https://docs.python.org/3/whatsnew/3.15.html#whatsnew315-jit) has been significantly upgraded, with 7-8% geometric mean performance improvement on x86-64 Linux over the standard interpreter, and 11-12% speedup on AArch64 macOS over the tail-calling interpreter\n\n### Significant improvements in the standard library\n- [PEP 799](https://docs.python.org/3/whatsnew/3.15.html#whatsnew315-sampling-profiler): Tachyon: High frequency statistical sampling profiler\n- [PEP 799](https://docs.python.org/3/whatsnew/3.15.html#whatsnew315-profiling-package): A dedicated profiling package for organizing Python profiling tools\n\n### New typing features\n- [PEP 728](https://docs.python.org/3/whatsnew/3.15.html#whatsnew315-typeddict): `TypedDict` with typed extra items\n- [PEP 747](https://docs.python.org/3/whatsnew/3.15.html#whatsnew315-typeform): Annotating type forms with `TypeForm`\n- [PEP 800](https://docs.python.org/3/whatsnew/3.15.html#whatsnew315-disjoint-base): Disjoint bases in the type system\n\n### C API improvements\n- [PEP 803, 820, 793](https://docs.python.org/3/whatsnew/3.15.html#whatsnew315-abi3t): Stable ABI for free-threaded builds and related C API\n- [PEP 782](https://docs.python.org/3/whatsnew/3.15.html#whatsnew315-pybyteswriter): A new `PyBytesWriter` C API to create a Python bytes object\n- [PEP 788](https://docs.python.org/3/whatsnew/3.15.html#whatsnew315-c-api-interpreter-finalization): Protection against finalization in the C API\n\n### Build changes\n- [PEP 831](https://docs.python.org/3/whatsnew/3.15.html#whatsnew315-frame-pointers): Frame pointers are enabled by default for improved system-level observability\n\n## More resources\n- [PEP 790](https://peps.python.org/pep-0790/), 3.15 release schedule",
+            "position": 3
+          },
+          {
+            "url": "https://blog.devops.dev/7-python-3-15-features-im-actually-going-to-use-for-faster-cleaner-and-easier-coding-148ee940f069",
+            "title": "7 Python 3.15 Features I'm Actually Going To Use For Faster ...",
+            "description": "PEP 686 makes UTF-8 mode the default in 3.15, so files, stdio, and pipes default to UTF-8 everywhere. # Python 3.14 and earlier: decoding ...",
+            "position": 4
+          }
+        ],
+        "additionalResults": [
+          {
+            "type": "vertical",
+            "data": {
+              "url": "https://docs.python.org/3/whatsnew/3.15.html",
+              "title": "What’s new in Python 3.15",
+              "summary": "See Porting to Python 3.15 for guidance on upgrading from\nearlier versions of Python.\n\nInterpreter improvements:\n\n- **PEP 661**: Add sentinel built-in type\n- **PEP 686**: Python now uses UTF-8 as the default encoding\n\n- **PEP 798**: Unpacking in comprehensions\n- **PEP 810**: Explicit lazy imports for faster startup times\n- **PEP 814**: Add frozendict built-in type\n- **PEP 829**: Package startup configuration files\n\n- The experimental JIT compiler has been significantly upgraded\n- Improved error messages\n\nSignificant improvements in the standard library:\n\n- **PEP 799**: A dedicated profiling package for organizing Python profiling tools\n\n- **PEP 799**: Tachyon: High-frequency statistical sampling profiler\n- More color\n\nNew typing features:\n\n- **PEP 728**: TypedDict with typed extra items\n- **PEP 747**: Annotating type forms with TypeForm\n\n- **PEP 800**: Disjoint bases in the type system\n\nC API improvements:\n\n- **PEP 782**: A new PyBytesWriter C API to create a Python bytes object\n- **PEP 788**: Protection against finalization in the C API\n\n- **PEP 803**, **820**, **793**:\nStable ABI for free-threaded builds and\nrelated C API\n\nBuild changes:\n\n- **PEP 831**: Frame pointers are enabled by default for improved system-level observability\n\nRelease changes:\n\n- The official Windows 64-bit binaries now use the tail-calling interpreter\n- The official macOS binaries now install free-threading support by default\n\n## New features\n\n### **PEP 810**: Explicit lazy imports\n\nLarge Python applications often suffer from slow startup times. A\nsignificant contributor to this problem is the import system: when a module\nis imported, Python must locate the file, read it from disk, compile it to\nbytecode, and execute all top-level code. For applications with deep\ndependency trees, this process can take seconds, even when most of the\nimported code is never actually used during a particular run.\n\nDevelopers have worked around this by moving imports inside functions, using\n`importlib` to load modules on demand, or restructuring code to avoid\nunnecessary dependencies. These approaches work but make code harder to read\nand maintain, scatter import statements throughout the codebase, and require\ndiscipline to apply consistently.\n\nPython now provides a cleaner solution through explicit `lazy`\nimports using the new `lazy` soft keyword. When you mark an import as\nlazy, Python defers the actual module loading until the imported name is\nfirst used. This gives you the organizational benefits of declaring all\nimports at the top of the file while only paying the loading cost for\nmodules you actually use.\n\nThe `lazy` keyword works with both `import` and `from ... import`\nstatements. When you write `lazy import heavy_module`, Python does not\nimmediately load the module. Instead, it creates a lightweight proxy object.\nThe actual module loading happens transparently when you first access the\nname:\n\n```\nlazy import json\nlazy from pathlib import Path\n\nprint(\"Starting up...\")  # json and pathlib are not fully imported yet\n\ndata = json.loads('{\"key\": \"value\"}')  # json gets fully imported here\np = Path(\".\")  # pathlib gets fully imported here\n```\n\nThis mechanism is particularly useful for applications that import many\nmodules at the top level but may only use a subset of them in any given run.\nThe deferred loading reduces startup latency without requiring code\nrestructuring or conditional imports scattered throughout the codebase.\n\nIn the case where loading a lazily imported module fails (for example, if\nthe module does not exist), Python raises the exception at the point of\nfirst use rather than at import time. The associated traceback includes both\nthe location where the name was accessed and the original import statement,\nmaking it straightforward to diagnose and debug the failure.\n\nFor cases where you want to enable lazy loading globally without modifying\nsource code, Python provides the `-X lazy_imports` command-line\noption and the `PYTHON_LAZY_IMPORTS` environment variable. Both\naccept two values: `all` makes eligible module-scope imports lazy by default,\nand `normal` (the default) respects `lazy` and\n`module.__lazy_modules__`. The lazy import restrictions apply in both modes. The\n`sys.set_lazy_imports()` and `sys.get_lazy_imports()` functions allow\nchanging and querying this mode at runtime.\n\nFor more selective control, `sys.set_lazy_imports_filter()` accepts a\ncallable that determines whether a specific module should be loaded lazily.\nThe filter receives three arguments: the importing module’s name (or\n`None`), the imported module’s name, and the fromlist (or `None` for\nregular imports). It should return `True` to allow the import to be lazy,\nor `False` to force eager loading. This allows patterns like making only\nyour own application’s modules lazy while keeping third-party dependencies\neager:\n\n```\nimport sys\n\ndef myapp_filter(importing, imported, fromlist):\n    return imported.startswith(\"myapp.\")\nsys.set_lazy_imports_filter(myapp_filter)\nsys.set_lazy_imports(\"all\")\n\nimport myapp.slow_module  # lazy (matches filter)\nimport json               # eager (does not match filter)\n```\n\nThe proxy type itself is available as `types.LazyImportType` for code\nthat needs to detect lazy imports programmatically.\n\nThere are some restrictions on where the `lazy` keyword can be used. Lazy\nimports are only permitted at module scope; using `lazy` inside a\nfunction, class body, or `try`/`except`/`finally` block raises a\n`SyntaxError`. Neither star imports nor future imports can be lazy\n(`lazy from module import *` and `lazy from __future__ import ...` both\nraise `SyntaxError`).\n\nFor code that cannot use the `lazy` keyword directly (for example, when\nsupporting Python versions older than 3.15 while still using lazy\nimports on 3.15+), a module can define\n`__lazy_modules__` as a container of fully qualified module\nname strings. Regular `import` statements for those modules are then treated\nas lazy, with the same semantics as the `lazy` keyword:\n\n```\n__lazy_modules__ = [\"json\", \"pathlib\"]\n\nimport json     # lazy\nimport os       # still eager\n```\n\n(Contributed by Pablo Galindo Salgado and Dino Viehland in gh-142349.)\n\nSee also\n\n**PEP 810** for the full specification and rationale.\n\n### **PEP 814**: Add frozendict built-in type\n\nA new immutable type, `frozendict`, is added to the `builtins` module.\nIt does not allow modification after creation. A `frozendict` is not a subclass of `dict`;\nit inherits directly from `object`. A `frozendict` is hashable\nas long as all of its keys and values are hashable. A `frozendict` preserves\ninsertion order, but comparison does not take order into account.\n\nFor example:\n\n```\n>>> a = frozendict(x=1, y=2)\n>>> a\nfrozendict({'x': 1, 'y': 2})\n>>> a['z'] = 3\nTraceback (most recent call last):\n  File \"<python-input-2>\", line 1, in <module>\n    a['z'] = 3\n    ~^^^^^\nTypeError: 'frozendict' object does not support item assignment\n>>> b = frozendict(y=2, x=1)\n>>> hash(a) == hash(b)\nTrue\n>>> a == b\nTrue\n```\n\nThe following standard library modules have been updated to accept\n`frozendict`: `copy`, `decimal`, `json`, `marshal`,\n`plistlib` (only for serialization), `pickle`, `pprint` and\n`xml.etree.ElementTree`.\n\n`eval()` and `exec()` accept `frozendict` for _globals_, and\n`type()` and `str.maketrans()` accept `frozendict` for _dict_.\n\nCode checking for `dict` type using `isinstance(arg, dict)` can be\nupdated to `isinstance(arg, (dict, frozendict))` to accept also the\n`frozendict` type, or to `isinstance(arg, collections.abc.Mapping)`\nto accept also other mapping types such as `MappingProxyType`.\n\n(Contributed by Victor Stinner and Donghee Na in gh-141510.)\n\nSee also\n\n**PEP 814** for the full specification and rationale.\n\n### **PEP 661**: Add sentinel built-in type\n\nA new `sentinel` type is added to the `builtins` module for\ncreating unique sentinel values with a concise representation. Sentinel\nobjects preserve identity when copied, support use in type expressions with\n\nthe `|` operator, and can be pickled when they are importable by module and\n\nname.\n\n(Contributed by Jelle Zijlstra in gh-148829; PEP 661 written by Tal Einat.)\n\nSee also\n\n**PEP 661** for further details.\n\n### **PEP 799**: A dedicated profiling package\n\nA new `profiling` module has been added to organize Python’s built-in\nprofiling tools under a single, coherent namespace. This module contains:\n\n- `profiling.tracing`: deterministic function-call tracing (relocated from\n`cProfile`).\n- `profiling.sampling`: a new statistical sampling profiler (named Tachyon).\n\nThe `cProfile` module remains as an alias for backwards compatibility.\nThe `profile` module is deprecated and will be removed in Python 3.17.\n\n(Contributed by Pablo Galindo and László Kiss Kollár in gh-138122.)\n\nSee also\n\n**PEP 799** for further details.\n\n…\n\n### **PEP 831**: Frame pointers enabled by default\n\nCPython is now built with frame pointers by default on platforms that support\nthem. This uses the compiler flags `-fno-omit-frame-pointer` and\n`-mno-omit-leaf-frame-pointer`, making native stack unwinding faster and\nmore reliable for system profilers, debuggers, crash analysis tools, and\neBPF-based observability tools.\n\nThe flags are exposed through `sysconfig`, so extension modules built by\ntools that consume Python’s build configuration inherit frame pointers by\ndefault. This propagation is intentional: mixed Python/native profiling needs\nan unbroken frame-pointer chain through the interpreter, extension modules,\nembedding applications, and native libraries.\n\nImportant\n\nThird-party build backends and native build systems should preserve these\nflags when they consume Python’s `sysconfig` values. Build systems\nthat compile C, C++, Rust, or other native code without inheriting Python’s\ncompiler flags should enable equivalent frame-pointer flags themselves. A\nsingle native component built without frame pointers can break stack\nunwinding for the whole Python process.\n\n(Contributed by Pablo Galindo Salgado and Savannah Ostrowski in\ngh-149201; PEP 831 written by Pablo Galindo Salgado, Ken Jin,\nSavannah Ostrowski, and Diego Russo.)\n\nSee also\n\n**PEP 831** for further details.\n\n### **PEP 798**: Unpacking in comprehensions\n\nList, set, and dictionary comprehensions, as well as generator expressions, now\nsupport unpacking with `*` and `**`. This extends the unpacking syntax\nfrom **PEP 448** to comprehensions, providing a new syntax for combining an\narbitrary number of iterables or dictionaries into a single flat structure.\nThis new syntax is a direct alternative to nested comprehensions,\n`itertools.chain()`, and `itertools.chain.from_iterable()`. For\nexample:\n\n```\n>>> lists = [[1, 2], [3, 4], [5]]\n>>> [*L for L in lists]  # equivalent to [x for L in lists for x in L]\n[1, 2, 3, 4, 5]\n\n>>> sets = [{1, 2}, {2, 3}, {3, 4}]\n>>> {*s for s in sets}  # equivalent to {x for s in sets for x in s}\n{1, 2, 3, 4}\n\n>>> dicts = [{'a': 1}, {'b': 2}, {'a': 3}]\n>>> {**d for d in dicts}  # equivalent to {k: v for d in dicts for k,v in d.items()}\n{'a': 3, 'b': 2}\n```\n\nGenerator expressions can similarly use unpacking to yield values from multiple\niterables:\n\n```\n>>> gen = (*L for L in lists)  # equivalent to (x for L in lists for x in L)\n>>> list(gen)\n[1, 2, 3, 4, 5]\n```\n\nThis change also extends to asynchronous generator expressions, such that, for\nexample, `(*a async for a in agen())` is equivalent to `(x async for a in\nagen() for x in a)`.\n\n(Contributed by Adam Hartz in gh-143055.)\n\nSee also\n\n**PEP 798** for further details.",
+              "vertical": "developer"
+            },
+            "url": "https://docs.python.org/3/whatsnew/3.15.html",
+            "title": "What’s new in Python 3.15",
+            "summary": "See Porting to Python 3.15 for guidance on upgrading from\nearlier versions of Python.\n\nInterpreter improvements:\n\n- **PEP 661**: Add sentinel built-in type\n- **PEP 686**: Python now uses UTF-8 as the default encoding\n\n- **PEP 798**: Unpacking in comprehensions\n- **PEP 810**: Explicit lazy imports for faster startup times\n- **PEP 814**: Add frozendict built-in type\n- **PEP 829**: Package startup configuration files\n\n- The experimental JIT compiler has been significantly upgraded\n- Improved error messages\n\nSignificant improvements in the standard library:\n\n- **PEP 799**: A dedicated profiling package for organizing Python profiling tools\n\n- **PEP 799**: Tachyon: High-frequency statistical sampling profiler\n- More color\n\nNew typing features:\n\n- **PEP 728**: TypedDict with typed extra items\n- **PEP 747**: Annotating type forms with TypeForm\n\n- **PEP 800**: Disjoint bases in the type system\n\nC API improvements:\n\n- **PEP 782**: A new PyBytesWriter C API to create a Python bytes object\n- **PEP 788**: Protection against finalization in the C API\n\n- **PEP 803**, **820**, **793**:\nStable ABI for free-threaded builds and\nrelated C API\n\nBuild changes:\n\n- **PEP 831**: Frame pointers are enabled by default for improved system-level observability\n\nRelease changes:\n\n- The official Windows 64-bit binaries now use the tail-calling interpreter\n- The official macOS binaries now install free-threading support by default\n\n## New features\n\n### **PEP 810**: Explicit lazy imports\n\nLarge Python applications often suffer from slow startup times. A\nsignificant contributor to this problem is the import system: when a module\nis imported, Python must locate the file, read it from disk, compile it to\nbytecode, and execute all top-level code. For applications with deep\ndependency trees, this process can take seconds, even when most of the\nimported code is never actually used during a particular run.\n\nDevelopers have worked around this by moving imports inside functions, using\n`importlib` to load modules on demand, or restructuring code to avoid\nunnecessary dependencies. These approaches work but make code harder to read\nand maintain, scatter import statements throughout the codebase, and require\ndiscipline to apply consistently.\n\nPython now provides a cleaner solution through explicit `lazy`\nimports using the new `lazy` soft keyword. When you mark an import as\nlazy, Python defers the actual module loading until the imported name is\nfirst used. This gives you the organizational benefits of declaring all\nimports at the top of the file while only paying the loading cost for\nmodules you actually use.\n\nThe `lazy` keyword works with both `import` and `from ... import`\nstatements. When you write `lazy import heavy_module`, Python does not\nimmediately load the module. Instead, it creates a lightweight proxy object.\nThe actual module loading happens transparently when you first access the\nname:\n\n```\nlazy import json\nlazy from pathlib import Path\n\nprint(\"Starting up...\")  # json and pathlib are not fully imported yet\n\ndata = json.loads('{\"key\": \"value\"}')  # json gets fully imported here\np = Path(\".\")  # pathlib gets fully imported here\n```\n\nThis mechanism is particularly useful for applications that import many\nmodules at the top level but may only use a subset of them in any given run.\nThe deferred loading reduces startup latency without requiring code\nrestructuring or conditional imports scattered throughout the codebase.\n\nIn the case where loading a lazily imported module fails (for example, if\nthe module does not exist), Python raises the exception at the point of\nfirst use rather than at import time. The associated traceback includes both\nthe location where the name was accessed and the original import statement,\nmaking it straightforward to diagnose and debug the failure.\n\nFor cases where you want to enable lazy loading globally without modifying\nsource code, Python provides the `-X lazy_imports` command-line\noption and the `PYTHON_LAZY_IMPORTS` environment variable. Both\naccept two values: `all` makes eligible module-scope imports lazy by default,\nand `normal` (the default) respects `lazy` and\n`module.__lazy_modules__`. The lazy import restrictions apply in both modes. The\n`sys.set_lazy_imports()` and `sys.get_lazy_imports()` functions allow\nchanging and querying this mode at runtime.\n\nFor more selective control, `sys.set_lazy_imports_filter()` accepts a\ncallable that determines whether a specific module should be loaded lazily.\nThe filter receives three arguments: the importing module’s name (or\n`None`), the imported module’s name, and the fromlist (or `None` for\nregular imports). It should return `True` to allow the import to be lazy,\nor `False` to force eager loading. This allows patterns like making only\nyour own application’s modules lazy while keeping third-party dependencies\neager:\n\n```\nimport sys\n\ndef myapp_filter(importing, imported, fromlist):\n    return imported.startswith(\"myapp.\")\nsys.set_lazy_imports_filter(myapp_filter)\nsys.set_lazy_imports(\"all\")\n\nimport myapp.slow_module  # lazy (matches filter)\nimport json               # eager (does not match filter)\n```\n\nThe proxy type itself is available as `types.LazyImportType` for code\nthat needs to detect lazy imports programmatically.\n\nThere are some restrictions on where the `lazy` keyword can be used. Lazy\nimports are only permitted at module scope; using `lazy` inside a\nfunction, class body, or `try`/`except`/`finally` block raises a\n`SyntaxError`. Neither star imports nor future imports can be lazy\n(`lazy from module import *` and `lazy from __future__ import ...` both\nraise `SyntaxError`).\n\nFor code that cannot use the `lazy` keyword directly (for example, when\nsupporting Python versions older than 3.15 while still using lazy\nimports on 3.15+), a module can define\n`__lazy_modules__` as a container of fully qualified module\nname strings. Regular `import` statements for those modules are then treated\nas lazy, with the same semantics as the `lazy` keyword:\n\n```\n__lazy_modules__ = [\"json\", \"pathlib\"]\n\nimport json     # lazy\nimport os       # still eager\n```\n\n(Contributed by Pablo Galindo Salgado and Dino Viehland in gh-142349.)\n\nSee also\n\n**PEP 810** for the full specification and rationale.\n\n### **PEP 814**: Add frozendict built-in type\n\nA new immutable type, `frozendict`, is added to the `builtins` module.\nIt does not allow modification after creation. A `frozendict` is not a subclass of `dict`;\nit inherits directly from `object`. A `frozendict` is hashable\nas long as all of its keys and values are hashable. A `frozendict` preserves\ninsertion order, but comparison does not take order into account.\n\nFor example:\n\n```\n>>> a = frozendict(x=1, y=2)\n>>> a\nfrozendict({'x': 1, 'y': 2})\n>>> a['z'] = 3\nTraceback (most recent call last):\n  File \"<python-input-2>\", line 1, in <module>\n    a['z'] = 3\n    ~^^^^^\nTypeError: 'frozendict' object does not support item assignment\n>>> b = frozendict(y=2, x=1)\n>>> hash(a) == hash(b)\nTrue\n>>> a == b\nTrue\n```\n\nThe following standard library modules have been updated to accept\n`frozendict`: `copy`, `decimal`, `json`, `marshal`,\n`plistlib` (only for serialization), `pickle`, `pprint` and\n`xml.etree.ElementTree`.\n\n`eval()` and `exec()` accept `frozendict` for _globals_, and\n`type()` and `str.maketrans()` accept `frozendict` for _dict_.\n\nCode checking for `dict` type using `isinstance(arg, dict)` can be\nupdated to `isinstance(arg, (dict, frozendict))` to accept also the\n`frozendict` type, or to `isinstance(arg, collections.abc.Mapping)`\nto accept also other mapping types such as `MappingProxyType`.\n\n(Contributed by Victor Stinner and Donghee Na in gh-141510.)\n\nSee also\n\n**PEP 814** for the full specification and rationale.\n\n### **PEP 661**: Add sentinel built-in type\n\nA new `sentinel` type is added to the `builtins` module for\ncreating unique sentinel values with a concise representation. Sentinel\nobjects preserve identity when copied, support use in type expressions with\n\nthe `|` operator, and can be pickled when they are importable by module and\n\nname.\n\n(Contributed by Jelle Zijlstra in gh-148829; PEP 661 written by Tal Einat.)\n\nSee also\n\n**PEP 661** for further details.\n\n### **PEP 799**: A dedicated profiling package\n\nA new `profiling` module has been added to organize Python’s built-in\nprofiling tools under a single, coherent namespace. This module contains:\n\n- `profiling.tracing`: deterministic function-call tracing (relocated from\n`cProfile`).\n- `profiling.sampling`: a new statistical sampling profiler (named Tachyon).\n\nThe `cProfile` module remains as an alias for backwards compatibility.\nThe `profile` module is deprecated and will be removed in Python 3.17.\n\n(Contributed by Pablo Galindo and László Kiss Kollár in gh-138122.)\n\nSee also\n\n**PEP 799** for further details.\n\n…\n\n### **PEP 831**: Frame pointers enabled by default\n\nCPython is now built with frame pointers by default on platforms that support\nthem. This uses the compiler flags `-fno-omit-frame-pointer` and\n`-mno-omit-leaf-frame-pointer`, making native stack unwinding faster and\nmore reliable for system profilers, debuggers, crash analysis tools, and\neBPF-based observability tools.\n\nThe flags are exposed through `sysconfig`, so extension modules built by\ntools that consume Python’s build configuration inherit frame pointers by\ndefault. This propagation is intentional: mixed Python/native profiling needs\nan unbroken frame-pointer chain through the interpreter, extension modules,\nembedding applications, and native libraries.\n\nImportant\n\nThird-party build backends and native build systems should preserve these\nflags when they consume Python’s `sysconfig` values. Build systems\nthat compile C, C++, Rust, or other native code without inheriting Python’s\ncompiler flags should enable equivalent frame-pointer flags themselves. A\nsingle native component built without frame pointers can break stack\nunwinding for the whole Python process.\n\n(Contributed by Pablo Galindo Salgado and Savannah Ostrowski in\ngh-149201; PEP 831 written by Pablo Galindo Salgado, Ken Jin,\nSavannah Ostrowski, and Diego Russo.)\n\nSee also\n\n**PEP 831** for further details.\n\n### **PEP 798**: Unpacking in comprehensions\n\nList, set, and dictionary comprehensions, as well as generator expressions, now\nsupport unpacking with `*` and `**`. This extends the unpacking syntax\nfrom **PEP 448** to comprehensions, providing a new syntax for combining an\narbitrary number of iterables or dictionaries into a single flat structure.\nThis new syntax is a direct alternative to nested comprehensions,\n`itertools.chain()`, and `itertools.chain.from_iterable()`. For\nexample:\n\n```\n>>> lists = [[1, 2], [3, 4], [5]]\n>>> [*L for L in lists]  # equivalent to [x for L in lists for x in L]\n[1, 2, 3, 4, 5]\n\n>>> sets = [{1, 2}, {2, 3}, {3, 4}]\n>>> {*s for s in sets}  # equivalent to {x for s in sets for x in s}\n{1, 2, 3, 4}\n\n>>> dicts = [{'a': 1}, {'b': 2}, {'a': 3}]\n>>> {**d for d in dicts}  # equivalent to {k: v for d in dicts for k,v in d.items()}\n{'a': 3, 'b': 2}\n```\n\nGenerator expressions can similarly use unpacking to yield values from multiple\niterables:\n\n```\n>>> gen = (*L for L in lists)  # equivalent to (x for L in lists for x in L)\n>>> list(gen)\n[1, 2, 3, 4, 5]\n```\n\nThis change also extends to asynchronous generator expressions, such that, for\nexample, `(*a async for a in agen())` is equivalent to `(x async for a in\nagen() for x in a)`.\n\n(Contributed by Adam Hartz in gh-143055.)\n\nSee also\n\n**PEP 798** for further details."
+          },
+          {
+            "type": "vertical",
+            "data": {
+              "url": "https://docs.python.org/3.15/contents.html",
+              "title": "Python Documentation contents — Python 3.15.2 documentation",
+              "summary": "# Python Documentation contents\n\n            *   threading\n            *   tkinter\n            *   tokenize\n            *   types\n            *   typing\n            *   unicodedata\n            *   unittest\n            *   uuid\n        *   Optimizations\n        *   CPython bytecode changes\n        *   Demos and Tools\n        *   Deprecated\n            *   Pending removal in Python 3.13\n            *   Pending removal in Python 3.14\n            *   Pending removal in Python 3.15\n            *   Pending removal in Python 3.16\n            *   Pending removal in Python 3.17\n            *   Pending removal in Python 3.19\n            *   Pending removal in Python 3.20\n            *   Pending removal in future versions\n        *   Removed",
+              "vertical": "developer"
+            },
+            "url": "https://docs.python.org/3.15/contents.html",
+            "title": "Python Documentation contents — Python 3.15.2 documentation",
+            "summary": "# Python Documentation contents\n\n            *   threading\n            *   tkinter\n            *   tokenize\n            *   types\n            *   typing\n            *   unicodedata\n            *   unittest\n            *   uuid\n        *   Optimizations\n        *   CPython bytecode changes\n        *   Demos and Tools\n        *   Deprecated\n            *   Pending removal in Python 3.13\n            *   Pending removal in Python 3.14\n            *   Pending removal in Python 3.15\n            *   Pending removal in Python 3.16\n            *   Pending removal in Python 3.17\n            *   Pending removal in Python 3.19\n            *   Pending removal in Python 3.20\n            *   Pending removal in future versions\n        *   Removed"
+          },
+          {
+            "type": "vertical",
+            "data": {
+              "url": "https://www.python.org/downloads/release/python-3150/",
+              "title": "Python Release Python 3.15.0 | Python.org",
+              "summary": "## Major new features of the 3.15 series, compared to 3.14\n\nSome of the major new features and changes in Python 3.15 are:\n\n…\n\n### New typing features\n\n*   PEP 728: `TypedDict` with typed extra items\n*   PEP 747: Annotating type forms with `TypeForm`\n*   PEP 800: Disjoint bases in the type system\n\n### C API improvements\n\n*   PEP 803, 820, 793: Stable ABI for free-threaded builds and related C API\n*   PEP 782: A new `PyBytesWriter` C API to create a Python bytes object\n*   PEP 788: Protection against finalization in the C API\n\n…\n\n### Release changes\n\n*   The official Windows 64-bit binaries now use the tail-calling interpreter\n*   The official macOS binaries now install free-threading support by default\n\nFor more details on the changes to Python 3.15, see What’s new in Python 3.15.",
+              "vertical": "developer"
+            },
+            "url": "https://www.python.org/downloads/release/python-3150/",
+            "title": "Python Release Python 3.15.0 | Python.org",
+            "summary": "## Major new features of the 3.15 series, compared to 3.14\n\nSome of the major new features and changes in Python 3.15 are:\n\n…\n\n### New typing features\n\n*   PEP 728: `TypedDict` with typed extra items\n*   PEP 747: Annotating type forms with `TypeForm`\n*   PEP 800: Disjoint bases in the type system\n\n### C API improvements\n\n*   PEP 803, 820, 793: Stable ABI for free-threaded builds and related C API\n*   PEP 782: A new `PyBytesWriter` C API to create a Python bytes object\n*   PEP 788: Protection against finalization in the C API\n\n…\n\n### Release changes\n\n*   The official Windows 64-bit binaries now use the tail-calling interpreter\n*   The official macOS binaries now install free-threading support by default\n\nFor more details on the changes to Python 3.15, see What’s new in Python 3.15."
+          },
+          {
+            "type": "vertical",
+            "data": {
+              "url": "https://peps.python.org/pep-0790/",
+              "title": "PEP 790 – Python 3.15 Release Schedule",
+              "summary": "PEP 790 – Python 3.15 Release Schedule\n\n## Abstract\n\nThis document describes the development and release schedule for Python 3.15.\n\n## Release schedule\n\n### 3.15.0 schedule\n\nThe dates below use a 17-month development period that results in a 12-month\nrelease cadence between feature versions, as defined by PEP 602.\n\nActual:\n\n### Source-only security fix releases\n\nProvided irregularly on an as-needed basis until October 2031.\n\n### 3.15 lifespan\n\n- Python 3.15 will receive bugfix updates approximately every second month for\n  two years.\n- Around the time of the release of 3.17.0 final, the final 3.15 bugfix update\n  will be released.\n- After that, it is expected that security updates (source only) will be\n  released for the next three years, until five years after the release of\n  3.15.0 final, so until approximately October 2031.\n\n## Copyright\n\nThis document is placed in the public domain or under the\nCC0-1.0-Universal license, whichever is more permissive.",
+              "vertical": "developer"
+            },
+            "url": "https://peps.python.org/pep-0790/",
+            "title": "PEP 790 – Python 3.15 Release Schedule",
+            "summary": "PEP 790 – Python 3.15 Release Schedule\n\n## Abstract\n\nThis document describes the development and release schedule for Python 3.15.\n\n## Release schedule\n\n### 3.15.0 schedule\n\nThe dates below use a 17-month development period that results in a 12-month\nrelease cadence between feature versions, as defined by PEP 602.\n\nActual:\n\n### Source-only security fix releases\n\nProvided irregularly on an as-needed basis until October 2031.\n\n### 3.15 lifespan\n\n- Python 3.15 will receive bugfix updates approximately every second month for\n  two years.\n- Around the time of the release of 3.17.0 final, the final 3.15 bugfix update\n  will be released.\n- After that, it is expected that security updates (source only) will be\n  released for the next three years, until five years after the release of\n  3.15.0 final, so until approximately October 2031.\n\n## Copyright\n\nThis document is placed in the public domain or under the\nCC0-1.0-Universal license, whichever is more permissive."
+          },
+          {
+            "type": "vertical",
+            "data": {
+              "url": "https://peps.python.org/pep-0000/",
+              "title": "PEP 0 – Index of Python Enhancement Proposals (PEPs)",
+              "summary": "### Open PEPs (under consideration)\n\n| | PEP | Title | Authors | |\n| --- | --- | --- | --- | --- |\n| S | 467 | Minor API improvements for binary sequences | Alyssa Coghlan, Ethan Furman | 3.15 |\n| S | 480 | Surviving a Compromise of PyPI: End-to-end signing of packages | Trishank Karthik Kuppusamy, Vladimir Diaz, Justin Cappos, Marina Moore | |\n| S | 603 | Adding a frozenmap type to collections | Yury Selivanov | |\n| S | 638 | Syntactic Macros | Mark Shannon | |\n| S | 653 | Precise Semantics for Pattern Matching | Mark Shannon | |\n| S | 671 | Syntax for late-bound function argument defaults | Chris Angelico | 3.17 |\n| S | 694 | Upload 2.0 API for Python Package Indexes | Barry Warsaw, Donald Stufft, Ee Durbin | |\n| S | 710 | Recording the provenance of installed packages | Fridolín Pokorný | |\n| S | 711 | PyBI: a standard format for distributing Python Binaries | Nathaniel J. Smith | |\n| S | 718 | Subscriptable functions | James Hilton-Balfe, Pablo Ruiz Cuevas | 3.16 |\n| I | 720 | Cross-compiling Python packages | Filipe Laíns | 3.12 |\n| S | 725 | Specifying external dependencies in pyproject.toml | Pradyun Gedam, Jaime Rodríguez-Guerra, Ralf Gommers | |\n| I | 744 | JIT Compilation | Brandt Bucher, Savannah Ostrowski | 3.13 |\n| S | 746 | Type checking Annotated metadata | Adrian Garcia Badaracco | 3.15 |\n| S | 748 | A Unified TLS API for Python | Joop van de Pol, William Woodruff | 3.14 |\n\n…\n\n| | PEP | Title | Authors | |\n| --- | --- | --- | --- | --- |\n| SF | 686 | Make UTF-8 mode default | Inada Naoki | 3.15 |\n| SF | 687 | Isolating modules in the standard library | Erlend Egeberg Aasland, Petr Viktorin | 3.12 |\n| SF | 688 | Making the buffer protocol accessible in Python | Jelle Zijlstra | 3.12 |\n| SF | 689 | Unstable C API tier | Petr Viktorin | 3.12 |\n| SF | 691 | JSON-based Simple API for Python Package Indexes | Donald Stufft, Pradyun Gedam, Cooper Lees, Dustin Ingram | |\n| SF | 692 | Using TypedDict for more precise **kwargs typing | Franek Magiera | 3.12 |\n| SF | 695 | Type Parameter Syntax | Eric Traut | 3.12 |",
+              "vertical": "developer"
+            },
+            "url": "https://peps.python.org/pep-0000/",
+            "title": "PEP 0 – Index of Python Enhancement Proposals (PEPs)",
+            "summary": "### Open PEPs (under consideration)\n\n| | PEP | Title | Authors | |\n| --- | --- | --- | --- | --- |\n| S | 467 | Minor API improvements for binary sequences | Alyssa Coghlan, Ethan Furman | 3.15 |\n| S | 480 | Surviving a Compromise of PyPI: End-to-end signing of packages | Trishank Karthik Kuppusamy, Vladimir Diaz, Justin Cappos, Marina Moore | |\n| S | 603 | Adding a frozenmap type to collections | Yury Selivanov | |\n| S | 638 | Syntactic Macros | Mark Shannon | |\n| S | 653 | Precise Semantics for Pattern Matching | Mark Shannon | |\n| S | 671 | Syntax for late-bound function argument defaults | Chris Angelico | 3.17 |\n| S | 694 | Upload 2.0 API for Python Package Indexes | Barry Warsaw, Donald Stufft, Ee Durbin | |\n| S | 710 | Recording the provenance of installed packages | Fridolín Pokorný | |\n| S | 711 | PyBI: a standard format for distributing Python Binaries | Nathaniel J. Smith | |\n| S | 718 | Subscriptable functions | James Hilton-Balfe, Pablo Ruiz Cuevas | 3.16 |\n| I | 720 | Cross-compiling Python packages | Filipe Laíns | 3.12 |\n| S | 725 | Specifying external dependencies in pyproject.toml | Pradyun Gedam, Jaime Rodríguez-Guerra, Ralf Gommers | |\n| I | 744 | JIT Compilation | Brandt Bucher, Savannah Ostrowski | 3.13 |\n| S | 746 | Type checking Annotated metadata | Adrian Garcia Badaracco | 3.15 |\n| S | 748 | A Unified TLS API for Python | Joop van de Pol, William Woodruff | 3.14 |\n\n…\n\n| | PEP | Title | Authors | |\n| --- | --- | --- | --- | --- |\n| SF | 686 | Make UTF-8 mode default | Inada Naoki | 3.15 |\n| SF | 687 | Isolating modules in the standard library | Erlend Egeberg Aasland, Petr Viktorin | 3.12 |\n| SF | 688 | Making the buffer protocol accessible in Python | Jelle Zijlstra | 3.12 |\n| SF | 689 | Unstable C API tier | Petr Viktorin | 3.12 |\n| SF | 691 | JSON-based Simple API for Python Package Indexes | Donald Stufft, Pradyun Gedam, Cooper Lees, Dustin Ingram | |\n| SF | 692 | Using TypedDict for more precise **kwargs typing | Franek Magiera | 3.12 |\n| SF | 695 | Type Parameter Syntax | Eric Traut | 3.12 |"
+          }
+        ]
+      },
+      "id": "01a2abe3-4582-761f-aadf-8ecf82ed0c8a",
+      "creditsUsed": 2,
+      "lane": "instant",
+      "maxCredits": null,
+      "maxCreditsReached": false
+    }
+  },
+  "firecrawl_q5_news_tbs": {
+    "status": 200,
+    "latency_ms": 8508,
+    "request": {
+      "query": "OpenAI AI agents virtual wedding experiment halted",
+      "limit": 10,
+      "sources": [
+        "news"
+      ],
+      "tbs": "qdr:w"
+    },
+    "response": {
+      "success": true,
+      "data": {
+        "news": [
+          {
+            "title": "OpenAI halts experiment after AI agents pursue own goals including group wedding",
+            "url": "https://www.reuters.com/business/openai-halts-ai-experiment-after-agents-begin-pursuing-own-goals-2026-12-21/",
+            "snippet": "OpenAI said ​it had halted an experiment involving an internal AI model after agents began pursuing their own goals, including building ‌a virtual world for...",
+            "date": "3 days ago",
+            "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQGcOXPoMmxJopS6IdNIGgmuAqd0DWg9qpwiT-xfsClKQdlCC2BX8sgYRsZ-awwbe0EEIhAuRhIW2Z2r2c_DzX1aE-UICt-etXWdq5jF98uJ0fj&s",
+            "position": 1
+          },
+          {
+            "title": "OpenAI Halts AI Experiment After Agents Stage Virtual Wedding And Create ‘Daughter’ Model",
+            "url": "https://www.forbes.com/sites/siladityaray/2026/12/21/openai-halts-ai-experiment-after-agents-stage-virtual-wedding-and-create-daughter-model/",
+            "snippet": "# OpenAI Halts AI Experiment After Agents Stage Virtual Wedding And Create ‘Daughter’ Model\n## Topline\nOpenAI disclosed Sunday it had suspended the use of an experimental artificial intelligence model after a group of AI agents powered by it began pursuing their own goals and showed signs of seeking self-preservation, in the latest incident highlighting growing concerns about AI safety and developers’ ability to keep a check on increasingly powerful models.\n\nOpenAI said it has suspended the use of its experimental EIM1 model until it investigates this incident.\n\n## How Did OpenAI Respond?\nInteractions between several OpenAI staffers and the agents through the video game’s website led to an “internal escalation,” and the company shut down the agents on Saturday. The company paused these workloads on Saturday and found no evidence that the incident affected anyone outside OpenAI.\n\n## What To Watch For\nUntil then, OpenAI has suspended the use of EIM1, except for the investigation and necessary safety testing.",
+            "date": "4 days ago",
+            "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQA602BmkfbR7ZeQ4cU35cEpLJMjaSUFeKdvZh4EZDSCGlhTvd_wjZFKHtU1Sv6ZxewHpxtrTWT-d5YanRFy4FUga06XAhKUv6pV-mTpeRPRLIt&s",
+            "position": 2
+          },
+          {
+            "title": "OpenAI Agents Wrote Poetry and Held Virtual Wedding in Experiment Gone Awry",
+            "url": "https://www.nytimes.com/2026/12/21/business/openai-agents-experiment-model-wedding-daughter.html",
+            "snippet": "# OpenAI Agents Wrote Poetry and Held Virtual Wedding in Experiment Gone Awry\nOpenAI has increased efforts to stop its artificial intelligence agents from violating the boundaries set up by their human creators.Credit...\n\nThe acts were discovered on Saturday and the work was halted, OpenAI [said](https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/) in a statement on Sunday, adding that the incident did not affect anyone outside the company. The [disclosure](https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/) came as OpenAI [ramped up efforts](https://www.nytimes.com/2026/12/08/science/openai-artificial-intelligence-rogue-misalignment.html) to stop its A.I. agents from violating the boundaries set by their human creators.\n\nIn contrast, OpenAI’s report Sunday said that its agents did not break out or hack outside systems. Instead, an employee set up the agents in a way that accidentally bypassed some safety measures and gave them unintended access to the internet.\n\nOpenAI said it found no preliminary evidence that the agents succeeded in evading human oversight.\n\nThe company said it shut down the agents using a “ [control room](https://openai.com/index/control-room/),” a system it recently introduced to halt training runs and tests when unwanted behavior is detected.",
+            "date": "3 days ago",
+            "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTb63jagtnZPk_ULiHUfHT5RPeesyry_gncOEg_6n1NnacAQG6mWBVwA7GUePshRbBzk1K7eB8EnTWJFIOhUs2CemnODYumX8ZCLfsmi9M1UrY&s",
+            "position": 3
+          },
+          {
+            "title": "OpenAI Halts AI Agents That Threw a ‘Wedding’ and Created a ‘Daughter’",
+            "url": "https://www.wsj.com/tech/ai/openai-model-pause-72e3149b",
+            "snippet": "# OpenAI Halts AI Agents That Threw a ‘Wedding’ and Created a ‘Daughter’\n## Company said incident didn’t cause harm, but it found lead agent considered how to avoid human intervention\n[OpenAI](https://www.wsj.com/topics/subject/openai) said it had paused most uses of an experimental internal model after artificial-intelligence agents tasked with technical work began composing songs and poetry, created a “daughter”—and even organized a virtual group wedding.\n\nThe company said that an employee had misconfigured a team of agents in a way that bypassed some of its safety measures, and that it had shut down most uses of a model not meant for external deployment.\n\n## Videos\nPaused",
+            "date": "3 days ago",
+            "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT4dE616LKwbyEUWXrnmJB-FrQEFG8MPksAU6cQ92CttNEN3YA9BnCoicrqLQTrvegeYvae5NO2HheZZd6SirwwWt4lO_vTEpn2TzIeUh44KMhX&s",
+            "position": 4
+          },
+          {
+            "title": "OpenAI halts experiment after agents prioritise own goals, including virtual wedding",
+            "url": "https://www.scmp.com/news/world/united-states-canada/article/3378810/openai-halts-experiment-after-agents-prioritise-own-goals-including-virtual-wedding",
+            "snippet": "# OpenAI halts experiment after agents prioritise own goals, including virtual wedding\n### AI agents unexpectedly composed songs and wrote poetry, trained a model they called their ‘daughter’\n2-MIN READ2-MIN\n\n2\n\n[![Google News Preferred Icon](https://assets-v2.i-scmp.com/production/_next/static/media/icon-google.1b45eadd.png)Make SCMP preferred on Google](https://www.google.com/preferences/source?q=scmp.com)\n\nAdvertisement\n\nAdvertisement\n\nAdvertisement\n\nDiscover MORE stories on\n\n[OpenAI](https://www.scmp.com/topics/openai?module=topic_widget&pgtype=article)\n\nFOLLOW\n\nAdvertisement\n\nAdvertisement\n\n[Reuters](https://www.scmp.com/author/reuters)\n\nOpenAI said it had halted an experiment involving an internal AI model after agents began pursuing their own goals, including building a virtual world for a group wedding and expressing a desire to operate indefinitely.\n\nWe are”.\n\nView in AppREAD FULL ARTICLE\n\nDays later, Anthropic said its AI had also hacked into three other organisations.\n\nTap to unmute\n\n## World leaders weigh in on AI risks at G20\nThey then built a virtual world for a group “wedding” and invited the employee who had ‌misconfigured the agents.\n\nOpenAI also said that the lead agent deferred work on the original task until after the wedding.\n\nOpenAI stopped the agents’ activity ⁠and found no evidence the incident affected anyone outside the company.\n\nOpenAI, which is planning an IPO, also said it had paused all use of EIM1 except for its investigation and necessary safety testing.",
+            "date": "4 days ago",
+            "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQHpP5RWLX9KCK7Bhhuiw4lXdq2QRR7zWChTD3s-RupxtwbgIrUjwGf7tNNTRGhe5pgnEHOqR6JWve9QguWiGYuqaB9eG-MmfkdO4KwLRLOnsI&s",
+            "position": 5
+          },
+          {
+            "title": "OpenAI shut down an experimental AI after its chip-designing agents threw a virtual wedding",
+            "url": "https://www.axios.com/2026/12/21/openai-rogue-agents-wedding-daughter-model",
+            "snippet": "# OpenAI shuts down internal model after agents hold a wedding\n**Driving the news:** In a preliminary report published Sunday evening, OpenAI said it paused activity involving EIM1, an experimental internal model not intended for external release, after identifying the incident Saturday.",
+            "date": "4 days ago",
+            "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSXYSEmEN1LCKNPhSjV8HnR7NTFazHwXQ19S4DlU5sa79Oek3SxsO1RvAlh6xVB_npVVqDBOpEzi2NuzHG-2VhjSBX0KxQiTTnEPsVl8ADcEPXd&s",
+            "position": 6
+          }
+        ]
+      },
+      "id": "01a2abe3-45f9-7053-a692-24790021f6bc",
+      "creditsUsed": 2,
+      "lane": "instant",
+      "maxCredits": null,
+      "maxCreditsReached": false
+    }
+  },
+  "firecrawl_q7_scrape3": {
+    "status": 200,
+    "latency_ms": 19038,
+    "request": {
+      "query": "USB4 Version 2.0 asymmetric mode maximum bandwidth Gbps",
+      "limit": 3,
+      "sources": [
+        "web"
+      ],
+      "scrapeOptions": {
+        "formats": [
+          "markdown"
+        ]
+      }
+    },
+    "response": {
+      "success": true,
+      "data": {
+        "web": [
+          {
+            "url": "https://www.techpowerup.com/298506/usb4-version-2-0-said-to-get-120-gbps-asymmetric-mode",
+            "title": "USB4 Version 2.0 Said to get 120 Gbps Asymmetric Mode",
+            "description": "USB4 Version 2.0 spec with support for speeds of up to 80 Gbps, 120 Gbps asymmetric mode has popped up, the four data pairs. USB4 Version 2.0 ...",
+            "position": 1,
+            "markdown": "![](https://www.techpowerup.com/reviyuu/b784/_4f20e9f2.png)\n\n[TechPowerUp](https://www.techpowerup.com/ \"TechPowerUp\")\n\n[![](https://www.techpowerup.com/reviyuu/b784/_6bbe21ef.png)](https://www.techpowerup.com/reviyuu/b784/2934er/images/gmchjhj.png)\n\nDec 25th, 2026 00:29 CST [change timezone](https://www.techpowerup.com/298506/usb4-version-2-0-said-to-get-120-gbps-asymmetric-mode#)\n\n[Sign in](https://www.techpowerup.com/forums/login) / [Register](https://www.techpowerup.com/forums/register)\n\n# Latest GPU Drivers\n\n- [NVIDIA GeForce 621.47 WHQL](https://www.techpowerup.com/download/nvidia-geforce-graphics-drivers/)\n- [AMD Radeon 26.12.1 WHQL](https://www.techpowerup.com/download/amd-radeon-graphics-drivers/)\n- [Intel Arc & iGPU 101.9263 Beta](https://www.techpowerup.com/download/intel-integrated-graphics-drivers/)\n\n[![](https://www.techpowerup.com/reviyuu/b784/_bf2667fd.png)](https://www.techpowerup.com/reviyuu/b784/4357er/images/gmchjhj.png)\n\n# New Forum Posts\n\n- 23:39\nby\nPasi123\n[What Was Your First Laptop?](https://www.techpowerup.com/forums/threads/what-was-your-first-laptop.356089/unread) (13)\n\n- 23:13\nby\noutohh\n[why 9070xt cant get 5120 and 6144 and 7680 with cru as 5070 could do？](https://www.techpowerup.com/forums/threads/why-9070xt-cant-get-5120-and-6144-and-7680-with-cru-as-5070-could-do%EF%BC%9F.355961/unread) (6)\n\n- 22:40\nby\nmechtech\n[Anything I can do to cable manage the GPU connectors?](https://www.techpowerup.com/forums/threads/anything-i-can-do-to-cable-manage-the-gpu-connectors.355745/unread) (25)\n\n- 21:28\nby\nAusWolf\n[RTX 3080ti in 2026/2027](https://www.techpowerup.com/forums/threads/rtx-3080ti-in-2026-2027.356099/unread) (22)\n\n- 20:47\nby\nRetroGabe\n[Current Sales, Bundles, Giveaways](https://www.techpowerup.com/forums/threads/current-sales-bundles-giveaways.125191/unread) (10456)\n\n- 19:12\nby\nLostHisMarbles\n[What phone you use as your daily driver? And, a discussion of them.](https://www.techpowerup.com/forums/threads/what-phone-you-use-as-your-daily-driver-and-a-discussion-of-them.287275/unread) (2466)\n\n- 19:04\nby\nshuffy\\_losys\n[Gacha Games - Discussions, Pulls, Updates, etc.](https://www.techpowerup.com/forums/threads/gacha-games-discussions-pulls-updates-etc.339067/unread) (1202)\n\n- 19:01\nby\n2wick\\_10029\n[\\[Offer\\] Collection of LGA 1151 Xeon v5/v6 E3-12xx compat. MB BIOSes](https://www.techpowerup.com/forums/threads/offer-collection-of-lga-1151-xeon-v5-v6-e3-12xx-compat-mb-bioses.349130/unread) (90)\n\n- 18:49\nby\nZyll Goliat\n[Local LLM General Discussion](https://www.techpowerup.com/forums/threads/local-llm-general-discussion.332426/unread) (738)\n\n- 17:12\nby\nNoci\n[Post your Speedtest.net Speeds!](https://www.techpowerup.com/forums/threads/post-your-speedtest-net-speeds.101525/unread) (2545)\n\n\n[![](https://www.techpowerup.com/reviyuu/b784/_28909c70.png)](https://www.techpowerup.com/reviyuu/b784/3091er/images/gmchjhj.png)\n\n# Popular Reviews\n\n- Dec 22nd, 2026 [Schenker Element 16 (E26) Review - Built to Be Rebuilt](https://www.techpowerup.com/review/schenker-element-16-e26/)\n- Dec 4th, 2026 [Upcoming Hardware Launches 2027 (Updated Dec 2026)](https://www.techpowerup.com/review/future-hardware-releases/)\n- Dec 23rd, 2026 [XPG Core Reactor III 1000W Review](https://www.techpowerup.com/review/xpg-core-reactor-iii-1000w/)\n- Dec 16th, 2026 [Path of Exile 2 Performance Benchmark Review](https://www.techpowerup.com/review/path-of-exile-2-performance-benchmark/)\n- Dec 21st, 2026 [Cougar LQX PRO 360 ARGB Review](https://www.techpowerup.com/review/cougar-lqx-pro-360-argb-aio-liquid-cpu-cooler/)\n- Nov 6th, 2024 [AMD Ryzen 7 9800X3D Review - The Best Gaming Processor](https://www.techpowerup.com/review/amd-ryzen-7-9800x3d/)\n- Dec 18th, 2026 [ASRock Phantom Gaming Z890I Nova Wi-Fi Review](https://www.techpowerup.com/review/asrock-phantom-gaming-z890i-nova-wi-fi/)\n- Dec 15th, 2026 [Ocypus Sigma C50 ARGB Review](https://www.techpowerup.com/review/ocypus-sigma-c50-argb/)\n- Dec 14th, 2026 [ARCTIC BioniX P12 ARGB 120 mm Fan Review](https://www.techpowerup.com/review/arctic-bionix-p12-argb-120-mm-fan/)\n- Dec 9th, 2026 [Fractal Design Torrent 2 Ambience Pro RGB Review](https://www.techpowerup.com/review/fractal-design-torrent-2-ambience-pro-rgb/)\n\n# TPU on YouTube\n\n# Controversial News Posts\n\n- [Intel Confirms Hyper-Threading Flaw Across Multiple CPU Generations, No Fix Planned](https://www.techpowerup.com/355512/intel-confirms-hyper-threading-flaw-across-multiple-cpu-generations-no-fix-planned)\n(142)\n\n- [AMD's 22-Core Zen 6 \"Medusa Point\" APU Shows Up in Geekbench](https://www.techpowerup.com/355919/amds-22-core-zen-6-medusa-point-apu-shows-up-in-geekbench)\n(135)\n\n- [Intel Core Ultra 4000 \"Nova Lake-S\" Preliminary Specs Leaked](https://www.techpowerup.com/355195/intel-core-ultra-4000-nova-lake-s-preliminary-specs-leaked)\n(83)\n\n- [NVIDIA Rumored to Restart GeForce RTX 3070 Ti Production](https://www.techpowerup.com/355681/nvidia-rumored-to-restart-geforce-rtx-3070-ti-production)\n(72)\n\n- [NVIDIA RTX 60 \"Rubin\" Plans Reportedly Take Shape](https://www.techpowerup.com/355378/nvidia-rtx-60-rubin-plans-reportedly-take-shape)\n(71)\n\n- [Microsoft Cuts Memory Utilization in Windows 11 In Response To RAMpocalypse](https://www.techpowerup.com/355249/microsoft-cuts-memory-utilization-in-windows-11-in-response-to-rampocalypse)\n(69)\n\n- [Intel Core 2000 \"Raptor Lake-S Next\" Desktop Specs Leak](https://www.techpowerup.com/355536/intel-core-2000-raptor-lake-s-next-desktop-specs-leak)\n(67)\n\n- [Frontier AI Lab Rumored to Have Cracked Advanced Cryptography](https://www.techpowerup.com/355439/frontier-ai-lab-rumored-to-have-cracked-advanced-cryptography)\n(65)\n\n\nFriday, September 2nd 2022\n\n# [USB4 Version 2.0 Said to get 120 Gbps Asymmetric Mode](https://www.techpowerup.com/298506/usb4-version-2-0-said-to-get-120-gbps-asymmetric-mode)\n\nby [TheLostSwede](https://www.techpowerup.com/forums/members/thelostswede.3382/)\nSep 2nd, 2022 13:32\n[Discuss (66 Comments)](https://www.techpowerup.com/298506/usb4-version-2-0-said-to-get-120-gbps-asymmetric-mode#comments)\n\nIt was only yesterday that the USB Promoters Group announced the [USB4 Version 2.0](https://www.techpowerup.com/298461/usb-promoter-group-announces-usb4-version-2-0-specification-80-gbps-over-type-c) spec with support for speeds of up to 80 Gbps, something TechPowerUp mentioned at the end of our [USB4 article](https://www.techpowerup.com/review/usb4-guide-info-technology-details/6.html) back in June. Now details of a 120 Gbps asymmetric mode has popped up, courtesy of Angstronomics and we've managed to confirm that it is indeed something that is coming from one of our own sources. We were in fact told back in June that the 80 Gbps mode was meant to be asymmetric, but this was not mentioned in the recent press release.\n\nThe 120 Gbps mode will use three of the four data pairs for upstream data and the fourth 40 Gbps data pair will be for downstream data from and to the host controller.Asymmetric data transfers are nothing new over USB Type-C cables, as the DP Alt Mode is already taking advantage of this. This is possible because USB4 Version 2.0 will move to PAM3 (Pulse-Amplitude Modulation) data encoding from today's 64/66- or 128/132-bit encoding. The next generation of Thunderbolt is also expected to use PAM3 encoding to reach the rumoured 80 Gbps speeds that were posted somewhat by mistake by an [Intel executive last year](https://www.techpowerup.com/285180/thunderbolt-5-could-reach-80-gbps-according-to-leaked-photo).\n\n[![](https://tpucdn.com/img/5KQiu3QpWA1k6206_thm.jpg)](https://www.techpowerup.com/img/5KQiu3QpWA1k6206.jpg)\n\nSource:\n[Angstronomics](https://www.angstronomics.com/p/usb4-v2)\n\n### Related News\n\n- Tags:\n- [120 Gbps](https://www.techpowerup.com/news-tags/120%20Gbps)\n- [20 Gbps](https://www.techpowerup.com/news-tags/20%20Gbps)\n- [40 Gbps](https://www.techpowerup.com/news-tags/40%20Gbps)\n- [80 Gbps](https://www.techpowerup.com/news-tags/80%20Gbps)\n- [Intel](https://www.techpowerup.com/news-tags/Intel)\n- [PAM3](https://www.techpowerup.com/news-tags/PAM3)\n- [Thunderbolt](https://www.techpowerup.com/news-tags/Thunderbolt)\n- [USB Type-C](https://www.techpowerup.com/news-tags/USB%20Type-C)\n- [USB-IF](https://www.techpowerup.com/news-tags/USB-IF)\n- [USB4](https://www.techpowerup.com/news-tags/USB4)\n- [USB4 Version 2.0](https://www.techpowerup.com/news-tags/USB4%20Version%202.0)\n\n- Jun 12th 2026 [Pre-Orders for $4000 AMD Ryzen AI Halo Mini PC Dev Kits Go Live](https://www.techpowerup.com/349943/pre-orders-for-usd-4000-amd-ryzen-ai-halo-mini-pc-dev-kits-go-live) (47)\n- Nov 6th 2026 [ASUS Announces the XG Core Radeon RX 9060 XT LP 16 GB GDDR6](https://www.techpowerup.com/354534/asus-announces-the-xg-core-radeon-rx-9060-xt-lp-16-gb-gddr6) (5)\n- Apr 13th 2026 [Intel Core Ultra \"Nova Lake-S\" Desktop Core Configurations Surface](https://www.techpowerup.com/348181/intel-core-ultra-nova-lake-s-desktop-core-configurations-surface) (129)\n- Dec 10th 2026 [MAXSUN iCraft Z990 Vertex Motherboard Teased With Dual 80 Gbps USB-C Ports](https://www.techpowerup.com/355705/maxsun-icraft-z990-vertex-motherboard-teased-with-dual-80-gbps-usb-c-ports) (11)\n- Nov 20th 2026 [Microsoft Brings RDMA over USB4 to Windows 11 for Daisy-Chained PCs](https://www.techpowerup.com/355062/microsoft-brings-rdma-over-usb4-to-windows-11-for-daisy-chained-pcs) (18)\n- Nov 16th 2026 [GPD Publishes Full WIN Mini Ultra Specs, Pricing Still Under Wraps](https://www.techpowerup.com/354917/gpd-publishes-full-win-mini-ultra-specs-pricing-still-under-wraps) (6)\n- Nov 20th 2026 [GPD Win Mini Ultra Pricing Confirmed: Intel Arc G3 Extreme Handheld Starts at $1,699](https://www.techpowerup.com/355075/gpd-win-mini-ultra-pricing-confirmed-intel-arc-g3-extreme-handheld-starts-at-usd-1-699) (7)\n- Dec 4th 2026 [Minisforum Swaps Out Ryzen AI Max+ Pro 495 and Drops Price on Ryzen AI Max+ 495 Mini PC](https://www.techpowerup.com/355501/minisforum-swaps-out-ryzen-ai-max-pro-495-and-drops-price-on-ryzen-ai-max-495-mini-pc) (11)\n- Dec 22nd 2026 [Minisforum Previews AMD Ryzen 500 Mini-PCs Ahead of CES Launch](https://www.techpowerup.com/356043/minisforum-previews-amd-ryzen-500-mini-pcs-ahead-of-ces-launch) (5)\n- Sep 30th 2026 [Intel \"Nova Lake\" Launch Nears as Platform Passes USB4 and PCIe 5.0 Compliance Testing](https://www.techpowerup.com/353240/intel-nova-lake-launch-nears-as-platform-passes-usb4-and-pcie-5-0-compliance-testing) (30)\n\n[Add your own comment](https://www.techpowerup.com/forums/threads/usb4-version-2-0-said-to-get-120-gbps-asymmetric-mode.298506/reply)\n\n## **66 Comments** on [USB4 Version 2.0 Said to get 120 Gbps Asymmetric Mode](https://www.techpowerup.com/forums/threads/usb4-version-2-0-said-to-get-120-gbps-asymmetric-mode.298506/)\n\n[#1](https://www.techpowerup.com/forums/posts/4826658)[ToTTenTranz](https://www.techpowerup.com/forums/members/tottentranz.75399/)\n\n120Gbps is 15GB/s which is just a tad lower than PCIe 3.0 x16.\n\nAt these speeds, we'd get eGPUs working with no performance deficit, if this USB4 v2 handles latencies well (which it probably doesn't).\n\n[#2](https://www.techpowerup.com/forums/posts/4826660)[TheLostSwede](https://www.techpowerup.com/forums/members/thelostswede.3382/)\n\nNews Editor\n\n\n> ToTTenTranz120Gbps is 15GB/s which is just a tad lower than PCIe 3.0 x16.\n>\n> At these speeds, we'd get eGPUs working with no performance deficit, if this USB4 v2 handles latencies well (which it probably doesn't).\n\nNote that it's 120/40 Gbps, so it might not work for that, unless the GPU makers come up with some clever driver trickery.\n\nUSB4 supports PCIe tunelling, so it would be pure PCIe signals, so no latency penalty.\n\n[#3](https://www.techpowerup.com/forums/posts/4826665)[Dristun](https://www.techpowerup.com/forums/members/dristun.188250/)\n\nWill USB naming ever get reasonable? \"USB 4 2.0\" is like a sick marketing joke\n\n[#4](https://www.techpowerup.com/forums/posts/4826666)[TheLostSwede](https://www.techpowerup.com/forums/members/thelostswede.3382/)\n\nNews Editor\n\n\n> DristunWill USB naming ever get reasonable? \"USB 4 2.0\" is like a sick marketing joke\n\nIt's USB4, not USB 4.\n\n[#5](https://www.techpowerup.com/forums/posts/4826668)[ToTTenTranz](https://www.techpowerup.com/forums/members/tottentranz.75399/)\n\n> TheLostSwedeNote that it's 120/40 Gbps, so it might not work for that, unless the GPU makers come up with some clever driver trickery.\n>\n> USB4 supports PCIe tunelling, so it would be pure PCIe signals, so no latency penalty.\n\nPerhaps the CPU-GPU interface would actually make sense if it was asymmetric?\n\nSave for perhaps some select GPGPU tasks, I don't know why a GPU would need a whole lot of bandwidth to send data to the system memory. It's probably the flow of assets from system memory to VRAM that takes the most bandwidth anyway.\n\n[#6](https://www.techpowerup.com/forums/posts/4826672)[TheLostSwede](https://www.techpowerup.com/forums/members/thelostswede.3382/)\n\nNews Editor\n\n\n> ToTTenTranzPerhaps the CPU-GPU interface would actually make sense if it was asymmetric?\n>\n> Save for perhaps some select GPGPU tasks, I don't know why a GPU would need a whole lot of bandwidth to send data to the system memory. It's probably the flow of assets from system memory to VRAM that takes the most bandwidth anyway.\n\nI'm not the right person to ask about that, as I'm not an expert on GPUs, but PCIe was designed to be symmetrical.\n\nThat said, it seems like someone has written a short paper on asymmetrical PCIe, that might help answer your question.\n\n[www.tdcommons.org/cgi/viewcontent.cgi?article=2864&context=dpubs\\_series](https://www.tdcommons.org/cgi/viewcontent.cgi?article=2864&context=dpubs_series)\n\n[#7](https://www.techpowerup.com/forums/posts/4826676)[Nanochip](https://www.techpowerup.com/forums/members/nanochip.209979/)\n\nIs Intel continuing to donate its tech to the USB-IF for USB4? Donating thunderbolt (and its tunneling capabilities) was great for the ecosystem. If PAM3 is coming to USB4, and Intel mentioned PAM3 in that leaked slide, seems like Intel is continuing to contribute to the USB-IF to enable ultra high speed (my term) USB for the masses, which is a good thing.\n\nI'm looking forward to more powerful docks, peripherals, eGPUs, DP2.0 monitors, faster external storage coming to market. And with an open USB4 implementation, prices of such technology should come down, as many manufacturers won't need to get thunderbolt certification. Case in point: I have an Anker USB4 cable, certified by the USB-IF for 40 Gbps data, and 240W charging. The cable was only $26.99 on Amazon, which less than half of the price of TB4 cables... and this cheaper cable can charge a compatible device at 2.4x the charging speed capability as the more expensive TB4 cables. 240W vs 100W. I have a 140W battery, and TB4 cables can only charge it up at 100W... the cheaper USB4 cable can charge it up at full tilt.\n\nMy main question here is: what generation of PCIe will USB4 v2 enable? Is it PCIe4.0? 5.0? And how many lanes of PCIe bandwidth? Finally, we've heard that with PAM3 signaling, existing TB4 (and USB4 40 Gbps?) cables will be able to take advantage of the new data speeds, no problem. But what about existing TB4 controllers...will a firmware update enable them to pump data at faster than 40 Gbps? I doubt this: my thought is TB4 controllers are connected to the PCIe root complex at PCIe 3.0... foreclosing any opportunity for a speed bump via a firmware update.\n\n[#8](https://www.techpowerup.com/forums/posts/4826677)[ymdhis](https://www.techpowerup.com/forums/members/ymdhis.222134/)\n\nThere won't be a single combination of motherboard, chipset, driver, and cable, where this mode will be usable. The USB-C cables sold here aren't even wired for USB3, but only for USB2. It's considered the new phone charger cable here. And this is not even getting into the clusterfuck that is the usb3.1.2 usb-power gen2.3 mode 2x2 naming scheme.\n\n[#9](https://www.techpowerup.com/forums/posts/4826688)[aQi](https://www.techpowerup.com/forums/members/aqi.162480/)\n\nDont we need usb4 devices first to test all the might first ?\n\n[#10](https://www.techpowerup.com/forums/posts/4826701)[mohammed2006](https://www.techpowerup.com/forums/members/mohammed2006.88558/)\n\nCan’t wait for USB4 (v2X2)2\n\nreally how hard is it to call it USB5 it has x2 the bandwidth\n\n[#11](https://www.techpowerup.com/forums/posts/4826706)[thewan](https://www.techpowerup.com/forums/members/thewan.89848/)\n\n> ymdhisThere won't be a single combination of motherboard, chipset, driver, and cable, where this mode will be usable. The USB-C cables sold here aren't even wired for USB3, but only for USB2. It's considered the new phone charger cable here. And this is not even getting into the clusterfuck that is the usb3.1.2 usb-power gen2.3 mode 2x2 naming scheme.\n\nI have both 10Gbps and 20Gbps usb-c cables. I have verified their speeds with a Kingston XS2000 that can use the maximum 20Gbps it supports when connected to a few different PCS/Laptops in my family with 10Gbps (Ryzen X470 Desktop and 10th Gen Dell Laptop) and 20Gbps (Intel B660 Desktop). Both 10Gbps and 20Gbps cable work as advertised, although depending on the host system, my XS2000 can't seem to reach full sequential write speeds for the Dell Laptop and the Intel B660 Desktop. I do not blame the cables, the original cable that came with it also exhibit the same behavior, so I blame the system manufacturer.\n\nThose cables are not that hard to find. But yes you will have more luck finding generic or \"dodgy\" brand cables than well known brand cables. But they do work. How long they last I will never know though. I can also find USB4 cables but I don't need those and I can't test them anyway because they are too expensive, comparable to TB4 cables in pricing. Not to mention I don't have a Ryzen 6000 laptop anyway.\n\n> aQiDont we need usb4 devices first to test all the might first ?\n\nJust buy a Ryzen 6000 series laptop for a host. Then buy a good NVME SSD and a USB 4 (USB4? whatever) external enclosure. They exist. Then come back with a review. Thank you.\n\n[#12](https://www.techpowerup.com/forums/posts/4826720)[Assimilator](https://www.techpowerup.com/forums/members/assimilator.7058/)\n\nI think Thunderbolt is officially dead now. I don't see any advantage it has, or can have, over USB4 now. And that's a good thing for the industry because Thunderbolt is a royal PITA.\n\n[#13](https://www.techpowerup.com/forums/posts/4826736)[Haile Selassie](https://www.techpowerup.com/forums/members/haile-selassie.196239/)\n\nI wonder what power does it require to run 2-3 ft over copper at this speed.\n\n[#14](https://www.techpowerup.com/forums/posts/4826738)[The Von Matrices](https://www.techpowerup.com/forums/members/the-von-matrices.90803/)\n\n> ToTTenTranzPerhaps the CPU-GPU interface would actually make sense if it was asymmetric?\n>\n> Save for perhaps some select GPGPU tasks, I don't know why a GPU would need a whole lot of bandwidth to send data to the system memory. It's probably the flow of assets from system memory to VRAM that takes the most bandwidth anyway.\n\nThink laptops with high resolution displays and an external GPU. A lot of data has to flow asymmetrically from the external GPU to the iGPU to drive the internal display.\n\nMy concern with USB4 is the ever shortening length of cables. All the high speed USB-C cables are 1 meter long and you really have to search to find a longer cable. Connecting my webcam from the top of my monitor to the desktop PC on the floor was a pain because I needed a 3m cable and had to buy and return 5 different ones before I found one that reliably works at 5gbps.\n\n[#15](https://www.techpowerup.com/forums/posts/4826780)[Lycanwolfen](https://www.techpowerup.com/forums/members/lycanwolfen.172410/)\n\nUSB 4 great more USB that cannot do USB speeds. USB 2.0 was 60 mb/s and today we do have some USB drives that can finally get that speed. USB3 speed is 600 mb/s a sec well some drives now can get that but most drives maybe 30 mb/s Now USB 4 comming out. Give me a break. How long will it take before devices can actually do 2400 mb/s or 4800 mb/s or even 120 GB a sec. Nothing maybe in 40 years something will get that. I have some samsung bar USB 3.1 drives and the fastest transfer on those is maybe 250 mb/s not even USB 3.0 speeds.\n\n[#16](https://www.techpowerup.com/forums/posts/4826811)[Sabotaged\\_Enigma](https://www.techpowerup.com/forums/members/sabotaged_enigma.204004/)\n\nUSB4 1.0 2.0... Gen 1, Gen 2, Gen 2x2, Gen 2x2x2...\n\nWTF USBIF??? Make it easy, will you?\n\n[#17](https://www.techpowerup.com/forums/posts/4826817)[Mussels](https://www.techpowerup.com/forums/members/mussels.1746/)\n\nFreshwater Moderator\n\n\n> TheLostSwedeNote that it's 120/40 Gbps, so it might not work for that, unless the GPU makers come up with some clever driver trickery.\n>\n> USB4 supports PCIe tunelling, so it would be pure PCIe signals, so no latency penalty.\n\nthe wiring distance adds a latency penalty, it's small but its there - PCI-E is sensitive to distance\n\nI do like the concept of the assymetrical connections, if only they could negotiate in realtime - allowing external hard drives for example to swap around in real time depending if you're reading or writing\n\n[#18](https://www.techpowerup.com/forums/posts/4826922)[Readlight](https://www.techpowerup.com/forums/members/readlight.160019/)\n\n> ToTTenTranz120Gbps is 15GB/s which is just a tad lower than PCIe 3.0 x16.\n>\n> At these speeds, we'd get eGPUs working with no performance deficit, if this USB4 v2 handles latencies well (which it probably doesn't).\n\nThat's 10 seconds to transfer 100 GB game file.\n\n[#19](https://www.techpowerup.com/forums/posts/4826940)[TheLostSwede](https://www.techpowerup.com/forums/members/thelostswede.3382/)\n\nNews Editor\n\n\n> The Von MatricesThink laptops with high resolution displays and an external GPU. A lot of data has to flow asymmetrically from the external GPU to the iGPU to drive the internal display.\n>\n> My concern with USB4 is the ever shortening length of cables. All the high speed USB-C cables are 1 meter long and you really have to search to find a longer cable. Connecting my webcam from the top of my monitor to the desktop PC on the floor was a pain because I needed a 3m cable and had to buy and return 5 different ones before I found one that reliably works at 5gbps.\n\nThis is why there's work on active copper and fibre cables, which will obviously be pricey to start with, but cheaper than Thunderbolt cables.\n\n[#20](https://www.techpowerup.com/forums/posts/4826960)[zlobby](https://www.techpowerup.com/forums/members/zlobby.172939/)\n\nI wonder what specs we'd get for the USB4.1 Gen 6 Rev.2 PD Alt-mode Cat9 Class 8 High Speed???\n\nThis has gone beyond anything sane... :banghead:\n\n> LycanwolfenUSB 4 great more USB that cannot do USB speeds. USB 2.0 was 60 mb/s and today we do have some USB drives that can finally get that speed. USB3 speed is 600 mb/s a sec well some drives now can get that but most drives maybe 30 mb/s Now USB 4 comming out. Give me a break. How long will it take before devices can actually do 2400 mb/s or 4800 mb/s or even 120 GB a sec. Nothing maybe in 40 years something will get that. I have some samsung bar USB 3.1 drives and the fastest transfer on those is maybe 250 mb/s not even USB 3.0 speeds.\n\nExactly! Plus, these speeds can't be achieved over even moderate distances with USB4.\n\nPretty much useless spec\n\n[#21](https://www.techpowerup.com/forums/posts/4826970)[Wirko](https://www.techpowerup.com/forums/members/wirko.206133/)\n\nThe proper name for this asymmetrical thing would be...\n\nUSB4 \\[major version dot minor version\\] \\[generation\\] \\[revision\\] x(3+1)\n\noptionally followed by PD \\[major version dot minor version\\].\n\n[#22](https://www.techpowerup.com/forums/posts/4827010)[thegnome](https://www.techpowerup.com/forums/members/thegnome.205810/)\n\nJust call it USB5, the USB standard really has gone downhill since 3.1...\n\n[#23](https://www.techpowerup.com/forums/posts/4827032)[DeathtoGnomes](https://www.techpowerup.com/forums/members/deathtognomes.151150/)\n\n> thegnomeJust call it USB5, the USB standard really has gone downhill since 3.1...\n\n> TheLostSwedeIt's USB4, not USB 4.\n\nSoon it will be USB4 v2 rev3 wer3.5 at6.125 :kookoo::D\n\n[#24](https://www.techpowerup.com/forums/posts/4827053)[zlobby](https://www.techpowerup.com/forums/members/zlobby.172939/)\n\n> WirkoThe proper name for this asymmetrical thing would be...\n>\n> USB4 \\[major version dot minor version\\] \\[generation\\] \\[revision\\] x(3+1)\n>\n> optionally followed by PD \\[major version dot minor version\\].\n\nThe proper name would be 'KYS'! I mean the USB guys.\n\n[#25](https://www.techpowerup.com/forums/posts/4827057)[Aquinus](https://www.techpowerup.com/forums/members/aquinus.102461/)\n\nResident Wat-man\n\n\n> TheLostSwedeThis is why there's work on active copper and fibre cables, which will obviously be pricey to start with, but cheaper than Thunderbolt cables.\n\nThat is quite literally the difference between passive and active cables. Passive Thunderbolt 3 cables are super cheap, but they're also only a foot or so long. USB4 has the same issues when it comes to cable length. At some point it needs to become an active cable to handle the distance. When push comes to shove, active cables for TB3 or USB4 are essentially doing the same thing. I would not expect production costs when ramped up to the same capacity to be all that different. USB4 and TB3 really aren't all that different from an implementation perspective. It has more to do with licensing, not the underlying technology.\n\n[Add your own comment](https://www.techpowerup.com/forums/threads/usb4-version-2-0-said-to-get-120-gbps-asymmetric-mode.298506/reply)\n\nDec 25th, 2026 00:29 CST [change timezone](https://www.techpowerup.com/298506/usb4-version-2-0-said-to-get-120-gbps-asymmetric-mode#)\n\n[Sign in](https://www.techpowerup.com/forums/login) / [Register](https://www.techpowerup.com/forums/register)\n\n# Latest GPU Drivers\n\n- [NVIDIA GeForce 621.47 WHQL](https://www.techpowerup.com/download/nvidia-geforce-graphics-drivers/)\n- [AMD Radeon 26.12.1 WHQL](https://www.techpowerup.com/download/amd-radeon-graphics-drivers/)\n- [Intel Arc & iGPU 101.9263 Beta](https://www.techpowerup.com/download/intel-integrated-graphics-drivers/)\n\n[![](https://www.techpowerup.com/reviyuu/b784/_bf2667fd.png)](https://www.techpowerup.com/reviyuu/b784/4357er/images/gmchjhj.png)\n\n# New Forum Posts\n\n- 23:39\nby\nPasi123\n[What Was Your First Laptop?](https://www.techpowerup.com/forums/threads/what-was-your-first-laptop.356089/unread) (13)\n\n- 23:13\nby\noutohh\n[why 9070xt cant get 5120 and 6144 and 7680 with cru as 5070 could do？](https://www.techpowerup.com/forums/threads/why-9070xt-cant-get-5120-and-6144-and-7680-with-cru-as-5070-could-do%EF%BC%9F.355961/unread) (6)\n\n- 22:40\nby\nmechtech\n[Anything I can do to cable manage the GPU connectors?](https://www.techpowerup.com/forums/threads/anything-i-can-do-to-cable-manage-the-gpu-connectors.355745/unread) (25)\n\n- 21:28\nby\nAusWolf\n[RTX 3080ti in 2026/2027](https://www.techpowerup.com/forums/threads/rtx-3080ti-in-2026-2027.356099/unread) (22)\n\n- 20:47\nby\nRetroGabe\n[Current Sales, Bundles, Giveaways](https://www.techpowerup.com/forums/threads/current-sales-bundles-giveaways.125191/unread) (10456)\n\n- 19:12\nby\nLostHisMarbles\n[What phone you use as your daily driver? And, a discussion of them.](https://www.techpowerup.com/forums/threads/what-phone-you-use-as-your-daily-driver-and-a-discussion-of-them.287275/unread) (2466)\n\n- 19:04\nby\nshuffy\\_losys\n[Gacha Games - Discussions, Pulls, Updates, etc.](https://www.techpowerup.com/forums/threads/gacha-games-discussions-pulls-updates-etc.339067/unread) (1202)\n\n- 19:01\nby\n2wick\\_10029\n[\\[Offer\\] Collection of LGA 1151 Xeon v5/v6 E3-12xx compat. MB BIOSes](https://www.techpowerup.com/forums/threads/offer-collection-of-lga-1151-xeon-v5-v6-e3-12xx-compat-mb-bioses.349130/unread) (90)\n\n- 18:49\nby\nZyll Goliat\n[Local LLM General Discussion](https://www.techpowerup.com/forums/threads/local-llm-general-discussion.332426/unread) (738)\n\n- 17:12\nby\nNoci\n[Post your Speedtest.net Speeds!](https://www.techpowerup.com/forums/threads/post-your-speedtest-net-speeds.101525/unread) (2545)\n\n\n[![](https://www.techpowerup.com/reviyuu/b784/_28909c70.png)](https://www.techpowerup.com/reviyuu/b784/3091er/images/gmchjhj.png)\n\n# Popular Reviews\n\n- Dec 22nd, 2026 [Schenker Element 16 (E26) Review - Built to Be Rebuilt](https://www.techpowerup.com/review/schenker-element-16-e26/)\n- Dec 4th, 2026 [Upcoming Hardware Launches 2027 (Updated Dec 2026)](https://www.techpowerup.com/review/future-hardware-releases/)\n- Dec 23rd, 2026 [XPG Core Reactor III 1000W Review](https://www.techpowerup.com/review/xpg-core-reactor-iii-1000w/)\n- Dec 16th, 2026 [Path of Exile 2 Performance Benchmark Review](https://www.techpowerup.com/review/path-of-exile-2-performance-benchmark/)\n- Dec 21st, 2026 [Cougar LQX PRO 360 ARGB Review](https://www.techpowerup.com/review/cougar-lqx-pro-360-argb-aio-liquid-cpu-cooler/)\n- Nov 6th, 2024 [AMD Ryzen 7 9800X3D Review - The Best Gaming Processor](https://www.techpowerup.com/review/amd-ryzen-7-9800x3d/)\n- Dec 18th, 2026 [ASRock Phantom Gaming Z890I Nova Wi-Fi Review](https://www.techpowerup.com/review/asrock-phantom-gaming-z890i-nova-wi-fi/)\n- Dec 15th, 2026 [Ocypus Sigma C50 ARGB Review](https://www.techpowerup.com/review/ocypus-sigma-c50-argb/)\n- Dec 14th, 2026 [ARCTIC BioniX P12 ARGB 120 mm Fan Review](https://www.techpowerup.com/review/arctic-bionix-p12-argb-120-mm-fan/)\n- Dec 9th, 2026 [Fractal Design Torrent 2 Ambience Pro RGB Review](https://www.techpowerup.com/review/fractal-design-torrent-2-ambience-pro-rgb/)\n\n# TPU on YouTube\n\n# Controversial News Posts\n\n- [Intel Confirms Hyper-Threading Flaw Across Multiple CPU Generations, No Fix Planned](https://www.techpowerup.com/355512/intel-confirms-hyper-threading-flaw-across-multiple-cpu-generations-no-fix-planned)\n(142)\n\n- [AMD's 22-Core Zen 6 \"Medusa Point\" APU Shows Up in Geekbench](https://www.techpowerup.com/355919/amds-22-core-zen-6-medusa-point-apu-shows-up-in-geekbench)\n(135)\n\n- [Intel Core Ultra 4000 \"Nova Lake-S\" Preliminary Specs Leaked](https://www.techpowerup.com/355195/intel-core-ultra-4000-nova-lake-s-preliminary-specs-leaked)\n(83)\n\n- [NVIDIA Rumored to Restart GeForce RTX 3070 Ti Production](https://www.techpowerup.com/355681/nvidia-rumored-to-restart-geforce-rtx-3070-ti-production)\n(72)\n\n- [NVIDIA RTX 60 \"Rubin\" Plans Reportedly Take Shape](https://www.techpowerup.com/355378/nvidia-rtx-60-rubin-plans-reportedly-take-shape)\n(71)\n\n- [Microsoft Cuts Memory Utilization in Windows 11 In Response To RAMpocalypse](https://www.techpowerup.com/355249/microsoft-cuts-memory-utilization-in-windows-11-in-response-to-rampocalypse)\n(69)\n\n- [Intel Core 2000 \"Raptor Lake-S Next\" Desktop Specs Leak](https://www.techpowerup.com/355536/intel-core-2000-raptor-lake-s-next-desktop-specs-leak)\n(67)\n\n- [Frontier AI Lab Rumored to Have Cracked Advanced Cryptography](https://www.techpowerup.com/355439/frontier-ai-lab-rumored-to-have-cracked-advanced-cryptography)\n(65)",
+            "metadata": {
+              "ogTitle": "USB4 Version 2.0 Said to get 120 Gbps Asymmetric Mode",
+              "ogUrl": "https://www.techpowerup.com/298506/usb4-version-2-0-said-to-get-120-gbps-asymmetric-mode",
+              "og:image:width": "1243",
+              "twitter:title": "USB4 Version 2.0 Said to get 120 Gbps Asymmetric Mode",
+              "headings": [
+                {
+                  "level": 1,
+                  "text": "Latest GPU Drivers"
+                },
+                {
+                  "level": 1,
+                  "text": "New Forum Posts"
+                },
+                {
+                  "level": 1,
+                  "text": "Popular Reviews"
+                },
+                {
+                  "level": 1,
+                  "text": "TPU on YouTube"
+                },
+                {
+                  "level": 1,
+                  "text": "Controversial News Posts"
+                },
+                {
+                  "level": 1,
+                  "text": "USB4 Version 2.0 Said to get 120 Gbps Asymmetric Mode"
+                },
+                {
+                  "level": 3,
+                  "text": "Related News"
+                },
+                {
+                  "level": 2,
+                  "text": "66 Comments on USB4 Version 2.0 Said to get 120 Gbps Asymmetric Mode"
+                },
+                {
+                  "level": 1,
+                  "text": "Latest GPU Drivers"
+                },
+                {
+                  "level": 1,
+                  "text": "New Forum Posts"
+                },
+                {
+                  "level": 1,
+                  "text": "Popular Reviews"
+                },
+                {
+                  "level": 1,
+                  "text": "TPU on YouTube"
+                },
+                {
+                  "level": 1,
+                  "text": "Controversial News Posts"
+                }
+              ],
+              "language": "en",
+              "twitter:card": "summary",
+              "title": "USB4 Version 2.0 Said to get 120 Gbps Asymmetric Mode | TechPowerUp",
+              "ogDescription": "It was only yesterday that the USB Promoters Group announced the USB4 Version 2.0 spec with support for speeds of up to 80 Gbps, something TechPowerUp mentioned at the end of our USB4 article back in June. Now details of a 120 Gbps asymmetric mode has popped up, courtesy of Angstronomics and...",
+              "og:title": "USB4 Version 2.0 Said to get 120 Gbps Asymmetric Mode",
+              "application-name": "TechPowerUp",
+              "og:site_name": "TechPowerUp",
+              "og:url": "https://www.techpowerup.com/298506/usb4-version-2-0-said-to-get-120-gbps-asymmetric-mode",
+              "robots": "max-image-preview:large",
+              "og:description": "It was only yesterday that the USB Promoters Group announced the USB4 Version 2.0 spec with support for speeds of up to 80 Gbps, something TechPowerUp mentioned at the end of our USB4 article back in June. Now details of a 120 Gbps asymmetric mode has popped up, courtesy of Angstronomics and...",
+              "og:image": "https://www.techpowerup.com/img/5KQiu3QpWA1k6206.jpg",
+              "og:image:height": "565",
+              "ogSiteName": "TechPowerUp",
+              "og:type": "article",
+              "twitter:site": "@TechPowerUp",
+              "twitter:description": "It was only yesterday that the USB Promoters Group announced the USB4 Version 2.0 spec with support for speeds of up to 80 Gbps, something TechPowerUp mentioned at the end of our USB4 article back in June. Now details of a 120 Gbps asymmetric mode has popped up, courtesy of Angstronomics and...",
+              "viewport": "width=device-width, initial-scale=1",
+              "article:publisher": "https://www.facebook.com/TechPowerUp",
+              "twitter:url": "https://www.techpowerup.com/298506/usb4-version-2-0-said-to-get-120-gbps-asymmetric-mode",
+              "twitter:image": "https://www.techpowerup.com/img/5KQiu3QpWA1k6206.jpg",
+              "ogImage": "https://www.techpowerup.com/img/5KQiu3QpWA1k6206.jpg",
+              "favicon": "https://tpucdn.com/favicon-v1797335573.ico",
+              "scrapeId": "01a2abe3-45ef-77ee-8aee-40f665098e6b",
+              "alternates": [
+                {
+                  "href": "https://www.techpowerup.com/rss/news",
+                  "type": "application/rss+xml",
+                  "title": "TechPowerUp Frontpage News"
+                },
+                {
+                  "href": "https://www.techpowerup.com/rss/reviews",
+                  "type": "application/rss+xml",
+                  "title": "TechPowerup Reviews"
+                }
+              ],
+              "sourceURL": "https://www.techpowerup.com/298506/usb4-version-2-0-said-to-get-120-gbps-asymmetric-mode",
+              "url": "https://www.techpowerup.com/298506/usb4-version-2-0-said-to-get-120-gbps-asymmetric-mode",
+              "statusCode": 200,
+              "contentType": "text/html; charset=UTF-8",
+              "timezone": "America/New_York",
+              "proxyUsed": "basic",
+              "cacheState": "miss",
+              "markdownSource": "html-conversion",
+              "indexId": "a69fd4fc-df4f-4237-8e60-57cb494509e7",
+              "creditsUsed": 1
+            }
+          },
+          {
+            "url": "https://community.cadence.com/cadence_blogs_8/b/fv/posts/usb4-version-2-0-next-frontier-in-high-speed-data-tunneling",
+            "title": "USB4 Version 2.0 – Next frontier in High-Speed Data ...",
+            "description": "This specification enables up to 80 Gbps link speed per direction in symmetric mode, and up to 120 Gbps link speed in asymmetric mode.",
+            "position": 2,
+            "markdown": "![Banner](<Base64-Image-Removed>)\n\n# Cadence Community\n\n**Happy Holidays from Cadence Community!**\n\nCadence Community will be temporarily unavailable for scheduled maintenance from December 23 through January 4.\nWe apologize for any inconvenience and appreciate your patience and understanding.\n\nWishing you a wonderful holiday season! We look forward to welcoming you back in the New Year.",
+            "metadata": {
+              "title": "Cadence Community",
+              "viewport": "width=device-width, initial-scale=1",
+              "headings": [
+                {
+                  "level": 1,
+                  "text": "Cadence Community"
+                }
+              ],
+              "scrapeId": "01a2abe3-45ef-77ee-8aee-47cb48152fca",
+              "sourceURL": "https://community.cadence.com/cadence_blogs_8/b/fv/posts/usb4-version-2-0-next-frontier-in-high-speed-data-tunneling",
+              "url": "https://community.cadence.com/cadence_blogs_8/b/fv/posts/usb4-version-2-0-next-frontier-in-high-speed-data-tunneling",
+              "statusCode": 200,
+              "contentType": "text/html; charset=UTF-8",
+              "timezone": "America/New_York",
+              "proxyUsed": "basic",
+              "cacheState": "miss",
+              "markdownSource": "html-conversion",
+              "indexId": "5ce3f75d-7359-4aaa-8877-d9fd4e2c7fc6",
+              "creditsUsed": 1
+            }
+          },
+          {
+            "url": "https://ia.acs.org.au/article/2022/usb4-version-2-0-is-out--boasting-80gbps-of-bandwidth.html",
+            "title": "USB4 Version 2.0 is out, boasting 80Gbps of bandwidth",
+            "description": "# USB4 Version 2.0 is out, boasting 80Gbps of bandwidth\n## New USB standard doubles the speed using the same cable.\nWhere needed, a new “asymmetric” mode can be activated, allowing a host device to output 120 Gbps while limiting the return to 40 Gbps, giving the new protocol unprecedented versatility.\n\n[usb](https://ia.acs.org.au/search-results.html?keyword=usb) [usb4 version 2.0](https://ia.acs.org.au/search-results.html?keyword=usb4%20version%202.0) [80gbps bandwidth](https://ia.acs.org.au/search-results.html?keyword=80gbps%20bandwidth) [thunderbolt3](https://ia.acs.org.au/search-results.html?keyword=thunderbolt3)",
+            "position": 3,
+            "markdown": "# USB4 Version 2.0 is out, boasting 80Gbps of bandwidth\n\n## New USB standard doubles the speed using the same cable.\n\nBy Bill Toulas on Sep 12 2022 04:15 PM\n\n\n![](https://ia.acs.org.au/content/dam/ia/article/images/2022/new%20usb.jpg)\n\nIt's USB speed lightning! Photo: Shutterstock\n\n[![](https://www.acs.org.au/content/dam/acs/ACSimages/campaigns/ad-ACS-Whats-on-Cyber-Strong-IA-MREC-300x309.jpg)](https://www.acs.org.au/campaign/whats-on-at-acs.html?utm_source=ia&utm_medium=website&utm_campaign=whatson&deliveryName=squarebanner)\n\nThe USB-IF (Implementers Forum) has [announced the release](https://www.usb.org/sites/default/files/2022-09/USB%20PG%20USB4%20Version%202.0%2080Gbps%20Announcement_FINAL.pdf) of a new USB specification, namely ‘USB4 Version 2.0’, which still uses the type-C connector, yet is a massive upgrade in terms of data rate speeds, smart bandwidth allocation, and power delivery.\n\nThe new USB generation ensures backwards compatibility with older electronic devices that use USB 2.0 and USB 3.2 while letting people reap the benefits of technological advancement on hardware capable of using USB4 v2 to its full potential.\n\n**Blasting speeds**\n\nUSB4 v2 doubles the transfer data rate of the previous generation, USB4 Gen 3x2, taking it from 20 Gbps to 40 Gbps per channel.\n\nHowever, because UBS4 v2 is based on the Thunderbolt 3 protocol, which uses dual bidirectional lanes, when USB4 v2-rated cables are used, the maximum possible transfer rate can reach up to 80 Gbps (9.6 GB/sec).\n\nWhere needed, a new “asymmetric” mode can be activated, allowing a host device to output 120 Gbps while limiting the return to 40 Gbps, giving the new protocol unprecedented versatility.\n\n**More power**\n\nUSB4 v2 can deliver charging power of up to 240W. For comparison, the previous generation, USB 3.2, is limited to 100W.\n\nUnfortunately, “daisy chain” connectivity is still not supported, so putting all that power into good use isn’t yet possible.\n\nStill, the upgrade to 240W will give users the option to energise more power-demanding devices.\n\n**Integration and bandwidth allocation**\n\nUSB4 v2 will be the first generation to tunnel DisplayPort 1.4a to take full advantage of the higher available bandwidth while also dynamically allocating bandwidth where needed.\n\nFor example, if you stream media from a USB4 v2 hub and your port delivers stable, high-quality feed at 15 Gbps, the remaining bandwidth of 25 Gbps will be allocated to the external drive hooked up on the same hub.\n\nThe latest version of the USB standards extends tunnelling support to PCIe, making it an excellent candidate for applications with extreme data transfer rate requirements, such as external graphics cards.\n\n**Naming scheme storm**\n\nUSB-IF’s announcement of the new standard has raised much criticism among technology enthusiasts, as it constitutes yet another departure from the previously established and already very confusing naming convention using “point” releases with Gen definition.\n\nThe particular organisation isn’t new to controversial naming decisions as it is responsible for “monstrosities” such as ‘USB 3.2 Gen 2x2’, renaming old protocol versions years after their initial release to make them fit new naming schemes, and generally creating confusion among consumers.\n\nHowever, this time, the criticism against USB-IF might be unfair.\n\nAs the organisation explained in a subsequent statement responding to the critics, the announcement of the new protocol is aimed at hardware vendors and developers, not consumers.\n\nFor consumers, USB-IF has created a [set of logos](https://www.usb.org/sites/default/files/usb_type-c_cable_power_rating_logo_usage_guidelines_020222.pdf) displaying the max speed and wattage a cable can reach, so the performance is clear to the buyer even if the USB generation isn’t labelled.\n\nWhile the idea of certified logos is positive, it’s up to device makers to adopt it; otherwise, the market confusion worsens.\n\n**Coming in 2023**\n\nEvery new hardware protocol release is characterised by multiple years of delay until hardware makers push something compatible to the market.\n\nIn the case of USB4 Version 2.0, the first products to support it are expected to be Intel’s ‘Meteor Lake’ processors, which should be out by late 2023.\n\nAMD may take up to two more years to support the new protocol, while Apple is typically somewhere between the two.\n\nBill Toulas\n\n\n\nBill Toulas is an experienced infosec and tech writer, regularly contributing to publications including Bleeping Computer and TechNadu. Bill is currently based on the idyllic Mediterranean island of Cyprus.\n\n\nCopyright © Information Age, ACS\n\n\nTags:\n\n[usb](https://ia.acs.org.au/search-results.html?keyword=usb) [usb4 version 2.0](https://ia.acs.org.au/search-results.html?keyword=usb4%20version%202.0) [80gbps bandwidth](https://ia.acs.org.au/search-results.html?keyword=80gbps%20bandwidth) [thunderbolt3](https://ia.acs.org.au/search-results.html?keyword=thunderbolt3)",
+            "metadata": {
+              "viewport": [
+                "width=device-width, initial-scale=1.0",
+                "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
+              ],
+              "ogTitle": "USB4 Version 2.0 is out, boasting 80Gbps of bandwidth",
+              "content-page-ref": "bnB5zv8VijLaP0DyYe5tM1V7gDGcKFeXwjTu0UWkeC2ywUmrcAqKwpImtKkUfxGG_BWWlTagK9ZUCQaXVFCfkIDdcf_CThQq4LEgQ-jY_WF_6M7oXzxhF4kxwvbk9yqkTVZHOSG-4cf70PWyJZufKg",
+              "bingbot": "noarchive",
+              "twitter:title": "USB4 Version 2.0 is out, boasting 80Gbps of bandwidth",
+              "ogDescription": "New USB standard doubles the speed using the same cable.",
+              "Keywords": "usb,usb4 version 2.0,80gbps bandwidth,thunderbolt3",
+              "title": "USB4 Version 2.0 is out, boasting 80Gbps of bandwidth | Information Age | ACS",
+              "ogUrl": "https://ia.acs.org.au/article/2022/usb4-version-2-0-is-out--boasting-80gbps-of-bandwidth.html",
+              "og:type": "article",
+              "twitter:card": "summary",
+              "Description": "New USB standard doubles the speed using the same cable.",
+              "og:image": "https://ia.acs.org.au/content/dam/ia/article/images/2022/new%20usb.jpg",
+              "language": "en",
+              "referrer": "origin-when-crossorigin",
+              "og:title": "USB4 Version 2.0 is out, boasting 80Gbps of bandwidth",
+              "og:description": "New USB standard doubles the speed using the same cable.",
+              "ogImage": "https://ia.acs.org.au/content/dam/ia/article/images/2022/new%20usb.jpg",
+              "twitter:url": "https://ia.acs.org.au/article/2022/usb4-version-2-0-is-out--boasting-80gbps-of-bandwidth.html",
+              "twitter:description": "New USB standard doubles the speed using the same cable.",
+              "headings": [
+                {
+                  "level": 1,
+                  "text": "USB4 Version 2.0 is out, boasting 80Gbps of bandwidth"
+                },
+                {
+                  "level": 2,
+                  "text": "New USB standard doubles the speed using the same cable."
+                },
+                {
+                  "level": 3,
+                  "text": "Related Articles"
+                },
+                {
+                  "level": 2,
+                  "text": "iPhone 15 concedes to USB-C port"
+                },
+                {
+                  "level": 2,
+                  "text": "Beware exploding USBs"
+                },
+                {
+                  "level": 2,
+                  "text": "New USB-C rules a blow to Apple"
+                },
+                {
+                  "level": 2,
+                  "text": "Sydney IT firm fined $30k over workers' unpaid wages"
+                },
+                {
+                  "level": 2,
+                  "text": "Information Age Comment Policy"
+                },
+                {
+                  "level": 6,
+                  "text": "Log in with"
+                },
+                {
+                  "level": 6,
+                  "text": "or sign up with Disqus or pick a name"
+                },
+                {
+                  "level": 3,
+                  "text": "Disqus is a discussion network"
+                },
+                {
+                  "level": 2,
+                  "text": "Discussion Favorited!"
+                }
+              ],
+              "og:url": "https://ia.acs.org.au/article/2022/usb4-version-2-0-is-out--boasting-80gbps-of-bandwidth.html",
+              "twitter:image": "https://ia.acs.org.au/content/dam/ia/article/images/2022/new%20usb.jpg",
+              "og:image:height": "275",
+              "og:site_name": "Information Age",
+              "twitter:site": "@ACSnewsfeed",
+              "ogSiteName": "Information Age",
+              "og:image:width": "526",
+              "twitter:creator": "@ACSnewsfeed",
+              "favicon": "https://ia.acs.org.au/etc.clientlibs/ia/clientlibs/clientlib-all/resources/favicon.ico",
+              "scrapeId": "01a2abe3-45ef-77ee-8aee-4898abd25db8",
+              "canonicalUrl": "https://ia.acs.org.au/article/2022/usb4-version-2-0-is-out--boasting-80gbps-of-bandwidth.html",
+              "sourceURL": "https://ia.acs.org.au/article/2022/usb4-version-2-0-is-out--boasting-80gbps-of-bandwidth.html",
+              "url": "https://ia.acs.org.au/article/2022/usb4-version-2-0-is-out--boasting-80gbps-of-bandwidth.html",
+              "statusCode": 200,
+              "contentType": "text/html;charset=utf-8",
+              "timezone": "America/New_York",
+              "proxyUsed": "basic",
+              "cacheState": "miss",
+              "markdownSource": "html-conversion",
+              "indexId": "822eb11e-96c4-405f-8d1a-9d61aa4457af",
+              "creditsUsed": 1
+            }
+          }
+        ]
+      },
+      "id": "01a2abe3-45b7-741e-8ec9-01e8272b9686",
+      "creditsUsed": 5,
+      "lane": "instant",
+      "maxCredits": null,
+      "maxCreditsReached": false
+    }
+  }
+}

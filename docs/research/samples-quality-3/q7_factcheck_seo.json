@@ -1,0 +1,655 @@
+{
+  "id": "q7_factcheck_seo",
+  "label": "Q7",
+  "query": "USB4 Version 2.0 asymmetric mode maximum bandwidth Gbps",
+  "linkup_standard": {
+    "status": 200,
+    "latency_ms": 785,
+    "request": {
+      "q": "USB4 Version 2.0 asymmetric mode maximum bandwidth Gbps",
+      "depth": "standard",
+      "outputType": "searchResults",
+      "maxResults": 10
+    },
+    "response": {
+      "results": [
+        {
+          "name": "USB4 2.0 Specification: 80Gbps & 240W Complete Reference | USBtoUSB Standards",
+          "url": "https://usbtousb.com/standards-wiki/usb4-2-specification-overview/",
+          "content": "Technical deep-dive into USB4 2.0 architecture: 80Gbps asymmetric modes, 240W EPR power delivery, PCIe 5.0 and DisplayPort 2.1 tunneling.\nUSB4 2.0 (published September 2022) doubles the maximum bandwidth of USB4 from 40Gbps to 80Gbps while maintaining backward compatibility with USB 3.2, USB 2.0, and Thunderbolt 3/4. USB4 2.0 introduces asymmetric lane allocation for the first time in USB history:",
+          "favicon": "https://favicons.linkup.so?domain=usbtousb.com",
+          "type": "text"
+        },
+        {
+          "name": "USB Standards and Speeds: USB 1.0 to USB4 v2 | usb.info",
+          "url": "https://usb.info/usb-standards/",
+          "content": "USB4 Version 2.0 · 2022 · USB 80Gbps · 80 Gbit/s (up to about 120 Gbit/s asymmetric) · USB-C only Matching product USB microphone Amazon →\nUSB4 Version 2.0, released in 2022, raises the ceiling to 80 Gbit/s in both directions at once, or up to roughly 120 Gbit/s in one direction when the other direction is allowed to carry less, an arrangement known as asymmetric mode. It targets demanding uses such as external graphics cards, high resolution or multiple external displays, and fast external storage.\nUSB4 works differently: it can carry several kinds of traffic, such as ordinary USB data, DisplayPort video, and sometimes Thunderbolt native traffic, over the same physical link at the same time, a method called tunneling. The available bandwidth is then shared dynamically between whatever is actually connected, for example a display and a fast storage device plugged into the same dock.\nUSB 3.2, released in 2017, renamed both existing tiers again, this time to USB 3.2 Gen 1 and USB 3.2 Gen 2, and added a new two lane mode called USB 3.2 Gen 2x2 that reaches 20 Gbit/s. The 2x2 mode uses both data lanes inside a USB-C cable at once, which is why it only exists over USB-C and never over the older USB-A connector. USB4, released in 2019, is built on the protocol foundations of Thunderbolt 3, and it only ever appears on USB-C.",
+          "favicon": "https://favicons.linkup.so?domain=usb.info",
+          "type": "text"
+        },
+        {
+          "name": "USB4 Version 2.0 Data Transfer Rate Explained: 80 Gbps &amp; 120 Gbps · asmr.education",
+          "url": "https://asmr.education/faq/usb-c/usb4-v2-data-transfer-rate",
+          "content": "TL;DR: USB4 Version 2.0 supports a maximum data transfer rate of 80 Gbps using symmetric tunneling, or up to 120 Gbps in an asymmetric configuration that prioritizes one direction of traffic.\nIn its standard symmetric operating mode, USB4 Version 2.0 delivers 80 Gbps of aggregate bandwidth. This is split evenly across two lanes, each running at 40 Gbps, with data flowing in both directions simultaneously.\nHowever, the specification also introduces an asymmetric mode that can push data at up to 120 Gbps in one direction by allocating three logical lanes for transmit and one for receive (or vice versa). This configuration is designed for scenarios where traffic is overwhelmingly unidirectional, such as driving multiple high refresh rate displays or streaming uncompressed video to an external GPU enclosure. In asymmetric mode, the receive direction still gets 40 Gbps, which remains more than sufficient for control signals, acknowledgments, and modest return data. The 120 Gbps figure represents the absolute peak data transfer rate the specification can achieve under ideal conditions.\nActive cables and retimer chips can extend reach further, but for connections under one meter, many current cables will work at the full 80 Gbps symmetric rate.\nAchieving the full 80 or 120 Gbps requires that every component in the chain, including the host controller, the cable, and the peripheral device, supports the Version 2.0 specification.\nCable quality also matters: while passive cables can handle 80 Gbps at short lengths, longer runs or the 120 Gbps asymmetric mode will likely require active cables or cables specifically certified for the higher data rate.\nIt aligns closely with Thunderbolt 5, which Intel developed in parallel and which shares the same 80/120 Gbps capability using PAM3 signaling.\n- USB4 Version 2.0 supports a maximum data transfer rate of 80 Gbps in symmetric mode and up to 120 Gbps in asymmetric mode.",
+          "favicon": "https://favicons.linkup.so?domain=asmr.education",
+          "publishedAt": "2026-03-31",
+          "type": "text"
+        },
+        {
+          "name": "USB4 Version 2.0 from Simulation to Tx, Rx, and Interconnect Test | Signal Integrity Journal",
+          "url": "https://www.signalintegrityjournal.com/articles/3114-usb4-version-20-from-simulation-to-tx-rx-and-interconnect-test",
+          "content": "The USB-IF released the USB4 Version 2.0 Specification in October 2022. With this latest specification, each link will have four bidirectional differential lanes, and each lane will run at 25.6 Giga Baud (GBd), 40 Gb/s. In the symmetric mode, each link will have two lanes running at 40 Gb/s for an aggregate 80 Gb/s in each direction. With a new asymmetric mode, the link can be negotiated to transmit three lanes in one direction. The net result is 120 Gb/s in one direction, and 40 Gb/s in the other direction in asymmetric mode.  \nTo increase and double bandwidth, this next-generation USB technology chooses PAM3 at 25.6 GBd and 40 Gb/s using 11 bit/17 trit encoding.",
+          "favicon": "https://favicons.linkup.so?domain=www.signalintegrityjournal.com",
+          "publishedAt": "2023-05-04",
+          "type": "text"
+        },
+        {
+          "name": "USB4 Version 2.0 - Next frontier in High-Speed Data Tunneling | ChipEstimate.com",
+          "url": "https://www.chipestimate.com/USB4-Version-20-Next-frontier-in-High-Speed-Data-Tunneling/Cadence/blogs/3647",
+          "content": "USB4 Version 2.0 specification was recently released by the USB Promoter Group. This specification enables up to 80 Gbps link speed per direction in symmetric mode, and up to 120 Gbps link speed in asymmetric mode.",
+          "favicon": "https://favicons.linkup.so?domain=www.chipestimate.com",
+          "type": "text"
+        },
+        {
+          "name": "What Is USB4? The Specs and Speeds Explained",
+          "url": "https://techreviewadvisor.com/what-is-usb4/",
+          "content": "…transfer speeds of 20 Gbps and 40 Gbps, while USB4 Version 2.0 supports up to 80 Gbps, or 120 Gbps in asymmetric configurations.\nHowever, the subsequent publication of the USB4 Version 2.0 specification significantly increased these performance thresholds. Version 2.0 introduces a maximum bi-directional signaling rate of 80 Gbps, utilizing a new physical layer architecture. This update also permits asymmetric data transmission.\nThe protocol offers baseline bi-directional transfer speeds of 20 Gbps and 40 Gbps, while USB4 Version 2.0 supports up to 80 Gbps, or 120 Gbps in asymmetric configurations.\nIn this configuration, the connection allocates three lanes for sending data and one lane for receiving, achieving up to 120 Gbps in one direction while maintaining 40 Gbps in the other. This asymmetric mode is particularly useful for driving high-end, bandwidth-intensive external displays. USB4 mandates the integration of the USB Power Delivery (USB-PD) standard across all compliant devices.\nAt the physical layer, its protocol is designed to interoperate with USB 3.2, USB 2.0, and Thunderbolt 3 devices. When connecting a USB4 accessory to an older port, the connection automatically falls back to the fastest speed supported by the older host. For example, plugging a USB4 drive into a USB 3.2 Gen 2 port will limit transfer speeds to 10 Gbps.",
+          "favicon": "https://favicons.linkup.so?domain=techreviewadvisor.com",
+          "type": "text"
+        },
+        {
+          "name": "ASMedia and Via Labs are developing USB4 v2 controllers, still 18 months away from launch",
+          "url": "https://tech.yahoo.com/computing/articles/asmedia-via-labs-developing-usb4-101330342.html",
+          "content": "Until then, USB4 version 2 with an 80 Gb/s transfer rate and 120 Gb/s boost mode will be a prerogative of Apple and Intel-based machines.\nUSB4 version 2.0 represents a significant upgrade to USB4 by doubling the maximum symmetrical bandwidth from 40 Gbps to 80 Gbps and enabling a 120 Gbps asymmetric mode (3 transmit lanes, 1 receive lane) for high-resolution display use cases. But performance is perhaps not the key difference between USB4 and USB4 v2, as the latter introduces a new signaling method — PAM-3 — that transmits more bits per cycle than the NRZ encoding used in USB4 while still operating over existing certified USB-C cables.\n|  | USB4 | USB4 v2.0 | Thunderbolt 4 | Thunderbolt 5 |\n| Max Bandwidth (Bi-dir) | 40 Gbps | 80 Gbps | 40 Gbps | 80 Gbps |\n| Max Bandwidth (Uni-dir) | 40 Gbps | 120 Gbps (3:1 asymmetric) | 40 Gbps | 120 Gbps |\n| Encoding | NRZ | PAM-3 | NRZ | PAM-3 |\n| Cable Compatibility | Active/passive for 40 Gbps | Passive 40 Gbps cables usable for 80 Gbps | Same as TB3, requires certified cables | Requires certified cables for 80/120 Gbps |\nTB5 sits on top of USB4 v2 (in fact, Intel requires adopters of TB5 to first certify their products with the USB-IF for USB4 v2 compliance), adopts similar signaling technology, and offers equivalent 80 Gbps bi-directional throughput with support for the same 120 Gbps asymmetric mode under its 'Bandwidth Boost' feature.",
+          "favicon": "https://favicons.linkup.so?domain=tech.yahoo.com",
+          "publishedAt": "2025-05-29",
+          "type": "text"
+        },
+        {
+          "name": "USB - Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/USB",
+          "content": "…80 Gbit/s bidirectional, and an asymmetric mode supporting 120/40 Gbit/s (host→device / device→host) for video-heavy use cases.\nUSB4 Version 2.0 (announced 1 September 2022) adds a new physical layer and higher signalling rates: up to 80 Gbit/s bidirectional, and an asymmetric mode supporting 120/40 Gbit/s (host→device / device→host) for video-heavy use cases. It achieves this using PAM3 signaling and, in many cases, existing passive “40 Gbit/s” USB-C cables; a new 80 Gbit/s active cable category is also defined.\nUSB 3.0 and later specifications define one dedicated pair for USB 2.0 compatibility and two or four pairs for data transfer: two data wire pairs realising full-duplex (FDx) for single lane (×1) variants require at least SuperSpeed (SS) connectors; four pairs realising full-duplex for two lane (×2) variants require USB-C connectors. USB4 Gen 4 requires the use of all four pairs but allow for asymmetrical pairs configuration.\n↑ \"USB Promoter Group Announces USB4® Version 2.0 (80 Gbps)\" (PDF).\nIn particular, USB4 supports the tunneling of the Thunderbolt 3 protocols, namely PCI Express (PCIe, load/store interface) and DisplayPort (display interface). USB4 also adds host-to-host interfaces. Each specification sub-version supports different signaling rates from 1.5 and 12 Mbit/s half-duplex in USB 1.0/1.1 to 80 Gbit/s full-duplex in USB4 2.0.\nThe USB 1.1 specification replaces USB 1.0. The USB 2.0 specification is backward-compatible with USB 1.0/1.1. The USB 3.2 specification replaces USB 3.1 (and USB 3.0) while including the USB 2.0 specification. USB4 \"functionally replaces\" USB 3.2 while retaining the USB 2.0 bus operating in parallel.",
+          "favicon": "https://favicons.linkup.so?domain=en.wikipedia.org",
+          "type": "text"
+        },
+        {
+          "name": "USB4 — Grokipedia",
+          "url": "https://grokipedia.com/page/USB4",
+          "content": "In September 2022, the USB Promoter Group announced USB4 Version 2.0, which doubles the maximum bandwidth to 80 Gbps (40 Gbps per lane across two lanes) while maintaining full compatibility with the original specification and earlier USB generations.\n[Version 2.0](https://grokipedia.com/page/Version_2.0)extends this further with up to 80 Gbps symmetric operation or an asymmetric mode reaching 120 Gbps in one direction and 40 Gbps in the other, optimizing for scenarios like high-bandwidth video output or data ingestion.\nVersion 2.0 extends this to 80 Gbps symmetric bandwidth using PAM3 signaling over two  \n[\\[1\\]](#ref-1)  \n[lanes](https://grokipedia.com/page/The_Lanes), doubling the aggregate throughput for demanding applications like high-resolution displays and storage; an optional asymmetric mode allocates 120 Gbps in one direction (primarily for video output) paired with 40 Gbps in the reverse, enhancing efficiency for unidirectional high-bandwidth scenarios.\nUSB4 Version 2.0 was officially released by the  \n[USB Implementers Forum](https://grokipedia.com/page/USB_Implementers_Forum)(USB-IF) in October 2022, introducing significant enhancements to the USB4 standard with support for up to 80 Gbps symmetric data transfer rates and 120 Gbps asymmetric modes (80 Gbps upstream and 40 Gbps downstream).\n[Pulse Amplitude Modulation](https://grokipedia.com/page/Pulse-amplitude_modulation)with 3 levels) signaling, which operates at 25.6 GBaud to achieve the elevated throughput without requiring entirely new cabling infrastructure.",
+          "favicon": "https://favicons.linkup.so?domain=grokipedia.com",
+          "publishedAt": "2026-09-30",
+          "type": "text"
+        },
+        {
+          "name": "Thunderbolt 5 vs USB4 v2: Differences Explained",
+          "url": "https://thesiliconledger.com/thunderbolt-5-vs-usb4-v2-differences",
+          "content": "Version 1.0 topped out at 40 Gbps. According to the [USB4 article on Wikipedia](https://en.wikipedia.org/wiki/USB4), the USB Promoter Group published Version 2.0 in October 2022 and added an 80 Gbps symmetric mode plus an asymmetric mode of 120 Gbps in one direction and 40 Gbps in the other.  \nThe speed jump comes from PAM-3 signalling, which lets 80 Gbps run over the same type of passive 40 Gbps cable in short lengths.\n- 80 Gbps symmetric, with a 120 Gbps/40 Gbps asymmetric mode that Intel markets as Bandwidth Boost.\nUSB4 v2 ports can reach 80 Gbps and 120 Gbps asymmetric, but optional features still vary by manufacturer.",
+          "favicon": "https://favicons.linkup.so?domain=thesiliconledger.com",
+          "type": "text"
+        }
+      ]
+    }
+  },
+  "linkup_fast": {
+    "status": 200,
+    "latency_ms": 214,
+    "request": {
+      "q": "USB4 Version 2.0 asymmetric mode maximum bandwidth Gbps",
+      "depth": "fast",
+      "outputType": "searchResults",
+      "maxResults": 10
+    },
+    "response": {
+      "results": [
+        {
+          "name": "USB4 2.0 Specification: 80Gbps & 240W Complete Reference | USBtoUSB Standards",
+          "url": "https://usbtousb.com/standards-wiki/usb4-2-specification-overview/",
+          "content": "Technical deep-dive into USB4 2.0 architecture: 80Gbps asymmetric modes, 240W EPR power delivery, PCIe 5.0 and DisplayPort 2.1 tunneling.\nUSB4 2.0 (published September 2022) doubles the maximum bandwidth of USB4 from 40Gbps to 80Gbps while maintaining backward compatibility with USB 3.2, USB 2.0, and Thunderbolt 3/4. USB4 2.0 introduces asymmetric lane allocation for the first time in USB history:",
+          "favicon": "https://favicons.linkup.so?domain=usbtousb.com",
+          "type": "text"
+        },
+        {
+          "name": "USB Standards and Speeds: USB 1.0 to USB4 v2 | usb.info",
+          "url": "https://usb.info/usb-standards/",
+          "content": "USB4 Version 2.0 · 2022 · USB 80Gbps · 80 Gbit/s (up to about 120 Gbit/s asymmetric) · USB-C only Matching product USB microphone Amazon →\nUSB4 Version 2.0, released in 2022, raises the ceiling to 80 Gbit/s in both directions at once, or up to roughly 120 Gbit/s in one direction when the other direction is allowed to carry less, an arrangement known as asymmetric mode. It targets demanding uses such as external graphics cards, high resolution or multiple external displays, and fast external storage.\nUSB4 works differently: it can carry several kinds of traffic, such as ordinary USB data, DisplayPort video, and sometimes Thunderbolt native traffic, over the same physical link at the same time, a method called tunneling. The available bandwidth is then shared dynamically between whatever is actually connected, for example a display and a fast storage device plugged into the same dock.\nUSB 3.2, released in 2017, renamed both existing tiers again, this time to USB 3.2 Gen 1 and USB 3.2 Gen 2, and added a new two lane mode called USB 3.2 Gen 2x2 that reaches 20 Gbit/s. The 2x2 mode uses both data lanes inside a USB-C cable at once, which is why it only exists over USB-C and never over the older USB-A connector. USB4, released in 2019, is built on the protocol foundations of Thunderbolt 3, and it only ever appears on USB-C.",
+          "favicon": "https://favicons.linkup.so?domain=usb.info",
+          "type": "text"
+        },
+        {
+          "name": "USB4 Version 2.0 Data Transfer Rate Explained: 80 Gbps &amp; 120 Gbps · asmr.education",
+          "url": "https://asmr.education/faq/usb-c/usb4-v2-data-transfer-rate",
+          "content": "TL;DR: USB4 Version 2.0 supports a maximum data transfer rate of 80 Gbps using symmetric tunneling, or up to 120 Gbps in an asymmetric configuration that prioritizes one direction of traffic.\nIn its standard symmetric operating mode, USB4 Version 2.0 delivers 80 Gbps of aggregate bandwidth. This is split evenly across two lanes, each running at 40 Gbps, with data flowing in both directions simultaneously.\nHowever, the specification also introduces an asymmetric mode that can push data at up to 120 Gbps in one direction by allocating three logical lanes for transmit and one for receive (or vice versa). This configuration is designed for scenarios where traffic is overwhelmingly unidirectional, such as driving multiple high refresh rate displays or streaming uncompressed video to an external GPU enclosure. In asymmetric mode, the receive direction still gets 40 Gbps, which remains more than sufficient for control signals, acknowledgments, and modest return data. The 120 Gbps figure represents the absolute peak data transfer rate the specification can achieve under ideal conditions.\nActive cables and retimer chips can extend reach further, but for connections under one meter, many current cables will work at the full 80 Gbps symmetric rate.\nAchieving the full 80 or 120 Gbps requires that every component in the chain, including the host controller, the cable, and the peripheral device, supports the Version 2.0 specification.\nCable quality also matters: while passive cables can handle 80 Gbps at short lengths, longer runs or the 120 Gbps asymmetric mode will likely require active cables or cables specifically certified for the higher data rate.\nIt aligns closely with Thunderbolt 5, which Intel developed in parallel and which shares the same 80/120 Gbps capability using PAM3 signaling.\n- USB4 Version 2.0 supports a maximum data transfer rate of 80 Gbps in symmetric mode and up to 120 Gbps in asymmetric mode.",
+          "favicon": "https://favicons.linkup.so?domain=asmr.education",
+          "publishedAt": "2026-03-31",
+          "type": "text"
+        },
+        {
+          "name": "USB4 Version 2.0 from Simulation to Tx, Rx, and Interconnect Test | Signal Integrity Journal",
+          "url": "https://www.signalintegrityjournal.com/articles/3114-usb4-version-20-from-simulation-to-tx-rx-and-interconnect-test",
+          "content": "The USB-IF released the USB4 Version 2.0 Specification in October 2022. With this latest specification, each link will have four bidirectional differential lanes, and each lane will run at 25.6 Giga Baud (GBd), 40 Gb/s. In the symmetric mode, each link will have two lanes running at 40 Gb/s for an aggregate 80 Gb/s in each direction. With a new asymmetric mode, the link can be negotiated to transmit three lanes in one direction. The net result is 120 Gb/s in one direction, and 40 Gb/s in the other direction in asymmetric mode.  \nTo increase and double bandwidth, this next-generation USB technology chooses PAM3 at 25.6 GBd and 40 Gb/s using 11 bit/17 trit encoding.",
+          "favicon": "https://favicons.linkup.so?domain=www.signalintegrityjournal.com",
+          "publishedAt": "2023-05-04",
+          "type": "text"
+        },
+        {
+          "name": "USB4 Version 2.0 - Next frontier in High-Speed Data Tunneling | ChipEstimate.com",
+          "url": "https://www.chipestimate.com/USB4-Version-20-Next-frontier-in-High-Speed-Data-Tunneling/Cadence/blogs/3647",
+          "content": "USB4 Version 2.0 specification was recently released by the USB Promoter Group. This specification enables up to 80 Gbps link speed per direction in symmetric mode, and up to 120 Gbps link speed in asymmetric mode.",
+          "favicon": "https://favicons.linkup.so?domain=www.chipestimate.com",
+          "type": "text"
+        },
+        {
+          "name": "What Is USB4? The Specs and Speeds Explained",
+          "url": "https://techreviewadvisor.com/what-is-usb4/",
+          "content": "…transfer speeds of 20 Gbps and 40 Gbps, while USB4 Version 2.0 supports up to 80 Gbps, or 120 Gbps in asymmetric configurations.\nHowever, the subsequent publication of the USB4 Version 2.0 specification significantly increased these performance thresholds. Version 2.0 introduces a maximum bi-directional signaling rate of 80 Gbps, utilizing a new physical layer architecture. This update also permits asymmetric data transmission.\nThe protocol offers baseline bi-directional transfer speeds of 20 Gbps and 40 Gbps, while USB4 Version 2.0 supports up to 80 Gbps, or 120 Gbps in asymmetric configurations.\nIn this configuration, the connection allocates three lanes for sending data and one lane for receiving, achieving up to 120 Gbps in one direction while maintaining 40 Gbps in the other. This asymmetric mode is particularly useful for driving high-end, bandwidth-intensive external displays. USB4 mandates the integration of the USB Power Delivery (USB-PD) standard across all compliant devices.\nAt the physical layer, its protocol is designed to interoperate with USB 3.2, USB 2.0, and Thunderbolt 3 devices. When connecting a USB4 accessory to an older port, the connection automatically falls back to the fastest speed supported by the older host. For example, plugging a USB4 drive into a USB 3.2 Gen 2 port will limit transfer speeds to 10 Gbps.",
+          "favicon": "https://favicons.linkup.so?domain=techreviewadvisor.com",
+          "type": "text"
+        },
+        {
+          "name": "ASMedia and Via Labs are developing USB4 v2 controllers, still 18 months away from launch",
+          "url": "https://tech.yahoo.com/computing/articles/asmedia-via-labs-developing-usb4-101330342.html",
+          "content": "Until then, USB4 version 2 with an 80 Gb/s transfer rate and 120 Gb/s boost mode will be a prerogative of Apple and Intel-based machines.\nUSB4 version 2.0 represents a significant upgrade to USB4 by doubling the maximum symmetrical bandwidth from 40 Gbps to 80 Gbps and enabling a 120 Gbps asymmetric mode (3 transmit lanes, 1 receive lane) for high-resolution display use cases. But performance is perhaps not the key difference between USB4 and USB4 v2, as the latter introduces a new signaling method — PAM-3 — that transmits more bits per cycle than the NRZ encoding used in USB4 while still operating over existing certified USB-C cables.\n|  | USB4 | USB4 v2.0 | Thunderbolt 4 | Thunderbolt 5 |\n| Max Bandwidth (Bi-dir) | 40 Gbps | 80 Gbps | 40 Gbps | 80 Gbps |\n| Max Bandwidth (Uni-dir) | 40 Gbps | 120 Gbps (3:1 asymmetric) | 40 Gbps | 120 Gbps |\n| Encoding | NRZ | PAM-3 | NRZ | PAM-3 |\n| Cable Compatibility | Active/passive for 40 Gbps | Passive 40 Gbps cables usable for 80 Gbps | Same as TB3, requires certified cables | Requires certified cables for 80/120 Gbps |\nTB5 sits on top of USB4 v2 (in fact, Intel requires adopters of TB5 to first certify their products with the USB-IF for USB4 v2 compliance), adopts similar signaling technology, and offers equivalent 80 Gbps bi-directional throughput with support for the same 120 Gbps asymmetric mode under its 'Bandwidth Boost' feature.",
+          "favicon": "https://favicons.linkup.so?domain=tech.yahoo.com",
+          "publishedAt": "2025-05-29",
+          "type": "text"
+        },
+        {
+          "name": "USB - Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/USB",
+          "content": "…80 Gbit/s bidirectional, and an asymmetric mode supporting 120/40 Gbit/s (host→device / device→host) for video-heavy use cases.\nUSB4 Version 2.0 (announced 1 September 2022) adds a new physical layer and higher signalling rates: up to 80 Gbit/s bidirectional, and an asymmetric mode supporting 120/40 Gbit/s (host→device / device→host) for video-heavy use cases. It achieves this using PAM3 signaling and, in many cases, existing passive “40 Gbit/s” USB-C cables; a new 80 Gbit/s active cable category is also defined.\nUSB 3.0 and later specifications define one dedicated pair for USB 2.0 compatibility and two or four pairs for data transfer: two data wire pairs realising full-duplex (FDx) for single lane (×1) variants require at least SuperSpeed (SS) connectors; four pairs realising full-duplex for two lane (×2) variants require USB-C connectors. USB4 Gen 4 requires the use of all four pairs but allow for asymmetrical pairs configuration.\n↑ \"USB Promoter Group Announces USB4® Version 2.0 (80 Gbps)\" (PDF).\nIn particular, USB4 supports the tunneling of the Thunderbolt 3 protocols, namely PCI Express (PCIe, load/store interface) and DisplayPort (display interface). USB4 also adds host-to-host interfaces. Each specification sub-version supports different signaling rates from 1.5 and 12 Mbit/s half-duplex in USB 1.0/1.1 to 80 Gbit/s full-duplex in USB4 2.0.\nThe USB 1.1 specification replaces USB 1.0. The USB 2.0 specification is backward-compatible with USB 1.0/1.1. The USB 3.2 specification replaces USB 3.1 (and USB 3.0) while including the USB 2.0 specification. USB4 \"functionally replaces\" USB 3.2 while retaining the USB 2.0 bus operating in parallel.",
+          "favicon": "https://favicons.linkup.so?domain=en.wikipedia.org",
+          "type": "text"
+        },
+        {
+          "name": "USB4 — Grokipedia",
+          "url": "https://grokipedia.com/page/USB4",
+          "content": "In September 2022, the USB Promoter Group announced USB4 Version 2.0, which doubles the maximum bandwidth to 80 Gbps (40 Gbps per lane across two lanes) while maintaining full compatibility with the original specification and earlier USB generations.\n[Version 2.0](https://grokipedia.com/page/Version_2.0)extends this further with up to 80 Gbps symmetric operation or an asymmetric mode reaching 120 Gbps in one direction and 40 Gbps in the other, optimizing for scenarios like high-bandwidth video output or data ingestion.\nVersion 2.0 extends this to 80 Gbps symmetric bandwidth using PAM3 signaling over two  \n[\\[1\\]](#ref-1)  \n[lanes](https://grokipedia.com/page/The_Lanes), doubling the aggregate throughput for demanding applications like high-resolution displays and storage; an optional asymmetric mode allocates 120 Gbps in one direction (primarily for video output) paired with 40 Gbps in the reverse, enhancing efficiency for unidirectional high-bandwidth scenarios.\nUSB4 Version 2.0 was officially released by the  \n[USB Implementers Forum](https://grokipedia.com/page/USB_Implementers_Forum)(USB-IF) in October 2022, introducing significant enhancements to the USB4 standard with support for up to 80 Gbps symmetric data transfer rates and 120 Gbps asymmetric modes (80 Gbps upstream and 40 Gbps downstream).\n[Pulse Amplitude Modulation](https://grokipedia.com/page/Pulse-amplitude_modulation)with 3 levels) signaling, which operates at 25.6 GBaud to achieve the elevated throughput without requiring entirely new cabling infrastructure.",
+          "favicon": "https://favicons.linkup.so?domain=grokipedia.com",
+          "publishedAt": "2026-09-30",
+          "type": "text"
+        },
+        {
+          "name": "Thunderbolt 5 vs USB4 v2: Differences Explained",
+          "url": "https://thesiliconledger.com/thunderbolt-5-vs-usb4-v2-differences",
+          "content": "Version 1.0 topped out at 40 Gbps. According to the [USB4 article on Wikipedia](https://en.wikipedia.org/wiki/USB4), the USB Promoter Group published Version 2.0 in October 2022 and added an 80 Gbps symmetric mode plus an asymmetric mode of 120 Gbps in one direction and 40 Gbps in the other.  \nThe speed jump comes from PAM-3 signalling, which lets 80 Gbps run over the same type of passive 40 Gbps cable in short lengths.\n- 80 Gbps symmetric, with a 120 Gbps/40 Gbps asymmetric mode that Intel markets as Bandwidth Boost.\nUSB4 v2 ports can reach 80 Gbps and 120 Gbps asymmetric, but optional features still vary by manufacturer.",
+          "favicon": "https://favicons.linkup.so?domain=thesiliconledger.com",
+          "type": "text"
+        }
+      ]
+    }
+  },
+  "firecrawl_web": {
+    "status": 200,
+    "latency_ms": 2682,
+    "request": {
+      "query": "USB4 Version 2.0 asymmetric mode maximum bandwidth Gbps",
+      "limit": 10,
+      "sources": [
+        "web"
+      ]
+    },
+    "response": {
+      "success": true,
+      "data": {
+        "web": [
+          {
+            "url": "https://community.cadence.com/cadence_blogs_8/b/fv/posts/usb4-version-2-0-next-frontier-in-high-speed-data-tunneling",
+            "title": "USB4 Version 2.0 – Next frontier in High-Speed Data ...",
+            "description": "# USB4 Version 2.0 – Next frontier in High-Speed Data Tunneling\nThis specification enables up to 80 Gbps link speed per direction in symmetric mode, and up to 120 Gbps link speed in asymmetric mode.",
+            "position": 1
+          },
+          {
+            "url": "https://www.techpowerup.com/298506/usb4-version-2-0-said-to-get-120-gbps-asymmetric-mode",
+            "title": "USB4 Version 2.0 Said to get 120 Gbps Asymmetric Mode",
+            "description": "USB4 Version 2.0 spec with support for speeds of up to 80 Gbps, 120 Gbps asymmetric mode has popped up, the four data pairs. USB4 Version 2.0 ...",
+            "position": 2
+          },
+          {
+            "url": "https://www.relymedia.com/blog/the-future-of-the-usb-standard?srsltid=AY6E961VHR0Qjl1fBK6j9Cv11TZ5lIOt2lVso4agy8sZsTaAqSBnDEC4",
+            "title": "USB4 Explained: Speed, Power and the Future of USB",
+            "description": "An asymmetric configuration can provide up to 120 Gbps in one direction and 40 Gbps in the other for display-heavy workloads.",
+            "position": 3
+          },
+          {
+            "url": "https://usb.org/sites/default/files/2022-10/USB-IF%20USB%2080Gbps%20Announcement_FINAL_v2.pdf",
+            "title": "USB-IF Announces Publication of New USB4® ...",
+            "description": "Version 2.0 specification, can be configured asymmetrically to deliver up to 120Gbps in one direction while retaining 40Gbps in the other ...",
+            "position": 4
+          },
+          {
+            "url": "https://www.reddit.com/r/UsbCHardware/comments/1j065ca/does_usb4v2_support_120_gbps_of_displayport/",
+            "title": "Does USB4v2 support 120 Gbps of DisplayPort?",
+            "description": "We know that USB4v2 supports asymmetric mode at 120/40 Gbps, but the example they give of \"video intensive usages\" is 80 Gbps of DisplayPort plus 40/40 ...",
+            "position": 5
+          },
+          {
+            "url": "https://ia.acs.org.au/article/2022/usb4-version-2-0-is-out--boasting-80gbps-of-bandwidth.html",
+            "title": "USB4 Version 2.0 is out, boasting 80Gbps of bandwidth",
+            "description": "Where needed, a new “asymmetric” mode can be activated, allowing a host device to output 120 Gbps while limiting the return to 40 Gbps, giving ...",
+            "position": 6
+          },
+          {
+            "url": "https://www.facebook.com/100046968165655/posts/usb4-version-20-said-to-get-120-gbps-asymmetric-mode-it-was-only-yesterday-that/633041968271403/",
+            "title": "USB4 version 2.0 to support 120 Gbps asymmetric mode",
+            "description": "The 120 Gbps mode will use three of the four data pairs for upstream data and the fourth 40 Gbps data pair will be for downstream data from and ...",
+            "position": 7
+          },
+          {
+            "url": "https://en.wikipedia.org/wiki/USB4",
+            "title": "USB4",
+            "description": "# USB4\n## USB4 signaling modes\n| USB standard | Signaling mode name[[a]](https://en.wikipedia.org/wiki/USB4#cite_note-usbnaming-36) | Introduced in | [Encoding](https://en.wikipedia.org/wiki/Line_code) | Wire-pairs sending+receiving | Signalling bit rate<br>(Gbit/s) | Raw data rate[[b]](https://en.wikipedia.org/wiki/USB4#cite_note-rawdatarate-37)<br>(Gbit/s) | [USB-IF](https://en.wikipedia.org/wiki/USB_Implementers_Forum)<br>current marketing name[[36]](https://en.wikipedia.org/wiki/USB4#cite_note-trademarkReq-38) | Logo[[36]](https://en.wikipedia.org/wiki/USB4#cite_note-trademarkReq-38) |\n|-|-|-|-|-|-|-|-|-|\n| Gen 4 symmetric | USB4 v2.0 | [PAM-3](https://en.wikipedia.org/wiki/Pulse-amplitude_modulation)[[37]](https://en.wikipedia.org/wiki/USB4#cite_note-42)<br>11b/7t | 2+2 | ~40.58[[f]](https://en.wikipedia.org/wiki/USB4#cite_note-gen4ovrhd-43) | ~81.15 | ~80.46 | USB 80Gbps | [![](https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/USB_80Gbps_logo.svg/60px-USB_80Gbps_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail)](https://en.wikipedia.org/wiki/File:USB_80Gbps_logo.svg) |",
+            "position": 8
+          },
+          {
+            "url": "https://lindy.com.au/blogs/blog/usb-the-fourth?srsltid=AY6E963GEYojXtlhs6Imk1x4ABqQrYY8AhQ8LWiqD1Lo4kN6ISBjGhQq",
+            "title": "What Is USB4? A Straightforward Guide",
+            "description": "USB4 Version 2.0 (2022 spec, now shipping in current hardware): up to 80 Gbps, with an optional asymmetric mode reaching 120 Gbps for demanding ...",
+            "position": 9
+          },
+          {
+            "url": "https://www.synopsys.com/articles/usb4-80gbps-ecosystem.html",
+            "title": "Enabling USB4 v2 80Gbps Ecosystem Advances",
+            "description": "To support new use cases USB needs to support faster data rates. USB4 v2 doubles the speed of USB4 to 80Gbps, or 120Gbps TX and 40Gbps RX.",
+            "position": 10
+          }
+        ]
+      },
+      "id": "01a2abe2-bf5d-72f8-9cf1-fb3572e74b9d",
+      "creditsUsed": 2,
+      "lane": "instant",
+      "maxCredits": null,
+      "maxCreditsReached": false
+    }
+  },
+  "you_highlights": {
+    "status": 200,
+    "latency_ms": 837,
+    "request": {
+      "query": "USB4 Version 2.0 asymmetric mode maximum bandwidth Gbps",
+      "count": 10,
+      "extraction": {
+        "extraction_mode": "highlights"
+      }
+    },
+    "response": {
+      "results": {
+        "web": [
+          {
+            "url": "https://asmr.education/faq/usb-c/usb4-v2-data-transfer-rate",
+            "contents": {
+              "highlights": [
+                "USB4 Version 2.0 delivers up to 80 Gbps symmetric or 120 Gbps asymmetric speeds via PAM3 signaling, enabling high-performance external storage, multi-display setups, and eGPU workflows.",
+                "# What is the maximum data transfer rate of USB4 Version 2.0?\nTL;DR: USB4 Version 2.0 supports a maximum data transfer rate of 80 Gbps using symmetric tunneling, or up to 120 Gbps in an asymmetric configuration that prioritizes one direction of traffic. It achieves this over the same USB Type C connector and passive cables already in wide use, thanks to a new PAM3 signaling scheme that replaces the older NRZ encoding.",
+                "## The 80 Gbps symmetric ceiling and beyond\nIn its standard symmetric operating mode, USB4 Version 2.0 delivers 80 Gbps of aggregate bandwidth. This is split evenly across two lanes, each running at 40 Gbps, with data flowing in both directions simultaneously. For most use cases, including connecting external storage arrays, docking stations, or high resolution displays, this bidirectional balance is exactly what you want.",
+                "However, the specification also introduces an asymmetric mode that can push data at up to 120 Gbps in one direction by allocating three logical lanes for transmit and one for receive (or vice versa). This configuration is designed for scenarios where traffic is overwhelmingly unidirectional, such as driving multiple high refresh rate displays or streaming uncompressed video to an external GPU enclosure.",
+                "In asymmetric mode, the receive direction still gets 40 Gbps, which remains more than sufficient for control signals, acknowledgments, and modest return data. The 120 Gbps figure represents the absolute peak data transfer rate the specification can achieve under ideal conditions.",
+                "## PAM3 signaling: the engineering behind the numbers\nActive cables and retimer chips can extend reach further, but for connections under one meter, many current cables will work at the full 80 Gbps symmetric rate.",
+                "## Real world implications for storage, displays, and docking\nFor external storage, 80 Gbps symmetric throughput means a single cable can saturate multiple NVMe drives running in a RAID configuration inside an enclosure. Current high performance NVMe SSDs can individually exceed 7 GB/s in sequential reads, so an 80 Gbps link (roughly 10 GB/s of usable throughput after protocol overhead) finally provides a realistic pipe for multi drive external arrays without becoming the bottleneck.",
+                "## Who benefits most and where limitations remain\nCable quality also matters: while passive cables can handle 80 Gbps at short lengths, longer runs or the 120 Gbps asymmetric mode will likely require active cables or cables specifically certified for the higher data rate.",
+                "## Key takeaways\n- USB4 Version 2.0 supports a maximum data transfer rate of 80 Gbps in symmetric mode and up to 120 Gbps in asymmetric mode.\n- The speed increase is enabled by PAM3 signaling, which encodes more data per symbol without requiring proportionally higher frequencies on the wire.\n- The specification retains the USB Type C connector and maintains backward compatibility with earlier USB and Thunderbolt devices."
+              ]
+            },
+            "title": "USB4 Version 2.0 Data Transfer Rate Explained: 80 Gbps & 120 Gbps",
+            "description": "USB4 Version 2.0 delivers up to 80 Gbps symmetric or 120 Gbps asymmetric speeds via PAM3 signaling, enabling high-performance external storage, multi-display setups, and eGPU workflows.",
+            "thumbnail_url": "https://cdn.asmr.education/public-assets/images/ogimage.png",
+            "original_thumbnail_url": "https://cdn.asmr.education/public-assets/images/ogimage.png",
+            "page_age": "2026-03-31T19:16:14",
+            "favicon_url": "https://you.com/favicon?domain=asmr.education&size=128"
+          },
+          {
+            "url": "https://pandromeda.com/hardware/usb4-20-explained-speeds-cables-and-thunderbolt-5",
+            "contents": {
+              "highlights": [
+                "USB4 2.0 explained: up to 80Gbps speeds, which cables actually hit full rate, release date, and how USB4 2.0 compares to Thunderbolt 5 in bandwidth and power.\n\nHardware/Explainer",
+                "# USB4 2.0 Explained: Speeds, Cables, and Thunderbolt 5\nUSB4 Version 2.0 is the USB-IF's 80 Gbps update to the USB4 standard, doubling the 40 Gbps ceiling of the original USB4 spec while reusing the same USB-C connector and, in many cases, the same cables.",
+                "## USB4 2.0 speed: how fast is 80 Gbps, really\nUSB4 Version 2.0 doubles the maximum data rate of USB4 from 40 Gbps to 80 Gbps over the USB Type-C connector.",
+                "USB4 2.0 also defines an optional asymmetric mode for bandwidth-hungry, one-directional workloads such as driving an external display: up to 120 Gbps can be allocated in one direction while the other direction retains 40 Gbps, rather than splitting bandwidth evenly in both directions.",
+                "## USB4 2.0 vs. USB4 1.0\nUSB4 2.0 keeps the same tunneling architecture — DisplayPort and PCIe traffic are still tunneled over the same USB4 fabric alongside USB data — but doubles the ceiling to 80 Gbps symmetric, and adds the 120/40 Gbps asymmetric option for displays.",
+                "## USB4 2.0 cables: do you need a new one?\nThis is the part USB-IF's own documentation is explicit about, and it is more nuanced than \"buy a new cable.\" USB4 2.0's 80 Gbps mode can run over two kinds of USB Type-C cable:",
+                "## USB4 2.0 vs. Thunderbolt 5\nThat is functionally the same asymmetric 120/40 Gbps mode USB4 2.0 defines, except Thunderbolt 5 certification requires vendors to actually support and expose it, where plain USB4 2.0 leaves it optional for implementers. Thunderbolt 5 also guarantees 240W of Power Delivery and doubled PCIe throughput versus Thunderbolt 4, again per Intel's own published specifications.",
+                "| Standard | Standard bandwidth | Peak (asymmetric) mode | Power delivery | Tunneling |\n| --- | --- | --- | --- | --- |\n| USB4 2.0 | 80 Gbps | Up to 120 Gbps / 40 Gbps (optional) | Up to 240W (USB PD 3.1 EPR) | DisplayPort, PCIe |",
+                "## USB4 2.0 release date and where it stands in 2026\nAll three pieces — host port, cable, and device port — have to support USB4 2.0's 80 Gbps mode for the full rate to actually show up in a file transfer or display benchmark.",
+                "## Frequently asked questions\n### What is the maximum speed of USB4 2.0?\nUSB4 Version 2.0 supports up to 80 Gbps of symmetric bandwidth over a USB-C cable, double the 40 Gbps ceiling of the original USB4 1.0 spec, with an optional asymmetric mode that allocates up to 120 Gbps in one direction for high-bandwidth displays.",
+                "### What's the difference between USB4 2.0 and USB4 1.0?\nUSB4 2.0 doubles maximum bandwidth from 40 Gbps to 80 Gbps using new PAM3 signal encoding, and adds an optional 120/40 Gbps asymmetric display mode, while keeping the same DisplayPort and PCIe tunneling architecture and backward compatibility as USB4 1.0."
+              ]
+            },
+            "title": "USB4 2.0 Speed, Cables vs Thunderbolt 5 [2026]",
+            "description": "USB4 2.0 explained: up to 80Gbps speeds, which cables actually hit full rate, release date, and how USB4 2.0 compares to Thunderbolt 5 in bandwidth and power.",
+            "thumbnail_url": "https://www.cablematters.com/images/Product/large/1760.jpg",
+            "original_thumbnail_url": "https://www.cablematters.com/images/Product/large/1760.jpg",
+            "favicon_url": "https://you.com/favicon?domain=pandromeda.com&size=128"
+          },
+          {
+            "url": "https://usbcafe.com/usb-standards/usb4-version-2-0/",
+            "contents": {
+              "highlights": [
+                "Learn how USB4 Version 2.0 reaches 80 Gbps, supports optional asymmetric 120 Gbps operation, uses USB-C, and remains compatible with earlier USB.",
+                "# USB4 Version 2.0\nUSB4 Version 2.0 doubles USB4's standard symmetric bandwidth to 80 Gbps over suitable USB-C connections and adds an optional 120/40 Gbps asymmetric mode.",
+                "## USB4 Version 2.0 overview\nUSB4 Version 2.0 doubles the standard symmetric USB4 data rate to 80 Gbps and adds an optional asymmetric mode for display-heavy connections.",
+                "- **Maximum symmetric data rate**: Up to 80 Gbps\n- **Connector**: USB Type-C\n- **Cable support for 80 Gbps**: Supported over suitable existing 40 Gbps USB-C passive cables and newly defined 80 Gbps USB-C active cables\n- **Optional asymmetric operation**: Up to 120 Gbps in one direction while retaining 40 Gbps in the other\n- **Protocol sharing**: Supports multiple data and display protocols over the USB4 link",
+                "## USB4 Version 2.0 vs original USB4\nCompared with original USB4, Version 2.0 doubles symmetric bandwidth to 80 Gbps and adds optional 120/40 Gbps operation while keeping the USB-C connector.",
+                "| Feature | Original USB4 | USB4 Version 2.0 |\n| --- | --- | --- |\n| Common maximum symmetric rate | 40 Gbps | 80 Gbps |\n| Optional asymmetric mode | No 120/40 Gbps mode | Up to 120 Gbps one way and 40 Gbps the other |\n| Architecture | Multi-protocol USB4 tunneling | Updated USB4 tunneling and protocol support for higher bandwidth |\n| Backward compatibility | USB 3.2 and USB 2.0 | Earlier USB4 plus previous USB generations |",
+                "## USB4 Version 2.0 compatibility\nUSB4 Version 2.0 works with earlier USB4, USB 3.2, and USB 2.0 devices, while 80 Gbps and 120/40 Gbps modes require compatible hardware and cabling throughout.",
+                "| Connection | What happens | Main limit |\n| --- | --- | --- |\n| USB4 v2 host + USB4 v2 device + suitable 80 Gbps path | Can operate at up to 80 Gbps symmetric bandwidth | Host, device, and cable must all support 80 Gbps operation |\n| USB4 v2 equipment + original 40 Gbps USB4 component | Falls back to the best mutually supported original USB4 capability | The 40 Gbps component in the path |\n| Original USB4 device + USB4 v2 host | Works at the original device's supported USB4 rate | The older USB4 device or cable |\n| USB4 v2 host + USB 3.2 device | Uses the best mutually supported USB 3.2 capability | The USB 3.2 device, cable, or intermediate hardware |\n| USB4 v2 host + USB 2.0 device | Uses the backward-compatible USB 2.0 path | Up to 480 Mbps for High-Speed USB 2.0 data |\n| 120/40 Gbps asymmetric mode | Available only when the connection supports that optional mode and the traffic pattern benefits from it | It is not a 120 Gbps symmetric link; support is required across the relevant connection |\n| USB4 v2 + Thunderbolt 3 equipment | Can interoperate when the specific USB4 and Thunderbolt 3 implementations support that compatibility | Thunderbolt 3 compatibility support on the connected products |\n| USB-C port or cable without USB4 v2 support | The connector can still carry a lower supported USB mode | USB-C alone does not guarantee USB4 v2 or 80 Gbps performance |\n| Hub, dock, or adapter in the path | The connection operates at the best capability supported end to end | The slowest or least capable host, hub, dock, adapter, cable, or device |"
+              ]
+            },
+            "title": "USB4 Version 2.0: 80 Gbps Speed and Compatibility",
+            "description": "Learn how USB4 Version 2.0 reaches 80 Gbps, supports optional asymmetric 120 Gbps operation, uses USB-C, and remains compatible with earlier USB.",
+            "favicon_url": "https://you.com/favicon?domain=usbcafe.com&size=128"
+          },
+          {
+            "url": "https://en.wikipedia.org/wiki/USB",
+            "contents": {
+              "highlights": [
+                "# USB\nUSB4 also adds host-to-host interfaces.\n\nEach specification sub-version supports different signaling rates from 1.5 and 12 Mbit/s half-duplex in USB 1.0/1.1 to 80 Gbit/s full-duplex in USB4 2.0.",
+                "## History\n### USB4\n**USB4 Version 2.0** (announced 1 September 2022) adds a new physical layer and higher signalling rates: up to **80 Gbit/s** bidirectional, and an asymmetric mode supporting **120/40 Gbit/s** (host→device / device→host) for video-heavy use cases. It achieves this using PAM3 signaling and, in many cases, existing passive “40 Gbit/s” USB-C cables; a new 80 Gbit/s active cable category is also defined.",
+                "| Connection | Mandatory for / host | Mandatory for / hub | Mandatory for / device | Remarks |\n| --- | --- | --- | --- | --- |\n| USB 2.0 (480 Mbit/s) | Yes | Yes | Yes | Contrary to other functions – which use the multiplexing of high-speed links – USB 2.0 over USB-C utilizes its own differential pair of data wires. |\n| USB4 Gen 2 (10 or 20 Gbit/s) | Yes | Yes | Yes | Either one or two lanes |",
+                "### Version histories\n#### Specification history\nUSB specification list\n\n| Spec name | Issue date | Maximum signaling rates: mode names | Note |\n| --- | --- | --- | --- |\n| USB4 | August 2019 | 20 Gbit/s: USB4 Gen 3×1 40 Gbit/s: USB4 Gen 3×2 | First Version, USB4 \"functionally replaces\" USB 3.2 while retaining the USB 2.0 bus operating in parallel. |\n| USB4 Version 2.0 | October 2022 | 80 Gbit/s: Gen 4 symmetric 120 ⇄ 40 Gbit/s: Gen 4 asymmetric | Version 2.0 |",
+                "## Signaling\nUSB Data operation modes\n\n| Operation mode name / current | Operation mode name / old | Introduced in | Lanes | Encoding | # data wires | Nominal signaling rate | Original label | USB-IF current / marketing name | USB-IF current / logo |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| High-Speed | —N/a | USB 2.0 | 1 HDx | NRZI | 2 | 480 Mbit/s half-duplex | Hi-Speed USB (HS) |  |  |\n| USB4 Gen 2×1 | —N/a | USB4 | 1 FDx (+ 1 HDx) | 64b/66b | 6 (used of 10) | 10 Gbit/s symmetric | —N/a |  |  |\n| USB4 Gen 2×2 | —N/a | USB4 | 2 FDx (+ 1 HDx) | 64b/66b | 10 | 20 Gbit/s symmetric | USB4 20Gbps | USB 20Gbps |  |",
+                "| Operation mode name / current | Operation mode name / old | Introduced in | Lanes | Encoding | # data wires | Nominal signaling rate | Original label | USB-IF current / marketing name | USB-IF current / logo |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| USB4 Gen 3×2 | —N/a | USB4 | 2 FDx (+ 1 HDx) | 128b/132b | 10 | 40 Gbit/s symmetric | USB4 40Gbps | USB 40Gbps |  |\n| USB4 Gen 4×2 | —N/a | USB4 2.0 | 2 FDx (+ 1 HDx) | PAM-3 11b/7t | 10 | 80 Gbit/s symmetric | USB 80Gbps |  |  |\n| USB4 Gen 4×2 | —N/a | USB4 2.0 | asymmetric (+ 1 HDx) | PAM-3 11b/7t | 10 | 40 Gbit/s up 120 Gbit/s down | —N/a |  |  |\n| USB4 Gen 4×2 | —N/a | USB4 2.0 | asymmetric (+ 1 HDx) | PAM-3 11b/7t | 10 | 120 Gbit/s up 40 Gbit/s down | —N/a |  |  |"
+              ]
+            },
+            "title": "USB",
+            "description": "",
+            "thumbnail_url": "https://upload.wikimedia.org/wikipedia/commons/6/67/USB_icon.svg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original",
+            "original_thumbnail_url": "https://upload.wikimedia.org/wikipedia/commons/6/67/USB_icon.svg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original",
+            "page_age": "2026-12-20T20:33:23",
+            "favicon_url": "https://you.com/favicon?domain=en.wikipedia.org&size=128"
+          },
+          {
+            "url": "https://www.graniteriverlabs.com/en-us/technical-blog/usb4-80-cio80",
+            "contents": {
+              "highlights": [
+                "# Welcome to the 80Gpbs Ultra-High Speed Era of USB4\n## Latest releases surrounding USB4® Version 2.0\nWith the release of the latest USB4® Version 2.0 specification on October 18, 2022, USB-IF has once again doubled USB's data rate. This latest release allows USB Type-C® cables and connectors to provide 80Gbps performance and DisplayPort 2.1 support, which will benefit higher performance monitors, storage devices, and USB-based hubs and docks.",
+                "- Asymmetric Link support to increase bandwidth up to 120 Gbps\n  - USB3 Gen T support to optimize bandwidth utilization",
+                "## What is USB4 Gen4?\nIn addition to USB4 supporting USB3, DisplayPort, PCI Express (optional), and host-to-host tunneling, USB4 Version 2.0 further enhances the USB3 tunneling bandwidth utilization with the addition of a USB3 Gen T protocol adapter that in turn supports the latest DisplayPort 2.1. The new Asymmetric Link support further increases the bandwidth up to 120Gbps.",
+                "## USB4 Gen4 bandwidth optimization\nFor USB4 Gen4 to reach 80Gbps while using the same PCB and cable as USB4 Gen3, new signal coding of either PAM3 or PAM4 must be used to meet the SI criteria with the following considerations:\n\n- New Asymmetric Link operation to increase bandwidth up to 120 Gbps\n- New USB3 Gen T for optimized bandwidth utilization",
+                "### Asymmetric Link support to increase USB4 bandwidth up to 120 Gbps\nTransmissions of up to 120Gbps (40Gbps x3) in one direction can be enabled while maintaining a rate of 40Gbps in the opposite direction. Users may manipulate the Connection Manager to convert Symmetric Link to Asymmetric Links.",
+                "## Conclusion\nPAM3 signal coding allows the USB4 Gen4 data rates to reach new heights of 80Gbps. The bandwidth of USB4 Gen4 has been further optimized with the addition of Asymmetric Link support, which increases the bandwidth up to 120Gbps, and USB Gen T protocol adapter for optimized bandwidth utilization."
+              ]
+            },
+            "title": "Welcome to the 80Gpbs Ultra-High Speed Era of USB4",
+            "description": "GRL is an Independent Test Lab (ITL) authorized by USB-IF that offers USB expertise and comprehensive USB compliance testing.",
+            "thumbnail_url": "https://www.graniteriverlabs.com/hubfs/Technical%20blog%20Featured%20Images%20(Optimized)/%E8%BF%8E%E6%8E%A5%20USB4%20-%2080%20Gbps%20%E8%B6%85%E9%AB%98%E9%80%9F%E6%99%82%E4%BB%A3%E4%BE%86%E8%87%A8.png",
+            "original_thumbnail_url": "https://www.graniteriverlabs.com/hubfs/Technical%20blog%20Featured%20Images%20(Optimized)/%E8%BF%8E%E6%8E%A5%20USB4%20-%2080%20Gbps%20%E8%B6%85%E9%AB%98%E9%80%9F%E6%99%82%E4%BB%A3%E4%BE%86%E8%87%A8.png",
+            "page_age": "2023-02-22T10:10:20",
+            "favicon_url": "https://you.com/favicon?domain=www.graniteriverlabs.com&size=128"
+          },
+          {
+            "url": "https://techreviewadvisor.com/what-is-usb4/",
+            "contents": {
+              "highlights": [
+                "# What Is USB4? The Specs and Speeds Explained\n## Key Takeaways\n- USB4 merges power, display, and data signals into a single cable by packaging different protocols into unified data packets rather than dedicating physical wires to a single task.\n- The protocol offers baseline bi-directional transfer speeds of 20 Gbps and 40 Gbps, while USB4 Version 2.0 supports up to 80 Gbps, or 120 Gbps in asymmetric configurations.",
+                "## Technical Specifications and Performance Capabilities\n### Data Transfer Speeds and USB4 Version 2.0\nVersion 2.0 introduces a maximum bi-directional signaling rate of 80 Gbps, utilizing a new physical layer architecture. This update also permits asymmetric data transmission.",
+                "In this configuration, the connection allocates three lanes for sending data and one lane for receiving, achieving up to 120 Gbps in one direction while maintaining 40 Gbps in the other. This asymmetric mode is particularly useful for driving high-end, bandwidth-intensive external displays.",
+                "## Comparison with Thunderbolt 4\n### Shared Commonalities and USB-C Integration\nUSB4 and Thunderbolt 4 share the exact same physical USB Type-C interface, meaning their cables and ports look identical. On a technical level, both standards are capable of reaching a maximum speed of 40 Gbps, and they rely on the same underlying physical layer architectures."
+              ]
+            },
+            "title": "What Is USB4? The Specs and Speeds Explained",
+            "description": "Read the technical details of USB4, including its blazing 80 Gbps speeds, massive 240W power delivery, and seamless backward compatibility.",
+            "thumbnail_url": "https://techreviewadvisor.com/wp-content/uploads/Close-up-of-a-single-USB-C-connector-in-focus.jpg",
+            "original_thumbnail_url": "https://techreviewadvisor.com/wp-content/uploads/Close-up-of-a-single-USB-C-connector-in-focus.jpg",
+            "page_age": "2026-06-17T05:03:32",
+            "favicon_url": "https://you.com/favicon?domain=techreviewadvisor.com&size=128"
+          },
+          {
+            "url": "https://digitechbytes.com/emerging-consumer-tech-explained/usb4-v2-explained/",
+            "contents": {
+              "highlights": [
+                "# USB4 Version 2.0: 80/120 Gbps and Cable Compatibility\n##### Share article\nUSB4 Version 2.0 offers impressive **speeds up to 80 Gbps** symmetric and 120 Gbps asymmetric, enabling faster data transfers and streaming. Many existing USB-C cables with PAM3 support can handle these speeds, but not all do, so check **cable specifications**. Both passive and active cables are supported, with newer cables needed for full performance.",
+                "## Key Takeaways\n- USB4 v2.0 offers up to 80 Gbps symmetric and 120 Gbps asymmetric speeds, supporting high-bandwidth data transfers.\n- Existing USB-C passive cables with PAM3 support can achieve 80 Gbps, but not all cables are compatible; verification is needed.\n- New active cables may be required for full 80 Gbps performance, with industry certification processes evolving for compliance.",
+                "## Enhanced Data Transfer Speeds With USB4 V2.0\nUSB4 Version 2.0 substantially enhances **data transfer speeds**, allowing you to experience much faster connectivity. With speeds reaching up to 80 Gbps symmetrically, you’ll notice quicker file transfers and smoother data streaming. For even greater performance, it supports asymmetric configurations of up to 120 Gbps in one direction, ideal for high-bandwidth tasks like 8K video editing or large data backups.",
+                "## Implications for Device Manufacturers and Market Adoption\nYou’ll need to redesign or update existing devices to support the new standards, especially for higher bandwidth and power delivery. Compatibility with existing cables remains, but new active cables will be essential for full 80 Gbps support.",
+                "| Aspect | Previous Version | USB4 v2.0 |\n| --- | --- | --- |\n| Max Speed | 40 Gbps | 80/120 Gbps |",
+                "## Conclusion\nWith **USB4 V2.0** pushing boundaries at **80/120 Gbps**, you’re on the cusp of a new era in connectivity."
+              ]
+            },
+            "title": "USB4 Version 2.0: 80/120 Gbps and Cable Compatibility - Digitech Bytes",
+            "description": "USB4 Version 2.0 offers impressive speeds up to 80 Gbps symmetric and 120 Gbps asymmetric, enabling faster data transfers and streaming. Many existing USB-C",
+            "thumbnail_url": "https://digitechbytes.com/wp-content/uploads/2025/11/usb4_2_0_speeds_425y3.jpg",
+            "original_thumbnail_url": "https://digitechbytes.com/wp-content/uploads/2025/11/usb4_2_0_speeds_425y3.jpg",
+            "page_age": "2026-01-09T18:54:40",
+            "favicon_url": "https://you.com/favicon?domain=digitechbytes.com&size=128"
+          },
+          {
+            "url": "https://grokipedia.com/page/USB4",
+            "contents": {
+              "highlights": [
+                "# USB4\nUSB4 is a connectivity standard developed by the USB Implementers Forum (USB-IF) that represents a major advancement in Universal Serial Bus (USB) technology, enabling high-speed data transfer, video output, and power delivery over a single USB Type-C cable.^^[1] It integrates the Thunderbolt 3 protocol—contributed by Intel—to achieve asymmetric or symmetric data rates of up to 40 Gbps in its initial version, with dynamic bandwidth sharing among multiple protocols such as USB, PCIe, and DisplayPort for simultaneous device connectivity.^^[1] Development announced in March 2019,",
+                "with the Version 1.0 specification published in August 2019, USB4 ensures backwards compatibility with prior USB standards like USB 3.2 and USB 2.0, scaling performance to the lowest common capability between connected devices.^^[1] In September 2022, the USB Promoter Group announced USB4 Version 2.0, which doubles the maximum bandwidth to 80 Gbps (40 Gbps per lane across two lanes) while maintaining full compatibility with the original specification and earlier USB generations.^^[2] This version, published by the USB-IF",
+                "## Overview\n### Key Features\nrate of 20 Gbps to ensure reliable performance across devices, and optional support scaling up to 40 Gbps in Version 1.0 for bidirectional symmetric transfer.^^[1] Version 2.0 extends this further with up to 80 Gbps symmetric operation or an asymmetric mode reaching 120 Gbps in one direction and 40 Gbps in the other, optimizing for scenarios like high-bandwidth video output or data ingestion.^^[5] USB4 ensures backward compatibility with USB 2.0, USB 3.x,",
+                "### Technical Specifications\nVersion 1.0 mandates a minimum bandwidth of 20 Gbps via Gen 2x2 operation, which utilizes two lanes at 10 Gbps each, while supporting a maximum of 40 Gbps through Gen 3x2 signaling over certified 40 Gbps cables.^^[1] Version 2.0 extends this to 80 Gbps symmetric bandwidth using PAM3 signaling over two lanes, doubling the aggregate throughput for demanding applications like high-resolution displays and storage; an optional asymmetric mode allocates 120 Gbps in one",
+                "## History and Development\n### Origins and Standardization\nThe formal publication followed on September 3, 2019, making the specification available for adopters and spurring ecosystem development. This standardization process involved over 50 companies through the USB-IF, emphasizing interoperability and certification to mitigate compatibility issues in the evolving USB Type-C landscape. The specification was later extended with Version 2.0 in October 2022, supporting up to 80 Gbps bandwidth.^^[12]",
+                "### USB4 Version 2.0\nUSB4 Version 2.0 was officially released by the USB Implementers Forum (USB-IF) in October 2022, introducing significant enhancements to the USB4 standard with support for up to 80 Gbps symmetric data transfer rates and 120 Gbps asymmetric modes (80 Gbps upstream and 40 Gbps downstream).",
+                "## Architecture and Protocols\n### Tunneling Mechanisms\nHz.\n\nVersion 2.0 extends this to DisplayPort 2.0 capabilities at up to 80 Gbps, utilizing the full link bandwidth for ultra-high-definition displays. The mechanism includes multi-stream transport (MST), which allows a single USB4 port to drive multiple displays by branching video streams within the tunnel. Hot-plug events are signaled through auxiliary channel packets, ensuring seamless display detection and configuration.",
+                "## Physical Layer and Signaling\n### Signaling Modes\nThe electrical characteristics include a transmitter (TX) differential output swing of 0.8 to 1.2 V, optimized for signal integrity over typical cable lengths.^^[39] Receivers (RX) incorporate adaptive equalization capable of up to 40 dB of loss compensation to mitigate channel impairments such as attenuation and crosstalk.^^[40] USB4 version 2.0 introduces enhancements with PAM3 signaling at 25.6 GT/s per lane, supporting 80 Gbps symmetric or",
+                "120 Gbps asymmetric operation (using three lanes for transmit and one for receive), along with improved adaptive equalization for longer reach active cables.",
+                "### Pinout and Connectors\nThe high-speed differential pairs—TX1± (A2/A3), RX1± (B2/B3), TX2± (A11/A12), and RX2± (B10/B11)—are reused for USB4 signaling, supporting two lanes for data rates up to 40 Gbps in Version 1.0 and 80 Gbps in Version 2.0.^^[41] Additional pins include VBUS (A6, A9, B6, B9) for",
+                "## Port Functionality\n### Downstream Facing Port Features\nconcurrent data flows, with USB4 requiring support for USB 3.2 tunneling up to 20 Gbps (Gen 2x2) and a minimum link speed of 20 Gbps, though bandwidth is dynamically allocated and shared among protocols.^^[24] This allocation supports asymmetric bandwidth distribution, prioritizing traffic types such as display data when multiple protocols share the link.^^[24] In USB4 Version 2.0, enhanced protocol updates further optimize this for up to 80 Gbps aggregate bandwidth,",
+                "### Upstream Facing Port Features\nboth the host and device routers to configure appropriate paths through the USB4 fabric.^^[24] This enumeration process occurs via the USB4 link layer, where the device router advertises its capabilities to facilitate protocol-specific routing without requiring separate adapters.^^[25] For bandwidth allocation, the UFP requests allocation from the available link capacity—up to 40 Gbps in USB4 Version 1.0 or 80 Gbps in Version 2.0—through the Connection Manager's control packets, which establish and adjust paths dynamically",
+                "## Device Classes and Capabilities\n### USB4 Hubs\nTunneling mechanisms within the hub, as defined in the USB4 specification, handle protocol encapsulation to maintain performance parity with native connections.^^[27] USB4 Version 2.0 extends hub capabilities to support upstream links of up to 80 Gbps using PAM3 signaling over certified cables, doubling the bandwidth for high-demand applications.",
+                "### USB4 Docks\nThis tunneling mechanism treats the dock as an extension of the host's PCIe bus, enabling high-speed data transfers for storage arrays or graphics acceleration.^^[19] With the release of USB4 Version 2.0 in October 2022, docks can utilize a 120 Gbps asymmetric video mode to support a single 8K display at 120 Hz, facilitated by the specification's optional bandwidth allocation for display traffic over 80 Gbps links using PAM3 signaling.",
+                "### USB4 Peripheral Devices\nAs of November 2025, initial USB4 Version 2.0 certified peripherals and cables have been announced.^^[21] These devices employ PAM3 signaling to achieve asymmetrical speeds up to 120 Gbps in one direction, targeting high-throughput endpoints.",
+                "## Compatibility\n### Cable and Connector Compatibility\ndownstream-facing ports and Rd for upstream-facing devices—which enable automatic fallback to USB 3.2 Gen 2 (10 Gbps) or USB 2.0 (480 Mbps) modes based on the attached device's capabilities.^^[48] This mechanism ensures seamless interoperability, with USB4 hosts dynamically adjusting link speeds during enumeration.^^[1] Cable marking standards rely on electronically marked (eMarker) chips embedded in the USB Type-C connector to report detailed capabilities to the host.^^[48] These chips communicate via USB Power",
+                "### DisplayPort Alt Mode Support\nlanes.^^[50] In USB4 version 2.0, Alt Mode enhancements leverage asymmetric bandwidth allocation, supporting up to 120 Gbps in one direction for DisplayPort, enabling high-refresh-rate 8K displays such as 8K at 120 Hz with HDR.^^[52] This mode allocates three lanes (80 Gbps effective for video) plus an additional lane for higher rates, while maintaining backward compatibility with symmetric 80 Gbps tunneling for combined data and",
+                "### Thunderbolt Interoperability\nThunderbolt certification for devices requires additional validation from Intel, particularly for PCIe security features like VT-d-based direct memory access (DMA) protection, which mitigates risks from unauthorized external access to system memory.^^[53] Thunderbolt 5, announced by Intel on September 12, 2023, builds directly on USB4 Version 2.0, extending bidirectional bandwidth to 80 Gbps symmetrically and up to 120 Gbps with its Bandwidth Boost feature for asymmetric workloads, alongside support for",
+                "## Implementation and Support\n### Software Frameworks\n11 version 24H2, Microsoft enhanced driver capabilities to support USB4 Version 2.0 speeds up to 80 Gbps, incorporating optimizations for reduced latency in high-throughput scenarios like external GPU usage and multi-display setups.^^[59] The Connection Manager also supports Ethernet over USB4 interdomain connections (USB4NET), allowing two USB4 or Thunderbolt-compatible PCs connected by a USB4 or Thunderbolt cable to form a host-to-host IP network without extra software.",
+                "extensions, facilitate audio tunneling over USB4 links, supporting low-latency audio applications by routing USB Audio Class protocols through the high-speed fabric.^^[63] Kernel updates in subsequent releases, including Linux 6.5 from 2023, added initial support for USB4 Version 2.0, with ongoing driver refinements in 2024 and 2025 focusing on improved latency for asymmetric 120 Gbps configurations and enhanced PCIe tunneling efficiency.^^[64] Cross-platform development benefits from the USB",
+                "These APIs emphasize dynamic link sharing to optimize performance for mixed-protocol environments, with reference implementations guiding OS vendors in supporting up to 80 Gbps bidirectional transfers in USB4 Version 2.0 deployments as of 2024-2025.",
+                "### Hardware Adoption\nIntel's Maple Ridge controller (JHL8540), launched in late 2020 and widely adopted in 2023 systems, enhanced USB4 version 1.0 capabilities with improved power delivery up to 100W and multi-display support, powering add-in cards and integrated solutions.^^[16] For version 2.0, Intel introduced the Barlow Ridge controller (JHL9480) in 2023, enabling 80 Gbps speeds and asymmetric modes up to 120",
+                "By late 2025, the USB Implementers Forum (USB-IF) had certified hundreds of USB4 products, encompassing cables, hubs, and hosts, underscoring maturing ecosystem support.^^[69] In early 2025, the first USB-IF certified USB4 Version 2.0 products, including 80 Gbps cables, began launching, with initial integrations in laptops supporting Thunderbolt 5 for up to 120 Gbps asymmetric transfers.^^[21]",
+                "## References\n50. 50↑ \\[PDF\\] USB4™ System Overview - USB-IF usb.org\n51. 51↑ \\[PDF\\] VESA – DisplayPort TM Alternate Mode on USB-C®usb.org\n52. 52↑ USB4 Version 2.0 to enable speeds of up to 80 Gbps, introduce ...cnx-software.com"
+              ]
+            },
+            "title": "USB4 — Grokipedia",
+            "description": "USB4 is a connectivity standard developed by the USB Implementers Forum (USB-IF) that represents a major advancement in Universal Serial Bus (USB) technology…",
+            "thumbnail_url": "https://grokipedia.com/api/og?title=USB4",
+            "original_thumbnail_url": "https://grokipedia.com/api/og?title=USB4",
+            "page_age": "2026-09-30T03:13:29",
+            "favicon_url": "https://you.com/favicon?domain=grokipedia.com&size=128"
+          },
+          {
+            "url": "https://community.cadence.com/cadence_blogs_8/b/fv/posts/usb4-version-2-0-next-frontier-in-high-speed-data-tunneling",
+            "contents": {
+              "highlights": [
+                "# USB4 Version 2.0 – Next frontier in High-Speed Data Tunneling\nUSB4 Version 2.0 specification was recently released by the USB Promoter Group. This specification enables up to 80 Gbps link speed per direction in symmetric mode, and up to 120 Gbps link speed in asymmetric mode. It has new feature capabilities in almost all the layers of the USB4 Version 1.0 specification, focus being on how to tunnel and transmit the data faster.",
+                "- Logical Layer for Gen4 (40 Gbps x 2)\n  - PAM3 encoding\n  - New high-speed link training using new set of training sets, TS1, TS2, TS3 and TS4\n  - New link encoding stack, with new RS-FEC encoding and new Scrambler function\n  - New Ordered Sets structure\n  - Asymmetric Link with transition from Symmetric Link to Asymmetric Link and vice-versa\n  - Link recovery"
+              ]
+            },
+            "title": "USB4 Version 2.0",
+            "description": "USB4 Version 2.0 specification was recently released by the USB Promoter Group. This specification enables up to 80 Gbps link speed per direction in symmetric mode",
+            "thumbnail_url": "https://community.cadence.com/cfs-file/__key/communityserver-blogs-components-weblogfiles/00-00-00-00-11/usb4v2_5F00_thumbnail.JPG",
+            "original_thumbnail_url": "https://community.cadence.com/cfs-file/__key/communityserver-blogs-components-weblogfiles/00-00-00-00-11/usb4v2_5F00_thumbnail.JPG",
+            "page_age": "2022-10-19T00:00:00",
+            "favicon_url": "https://you.com/favicon?domain=community.cadence.com&size=128"
+          },
+          {
+            "url": "https://www.bytecable.com/usb-speed-comparison/",
+            "contents": {
+              "highlights": [
+                "# USB Speed Guide: USB 1.0 to USB4\nUSB transfer speed determines how quickly data can move between connected devices, with supported rates ranging from 1.5 Mbps in USB 1.0 Low-Speed mode to 80 Gbps in USB4 Version 2.0 symmetric mode.",
+                "## USB Speed Comparison Chart\n| USB Version | Maximum rated data rate | Common speed name |\n| --- | --- | --- |\n| USB4 Version 2.0 | 80 Gbps (up to 120 Gbpsin one direction withasymmetric mode) | USB 80Gbps |",
+                "## USB4 Speed\nUSB4 was officially released in 2019. Based on Thunderbolt 3, a high-speed connectivity protocol developed by Intel in 2015 that supports high-speed data transfer and display connections, USB4 supports a maximum rated data rate of 40 Gbps.",
+                "USB4 Version 2.0 supports up to 80 Gbps in symmetric mode. It also supports an optional asymmetric mode that can deliver up to 120 Gbps in one direction and 40 Gbps in the other, which is useful for applications that require higher bandwidth in one direction, such as display data transmission.",
+                "## Conclusion\nUSB speeds have increased dramatically over time, from USB 1.0’s 1.5 Mbps Low-Speed mode and 12 Mbps Full-Speed mode to USB4 Version 2.0’s 80 Gbps standard mode and up to 120 Gbps in one direction with asymmetric mode. However, changing version names and speed labels can make it harder to understand how fast a USB connection really is."
+              ]
+            },
+            "title": "USB Speed Guide: USB 1.0 to USB4 - ByteCable",
+            "description": "ByteCable has been manufacturing USB cables since 2011. After ten years of development, ByteCable has become a leading USB cable supplier. Here we will share and write various topics about USB cables. Hardware geeks! Lets GO!",
+            "thumbnail_url": "https://www.bytecable.com/wp-content/uploads/2026/10/USB-Speed-Evolution.jpg",
+            "original_thumbnail_url": "https://www.bytecable.com/wp-content/uploads/2026/10/USB-Speed-Evolution.jpg",
+            "page_age": "2026-10-27T10:06:59",
+            "favicon_url": "https://you.com/favicon?domain=www.bytecable.com&size=128"
+          }
+        ]
+      },
+      "metadata": {
+        "query": "USB4 Version 2.0 asymmetric mode maximum bandwidth Gbps",
+        "search_uuid": "868f7280-823f-40f5-bfad-9ab0e3fb51f9",
+        "latency": 0.6382252039620653
+      }
+    }
+  },
+  "you_snippets": {
+    "status": 200,
+    "latency_ms": 597,
+    "request": {
+      "query": "USB4 Version 2.0 asymmetric mode maximum bandwidth Gbps",
+      "count": 10
+    },
+    "response": {
+      "results": {
+        "web": [
+          {
+            "url": "https://en.wikipedia.org/wiki/USB4",
+            "title": "USB4 - Wikipedia",
+            "description": "Thunderbolt 4 even requires certain ... of any USB4 support. Thunderbolt 5 is an upgrade over Thunderbolt 4 and likewise a solution brand around USB 80Gbps. It mandates even higher minimum PCIe (\"64 Gbps\") and DP capabilities (2 DP tunnels, \"6K60 each\", unclear min. DP speed). It also mandates support for asymmetric 120/40 Gbit/s ...",
+            "thumbnail_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Certified_USB4_40Gbps_Logo.svg/1280px-Certified_USB4_40Gbps_Logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail",
+            "original_thumbnail_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Certified_USB4_40Gbps_Logo.svg/1280px-Certified_USB4_40Gbps_Logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail",
+            "page_age": "2026-12-19T13:13:31",
+            "favicon_url": "https://you.com/favicon?domain=en.wikipedia.org&size=128",
+            "snippets": [
+              "Thunderbolt 4 even requires certain notebooks to support charging via Thunderbolt ports, which is otherwise independent of any USB4 support. Thunderbolt 5 is an upgrade over Thunderbolt 4 and likewise a solution brand around USB 80Gbps. It mandates even higher minimum PCIe (\"64 Gbps\") and DP capabilities (2 DP tunnels, \"6K60 each\", unclear min. DP speed). It also mandates support for asymmetric 120/40 Gbit/s connections from hosts to docks, but does not mention the reverse.",
+              "On 18 October 2022 the USB Promoter Group released the USB4 Version 2.0 specification. It added a new transmission speed that allows 80 Gbit/s symmetric connections or asymmetric connections supporting 120 Gbit/s in one direction and 40 Gbit/s in the other. The new PAM3 encoding scheme enables this over existing, passive USB 40Gbps cables.",
+              "All SuperSpeeed differential pairs are used for the main USB4 link. For Gen 2 and Gen 3 connections, TX1+, TX1−, RX1+, RX1− form lane one and TX2+, TX2−, RX2+, RX2− form lane two, each in sending and receiving direction respectively. Gen 4 connections can also use three pairs in one direction for the asymmetric modes. The differential D+ and D− pair is used for USB 2.0 transfer that runs independent of the other USB4 communication.",
+              "This means devices that are colloquially called \"USB-C hubs\" may use USB4 to support the dynamic bandwidth sharing or higher bandwidths of USB4. But they are not USB4 hubs if they do not have any USB4 DFP. Not having any USB4 DFP allows the peripheral to only support exactly those USB4 features that it has uses for, potentially simplifying its implementation considerably. 1 2 Even for \"USB 80Gbps\" USB4 hubs, supporting asymmetric connections (in either direction) is optional, but 80 Gbit/s support is a prerequisite for any asymmetric support.",
+              "Formally, a cable type and properties are defined by a distinct specification version, which was used during the development/design of said cable model, so each cable would be a valid and possibly certified cable according to a specific set of USB specification versions, like \"Type-C 2.3, USB 3.2, USB4 Version 2.0\". But the standard is also designed to be interoperable, in that a newer specification version typically adds new modes of operation, new cable types, but does not restrict previously existing things. Because that would make existing things incompatible with new products. For this purpose, even the older USB logos and labels did not include a specification version, but only stated \"Certified USB SuperSpeed+ 10 Gbps\"."
+            ]
+          },
+          {
+            "url": "https://www.techpowerup.com/298506/usb4-version-2-0-said-to-get-120-gbps-asymmetric-mode",
+            "title": "USB4 Version 2.0 Said to get 120 Gbps Asymmetric Mode | TechPowerUp",
+            "description": "It was only yesterday that the USB Promoters Group announced the USB4 Version 2.0 spec with support for speeds of up to 80 Gbps, something TechPowerUp mentioned at the end of our USB4 article back in June. Now details of a 120 Gbps asymmetric mode has popped up, courtesy of Angstronomics and...",
+            "thumbnail_url": "https://www.techpowerup.com/img/5KQiu3QpWA1k6206.jpg",
+            "original_thumbnail_url": "https://www.techpowerup.com/img/5KQiu3QpWA1k6206.jpg",
+            "favicon_url": "https://you.com/favicon?domain=www.techpowerup.com&size=128",
+            "snippets": [
+              "It was only yesterday that the USB Promoters Group announced the USB4 Version 2.0 spec with support for speeds of up to 80 Gbps, something TechPowerUp mentioned at the end of our USB4 article back in June. Now details of a 120 Gbps asymmetric mode has popped up, courtesy of Angstronomics and we've managed to confirm that it is indeed something that is coming from one of our own sources.",
+              "TheLostSwedeNote that it's 120/40 Gbps, so it might not work for that, unless the GPU makers come up with some clever driver trickery. USB4 supports PCIe tunelling, so it would be pure PCIe signals, so no latency penalty.Perhaps the CPU-GPU interface would actually make sense if it was asymmetric? Save for perhaps some select GPGPU tasks, I don't know why a GPU would need a whole lot of bandwidth to send data to the system memory.",
+              "I don't see any advantage it has, or can have, over USB4 now. And that's a good thing for the industry because Thunderbolt is a royal PITA. ... I wonder what power does it require to run 2-3 ft over copper at this speed. ... ToTTenTranzPerhaps the CPU-GPU interface would actually make sense if it was asymmetric? Save for perhaps some select GPGPU tasks, I don't know why a GPU would need a whole lot of bandwidth to send data to the system memory.",
+              "It's probably the flow of assets from system memory to VRAM that takes the most bandwidth anyway.Think laptops with high resolution displays and an external GPU. A lot of data has to flow asymmetrically from the external GPU to the iGPU to drive the internal display. My concern with USB4 is the ever shortening length of cables."
+            ]
+          },
+          {
+            "url": "https://asmr.education/faq/usb-c/usb4-v2-data-transfer-rate",
+            "title": "USB4 Version 2.0 Data Transfer Rate Explained: 80 Gbps & 120 Gbps",
+            "description": "USB4 Version 2.0 delivers up to 80 Gbps symmetric or 120 Gbps asymmetric speeds via PAM3 signaling, enabling high-performance external storage, multi-display setups, and eGPU workflows.",
+            "thumbnail_url": "https://cdn.asmr.education/public-assets/images/ogimage.png",
+            "original_thumbnail_url": "https://cdn.asmr.education/public-assets/images/ogimage.png",
+            "page_age": "2026-03-31T19:16:14",
+            "favicon_url": "https://you.com/favicon?domain=asmr.education&size=128",
+            "snippets": [
+              "USB4 Version 2.0 supports a maximum data transfer rate of 80 Gbps in symmetric mode and up to 120 Gbps in asymmetric mode.",
+              "Early adoption cycles always involve a patchwork of compliance levels, and consumers should expect that many products marketed as \"USB4\" will still conform to the original 40 Gbps version for some time. Cable quality also matters: while passive cables can handle 80 Gbps at short lengths, longer runs or the 120 Gbps asymmetric mode will likely require active cables or cables specifically certified for the higher data rate.",
+              "TL;DR: USB4 Version 2.0 supports a maximum data transfer rate of 80 Gbps using symmetric tunneling, or up to 120 Gbps in an asymmetric configuration that prioritizes one direction of traffic.",
+              "A user transferring large files to an external NVMe enclosure while simultaneously driving a 4K display through the same cable benefits from having ample bandwidth in both directions. However, the specification also introduces an asymmetric mode that can push data at up to 120 Gbps in one direction by allocating three logical lanes for transmit and one for receive (or vice versa)."
+            ]
+          },
+          {
+            "url": "https://www.graniteriverlabs.com/en-us/technical-blog/usb4-80-cio80",
+            "title": "Welcome to the 80Gpbs Ultra-High Speed Era of USB4 | GraniteRiverLabs",
+            "description": "GRL is an Independent Test Lab (ITL) authorized by USB-IF that offers USB expertise and comprehensive USB compliance testing.",
+            "thumbnail_url": "https://www.graniteriverlabs.com/hubfs/Technical%20blog%20Featured%20Images%20(Optimized)/%E8%BF%8E%E6%8E%A5%20USB4%20-%2080%20Gbps%20%E8%B6%85%E9%AB%98%E9%80%9F%E6%99%82%E4%BB%A3%E4%BE%86%E8%87%A8.png",
+            "original_thumbnail_url": "https://www.graniteriverlabs.com/hubfs/Technical%20blog%20Featured%20Images%20(Optimized)/%E8%BF%8E%E6%8E%A5%20USB4%20-%2080%20Gbps%20%E8%B6%85%E9%AB%98%E9%80%9F%E6%99%82%E4%BB%A3%E4%BE%86%E8%87%A8.png",
+            "page_age": "2023-02-22T10:10:20",
+            "favicon_url": "https://you.com/favicon?domain=www.graniteriverlabs.com&size=128",
+            "snippets": [
+              "New Asymmetric Link operation to increase bandwidth up to 120 Gbps · New USB3 Gen T for optimized bandwidth utilization · USB4 Links can be either Single-Lane Link or Aggregated Link, as shown in Table 1. In Single-Lane Link, only Lane 0 is enabled while Lane 1 is disabled.",
+              "In addition to USB4 supporting USB3, DisplayPort, PCI Express (optional), and host-to-host tunneling, USB4 Version 2.0 further enhances the USB3 tunneling bandwidth utilization with the addition of a USB3 Gen T protocol adapter that in turn supports the latest DisplayPort 2.1. The new Asymmetric Link support further increases the bandwidth up to 120Gbps.",
+              "Figure 3. USB4 Symmetric Link and Asymmetric Link · USB4 Version 2.0 saw the addition of support for USB3 Gen X and USB3 Gen T protocol tunneling, mainly to allow USB3 tunneling to make better use of USB4 transmission bandwidth.",
+              "In Aggregated Link, both Lane 0 and Lane 1 are enabled and have a connection that is either symmetric or asymmetric. Table 1. USB4 Symmetric Link and Asymmetric Link. The number of TX and RX lanes are the same in Symmetric Links, e.g. 1*TX/1*RX or 2*TX/2*RX · While USB4 Gen2 and Gen3 can only support Symmetric Link, Gen4 can also support Asymmetric Link."
+            ]
+          },
+          {
+            "url": "https://usbcafe.com/usb-standards/usb4-version-2-0/",
+            "title": "USB4 Version 2.0: 80 Gbps Speed and Compatibility",
+            "description": "Learn how USB4 Version 2.0 reaches 80 Gbps, supports optional asymmetric 120 Gbps operation, uses USB-C, and remains compatible with earlier USB.",
+            "favicon_url": "https://you.com/favicon?domain=usbcafe.com&size=128",
+            "snippets": [
+              "USB4 Version 2.0 doubles the standard symmetric USB4 data rate to 80 Gbps and adds an optional asymmetric mode for display-heavy connections. Sources: USB-IF USB4 Specification v2.0, USB-IF USB 80Gbps announcement, USB-IF USB4 overview, and USB-IF USB Type-C Cable and Connector Specification. Compared with original USB4, Version 2.0 doubles symmetric bandwidth to 80 Gbps and adds optional 120/40 Gbps operation while keeping the USB-C connector.",
+              "USB4 Version 2.0 doubles USB4's standard symmetric bandwidth to 80 Gbps over suitable USB-C connections and adds an optional 120/40 Gbps asymmetric mode.",
+              "USB4 Version 2.0 works with earlier USB4, USB 3.2, and USB 2.0 devices, while 80 Gbps and 120/40 Gbps modes require compatible hardware and cabling throughout. Sources: USB-IF USB4 Specification v2.0, USB-IF USB4 overview, USB-IF USB4 Thunderbolt 3 compatibility compliance specification, USB-IF USB4 interoperability test procedures, and USB-IF USB Type-C Cable and Connector Specification. Browse guides about USB4 Version 2.0 performance, USB-C hardware, compatibility, cables, high-speed devices, and how it relates to earlier USB4 systems."
+            ]
+          },
+          {
+            "url": "https://usbtousb.com/standards-wiki/usb4-2-specification-overview/",
+            "title": "USB4 2.0 Specification: 80Gbps & 240W Complete Reference | USBtoUSB ...",
+            "description": "Complete USB technical reference: USB4, PD 3.1, Thunderbolt 5, pinouts.",
+            "thumbnail_url": "https://usbtousb.com/wp-content/uploads/2026/06/banner.jpg",
+            "original_thumbnail_url": "https://usbtousb.com/wp-content/uploads/2026/06/banner.jpg",
+            "page_age": "2026-07-11T16:15:38",
+            "favicon_url": "https://you.com/favicon?domain=usbtousb.com&size=128",
+            "snippets": [
+              "Technical deep-dive into USB4 2.0 architecture: 80Gbps asymmetric modes, 240W EPR power delivery, PCIe 5.0 and DisplayPort 2.1 tunneling.",
+              "USB4 2.0 (published September 2022) doubles the maximum bandwidth of USB4 from 40Gbps to 80Gbps while maintaining backward compatibility with USB 3.2, USB 2.0, and Thunderbolt 3/4. USB4 2.0 introduces asymmetric lane allocation for the first time in USB history:"
+            ]
+          },
+          {
+            "url": "https://techreviewadvisor.com/what-is-usb4/",
+            "title": "What Is USB4? The Specs and Speeds Explained",
+            "description": "Read the technical details of USB4, including its blazing 80 Gbps speeds, massive 240W power delivery, and seamless backward compatibility.",
+            "thumbnail_url": "https://techreviewadvisor.com/wp-content/uploads/Close-up-of-a-single-USB-C-connector-in-focus.jpg",
+            "original_thumbnail_url": "https://techreviewadvisor.com/wp-content/uploads/Close-up-of-a-single-USB-C-connector-in-focus.jpg",
+            "page_age": "2026-06-17T05:03:32",
+            "favicon_url": "https://you.com/favicon?domain=techreviewadvisor.com&size=128",
+            "snippets": [
+              "However, the subsequent publication of the USB4 Version 2.0 specification significantly increased these performance thresholds. Version 2.0 introduces a maximum bi-directional signaling rate of 80 Gbps, utilizing a new physical layer architecture. This update also permits asymmetric data transmission.",
+              "The protocol offers baseline bi-directional transfer speeds of 20 Gbps and 40 Gbps, while USB4 Version 2.0 supports up to 80 Gbps, or 120 Gbps in asymmetric configurations.",
+              "In this configuration, the connection allocates three lanes for sending data and one lane for receiving, achieving up to 120 Gbps in one direction while maintaining 40 Gbps in the other. This asymmetric mode is particularly useful for driving high-end, bandwidth-intensive external displays. USB4 mandates the integration of the USB Power Delivery (USB-PD) standard across all compliant devices.",
+              "At the physical layer, its protocol is designed to interoperate with USB 3.2, USB 2.0, and Thunderbolt 3 devices. When connecting a USB4 accessory to an older port, the connection automatically falls back to the fastest speed supported by the older host. For example, plugging a USB4 drive into a USB 3.2 Gen 2 port will limit transfer speeds to 10 Gbps."
+            ]
+          },
+          {
+            "url": "https://usb.info/usb-standards/",
+            "title": "USB Standards and Speeds: USB 1.0 to USB4 v2 | usb.info",
+            "description": "Every USB version compared: speeds, years and confusing marketing names from USB 1.0 through USB 3.2 to USB4 Version 2.0, with a full comparison table.",
+            "thumbnail_url": "https://usb.info/media/posts/usb-standards-98626-wide-1200.webp",
+            "original_thumbnail_url": "https://usb.info/media/posts/usb-standards-98626-wide-1200.webp",
+            "favicon_url": "https://you.com/favicon?domain=usb.info&size=128",
+            "snippets": [
+              "USB4 Version 2.0, released in 2022, raises the ceiling to 80 Gbit/s in both directions at once, or up to roughly 120 Gbit/s in one direction when the other direction is allowed to carry less, an arrangement known as asymmetric mode. It targets demanding uses such as external graphics cards, high resolution or multiple external displays, and fast external storage.",
+              "USB4 works differently: it can carry several kinds of traffic, such as ordinary USB data, DisplayPort video, and sometimes Thunderbolt native traffic, over the same physical link at the same time, a method called tunneling. The available bandwidth is then shared dynamically between whatever is actually connected, for example a display and a fast storage device plugged into the same dock.",
+              "USB has changed its name and its speed several times since it first appeared, and even a technically confident buyer can end up confused in front of a shelf of cables. This overview lists every USB generation from the original USB 1.0 up to the current USB4 Version 2.0, explains the speed each one actually delivers, and untangles the renaming that happened along the way.",
+              "USB 3.2, released in 2017, renamed both existing tiers again, this time to USB 3.2 Gen 1 and USB 3.2 Gen 2, and added a new two lane mode called USB 3.2 Gen 2x2 that reaches 20 Gbit/s. The 2x2 mode uses both data lanes inside a USB-C cable at once, which is why it only exists over USB-C and never over the older USB-A connector. USB4, released in 2019, is built on the protocol foundations of Thunderbolt 3, and it only ever appears on USB-C."
+            ]
+          },
+          {
+            "url": "https://www.tomshardware.com/news/usb-4-version-2s-secret-120-gbps-mode-has-a-catch",
+            "title": "USB 4 Version 2's Secret 120 Gbps Mode Has a Catch | Tom's Hardware",
+            "description": "120 Gbps over a USB-C connector is theoretically possible but needs approval.",
+            "thumbnail_url": "https://cdn.mos.cms.futurecdn.net/bqJj6cU3WjzWetMPjHKno3-2364-80.jpg",
+            "original_thumbnail_url": "https://cdn.mos.cms.futurecdn.net/bqJj6cU3WjzWetMPjHKno3-2364-80.jpg",
+            "page_age": "2022-09-05T14:24:31",
+            "favicon_url": "https://you.com/favicon?domain=www.tomshardware.com&size=128",
+            "snippets": [
+              "But in addition to symmetric 2 Tx + 2 Rx setup, Keysight's M8040A Bit Error Ratio Tester for USB 4 v2 can test asymmetric 3 Tx + 1 Rx configuration, or 120 Gbps aggregated bandwidth from the host and 40 Gbps from device to host. It should be enough to carry a DisplayPort 2.0 UHBR20 signal (enough for 8Kp85 uncompressed and 8Kp144 with DSC) from the host to the display and then 40 Gbps (in both directions) will remain to handle data consumed by a USB 4 hub, a webcam built into the display, and so on.",
+              "Now, assuming that a 3 Tx + 1 Rx asymmetric setup is a part of the USB 4 v2 specification, a major question is whether support for 3 Tx + 1 Rx asymmetric will be mandatory for all USB 4 v2 controllers or will be optional and reserved for select controllers only. Increasing per lane data transfer rate to 40 Gbps and implementing PAM-3 encoding will significantly increase the complexity and power consumption of USB 4 v2 controllers compared to USB 4 v2 controllers. Furthermore, increased bandwidth will require USB 4 v2 controllers to connect to hosts at around 15 GB/s (equal to bandwidth offered by a PCIe 5.0 x4 or a PCIe 6.0 x2 interface).",
+              "We have reached out to the USB Promoter Group and enquired whether the final edition of USB 4 v2 supports the 3 Tx + 1 Rx asymmetric configuration.",
+              "In case your brain is getting fried out, just think of the speed of your local internet service. Usually 100Mb, 250Mbit, 01Gbit They are talking about 120 Gbit = 15 GB. That is like copying a full 4K movie in less than 2 seconds, around 1.5."
+            ]
+          },
+          {
+            "url": "https://www.relymedia.com/blog/the-future-of-the-usb-standard",
+            "title": "USB4 Explained: Speed, Power and the Future of USB | RELYmedia",
+            "description": "USB4 explained: 20, 40 and 80 Gbps speeds, how it compares with Thunderbolt 4 and 5, 240 W Power Delivery, and the EU rules pushing every device to USB-C.",
+            "thumbnail_url": "https://www.relymedia.com/images/Blog%20Images/The_Future_ofthe_USB_Standard/1-hero-banner.jpg",
+            "original_thumbnail_url": "https://www.relymedia.com/images/Blog%20Images/The_Future_ofthe_USB_Standard/1-hero-banner.jpg",
+            "page_age": "2026-09-29T00:00:00",
+            "favicon_url": "https://you.com/favicon?domain=www.relymedia.com&size=128",
+            "snippets": [
+              "USB4 Version 2.0 enables 80Gbps bidirectional operation over 80 Gbps certified cables. An asymmetric configuration can provide up to 120 Gbps in one direction and 40 Gbps in the other for display-heavy workloads. 💡Bandwidth is a maximum capability, not a guaranteed file-copy speed.",
+              "USB-C is the physical interface for every new USB generation, USB4 Version 2.0 and Thunderbolt 5 already reach 80 Gbps, and USB Power Delivery covers up to 240W. What changes next is mostly adoption: more laptops, docks and cables shipping with 80 Gbps ports, and buyers reading the speed and wattage on the label rather than the version number. Not every device needs the latest version. A mouse gains nothing from 80Gbps, and a flash drive is limited by its own memory long before a USB4 port runs out of bandwidth.",
+              "Every USB4 port uses USB-C, but a USB-C port can also be USB 2.0 or USB 3.2, so check the port’s stated speed, such as USB 40Gbps. Is USB4 the same as Thunderbolt 4 or Thunderbolt 5?+ They share technology but not requirements. Intel requires Thunderbolt 4 ports to deliver 40 Gbps and Thunderbolt 5 ports 80 Gbps (up to 120 Gbps one way with Bandwidth Boost), while a USB4 port may run at 20 Gbps and leave out features such as PCIe or dual displays.",
+              "On packaging, USB-IF now asks makers to show the speed instead, as USB 40Gbps or USB 80Gbps. For the older USB 3.x names and what they mean, see our USB 3.0 vs 3.2 Gen 1 vs Gen 2 guide. ... There is no single USB4 speed. It depends on the version and on what the maker implemented. Earlier USB4 implementations commonly supported 20 Gbps or 40 Gbps."
+            ]
+          }
+        ]
+      },
+      "metadata": {
+        "query": "USB4 Version 2.0 asymmetric mode maximum bandwidth Gbps",
+        "search_uuid": "fea1ed8a-d7fc-489b-a385-4c11e402b04c",
+        "latency": 0.3441708111204207
+      }
+    }
+  }
+}
