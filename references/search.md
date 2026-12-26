@@ -13,7 +13,7 @@ node scripts/platypus.js --env .env --provider all --search "Python tutorial" --
 
 - **强制 `--provider`（D1）**：省略 `--provider` 直接预检失败（写 stderr、退出 1、零请求）。已彻底移除优先级降级模式和 `PLATYPUS_PRIORITY`。
 - **单渠道模式（`single`）**：`--provider <渠道>` 仅请求该家，归一化、二次筛选、规范化 URL 去重及主机限额，`score=null`；支持该渠道 schema 中声明的全部专属参数，语法为 `--<字段路径>`（如 `--type`、`--contents.text`），不带渠道前缀。
-- **多渠道融合（`fusion`）**：`--provider a,b` 或 `--provider all`（14 家，含 A/B/C 三档：exa、keenable、perplexity、epochal、parallel、brave、tavily、anysearch、you、tinyfish、linkup、parallel_free、bing_web、quark；其中 `parallel` 与 `parallel_free` 独立计票）并发执行，按 RRF 系数计分合榜。逗号多渠道与 `all` 都只接受公共交集与全局控制，携带任何专属参数会整批预检失败（stderr、退出 1、零请求）；需要定向调参请拆成单渠道请求。
+- **多渠道融合（`fusion`）**：`--provider a,b`、`--provider alevel|blevel|clevel`（整档融合：A 高质量 / B 高性价比 / C 免费兜底）或 `--provider all`（14 家，含 A/B/C 三档：exa、keenable、perplexity、epochal、parallel、brave、tavily、anysearch、you、tinyfish、linkup、parallel_free、bing_web、quark；其中 `parallel` 与 `parallel_free` 独立计票）并发执行，按 RRF 系数计分合榜。逗号多渠道与 `all` 都只接受公共交集与全局控制，携带任何专属参数会整批预检失败（stderr、退出 1、零请求）；需要定向调参请拆成单渠道请求。
 - **专属参数融合层（D4）**：按渠道 schema 严格解码类型（不从字符串猜类型，纯数字文本保持字符串），支持嵌套叶子路径（如 `--contents.text true`）和重复数组参数（如 `--languages zh --languages en`）。禁止覆盖公共交集生成的字段（如 `--numResults`、`--advanced_settings`）。旧前缀写法（如 `--exa.type`）不再接受。查看渠道可用专属参数：`--provider <渠道> --help`。
 - **JSON 补丁（仅单渠道，非常规逃生通道）**：`--extra-json '<对象>'` 或 `--extra-json-file <专用请求文件>` 仅用于确认上游已变、当前 schema 尚未覆盖的场景（优先文件形式）；与专属参数互斥，多渠道在读文件前即拒绝，禁止覆盖公共交集/受保护路径与传输/鉴权字段。详细选文件边界、结构正反例与计费风险见下节。
 - **原生命令清理（D3）**：`search <provider>` 旧入口已移除，统一归口 `--provider`。知乎、豆包已移出主程序并独立交付，不在主 skill 发布包与 `list` / `all` 中。

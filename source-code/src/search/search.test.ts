@@ -6159,3 +6159,27 @@ test('Opt1-Fix6 M1-4: Quark aligns Object.assign(_config_, ...) with return-valu
     assert.equal(allRes.failures.find((f) => f.provider === 'quark')?.kind, 'upstream_error');
   }
 });
+
+test('tier selectors alevel/blevel/clevel expand to tier fusion and reject mixing', async () => {
+  const a = makeRequest(['--provider', 'alevel', '--search', 'x']);
+  assert.equal(a.selection.mode, 'fusion');
+  assert.deepEqual([...a.selection.names].sort(), [
+    'epochal',
+    'exa',
+    'keenable',
+    'parallel',
+    'perplexity',
+  ]);
+  const b = makeRequest(['--provider', 'blevel', '--search', 'x']);
+  assert.deepEqual([...b.selection.names].sort(), [
+    'anysearch',
+    'brave',
+    'linkup',
+    'tavily',
+    'tinyfish',
+    'you',
+  ]);
+  const c = makeRequest(['--provider', 'clevel', '--search', 'x']);
+  assert.deepEqual([...c.selection.names].sort(), ['bing_web', 'parallel_free', 'quark']);
+  assert.throws(() => makeRequest(['--provider', 'alevel,exa', '--search', 'x']));
+});

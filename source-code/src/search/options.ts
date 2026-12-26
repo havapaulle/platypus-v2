@@ -3,6 +3,7 @@ import type { GetConfig } from '../config.js';
 import {
   DEFAULT_RRF_COEFFICIENTS,
   WEB_PROVIDER_IDS,
+  getWebProvidersByTier,
   isWebProvider,
 } from '../providers/registry.js';
 import { parseDateWindow } from './date.js';
@@ -15,6 +16,7 @@ import {
   type CommonDTO,
   type JsonObject,
   PreflightError,
+  type ProviderTier,
   type SearchRequestDTO,
   type Selection,
   type WebId,
@@ -60,9 +62,10 @@ function parseProviderSelection(raw: string | undefined, config: GetConfig): Sel
   if (raw === undefined || !raw.trim()) {
     throw new PreflightError(
       [
-        '缺少必填参数 --provider（单渠道 / 逗号多渠道 / all）。示例：',
+        '缺少必填参数 --provider（单渠道 / 逗号多渠道 / alevel / blevel / clevel / all）。示例：',
         `  单渠道: ${CLI_COMMAND} --provider exa --search '关键词'`,
         `  多渠道: ${CLI_COMMAND} --provider exa,tavily --search '关键词'`,
+        `  档位: ${CLI_COMMAND} --provider alevel --search '关键词'（alevel 高质量 / blevel 高性价比 / clevel 免费兜底）`,
         `  全渠道: ${CLI_COMMAND} --provider all --search '关键词'`,
         `支持的统一网页渠道: ${WEB_PROVIDER_IDS.join(', ')}`,
       ].join('\n'),
@@ -76,6 +79,19 @@ function parseProviderSelection(raw: string | undefined, config: GetConfig): Sel
       coefficients: parseCoefficients(config),
     };
   }
+  const tierSelectors: Record<string, ProviderTier> = {
+    alevel: 'A',
+    blevel: 'B',
+    clevel: 'C',
+  };
+  const tier = tierSelectors[trimmed];
+  if (tier) {
+    return {
+      mode: 'fusion',
+      names: getWebProvidersByTier(tier).map((desc) => desc.name),
+      coefficients: parseCoefficients(config),
+    };
+  }
   const parts = trimmed.split(',');
   const names: WebId[] = [];
   const seen = new Set<WebId>();
@@ -84,8 +100,8 @@ function parseProviderSelection(raw: string | undefined, config: GetConfig): Sel
     if (!item) {
       throw new PreflightError('--provider 包含空渠道名');
     }
-    if (item === 'all') {
-      throw new PreflightError('--provider all 不能与其他渠道混用');
+    if (item === 'all' || item === 'alevel' || item === 'blevel' || item === 'clevel') {
+      throw new PreflightError(`--provider ${item} 不能与其他渠道混用`);
     }
     if (!isWebProvider(item)) {
       throw new PreflightError(

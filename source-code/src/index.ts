@@ -18,12 +18,12 @@ function formatTierSummary(tier: ProviderTier): string {
   return `  ${tier} 档（${TIER_LABELS[tier]}）: ${ids.length ? ids.join(', ') : '(无)'}`;
 }
 
-const HELP_TEXT = `用法: ${CLI_COMMAND} [全局选项] --provider <渠道|渠道1,渠道2|all> --search <关键词> [--limit 5]
+const HELP_TEXT = `用法: ${CLI_COMMAND} [全局选项] --provider <渠道|渠道1,渠道2|alevel|blevel|clevel|all> --search <关键词> [--limit 5]
 统一网页渠道 (${WEB_PROVIDER_IDS.length} 家，分 A/B/C 三档):
 ${formatTierSummary('A')}
 ${formatTierSummary('B')}
 ${formatTierSummary('C')}
-  --provider 必填：单渠道 (--provider exa)、多渠道逗号 (--provider exa,you) 或全渠道 (--provider all，含 A+B+C 全部渠道)。
+  --provider 必填：单渠道 (--provider exa)、多渠道逗号 (--provider exa,you) 档位 (--provider alevel 高质量 / blevel 高性价比 / clevel 免费兜底) 或全渠道 (--provider all，含 A+B+C 全部渠道，难搜资源/最高质量)。
   渠道专属参数仅限单渠道；名字即上游字段路径，如 --type neural --contents.text true。
   多渠道（逗号 / all）只接受公共交集与全局控制，不接受任何专属参数；违规整批预检失败。
   查看单渠道专属参数: ${CLI_COMMAND} --provider <渠道> --help

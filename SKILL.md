@@ -21,7 +21,7 @@ CLI 不自动读取 `.env`。只有显式传入 `--env <文件>` 才读取该文
 
 ## 支持的搜索提供商（14 家，分 A/B/C 三档）
 
-全部 14 家网页搜索渠道均通过统一入口 `--provider <渠道|渠道1,渠道2|all> --search "关键词"` 调用；`--provider all` 包含 A+B+C 全部 14 家渠道（`parallel` 与 `parallel_free` 为两个独立渠道分别计票）。知乎、豆包已移出主程序并独立交付于 `standalone/`，不在本 skill 发布包、`--provider` 与 `all` 范围内。
+全部 14 家网页搜索渠道均通过统一入口 `--provider <渠道|渠道1,渠道2|all> --search "关键词"` 调用；`--provider alevel` 用全部 A 档高质量渠道、`blevel` 用全部 B 档高性价比渠道、`clevel` 用全部 C 档免费兜底渠道，`--provider all` 包含 A+B+C 全部 14 家渠道（难搜资源/追求最高质量）（`parallel` 与 `parallel_free` 为两个独立渠道分别计票）。知乎、豆包已移出主程序并独立交付于 `standalone/`，不在本 skill 发布包、`--provider` 与 `all` 范围内。
 
 **A 档：需 Key 高质量（默认 RRF 系数 1.5）**
 
