@@ -1,3 +1,11 @@
+/**
+ * @module search/schema
+ * 单渠道专属参数的声明式 Schema 引擎。
+ * 职责：
+ * 1. 基于 `OptionSpec[]` 解码单渠道专属参数（标量类型、范围、正则、枚举、可重复数组、互斥组）。
+ * 2. 将默认值、公共交集生成参数、专属参数与 `--extra-json` 补丁按受保护路径安全合并。
+ * 3. 在注册表加载期校验所有渠道 Schema 定义的合法性，并动态生成 `--provider <id> --help` 文档。
+ */
 import { CLI_COMMAND } from '../command.js';
 import { TIER_LABELS } from '../providers/helpers.js';
 import { validDay } from './date.js';
@@ -13,8 +21,10 @@ import {
   type ProviderExtra,
 } from './types.js';
 
+/** 禁止出现在点路径中的原型污染关键段。 */
 const FORBIDDEN_SEGMENTS = new Set(['__proto__', 'constructor', 'prototype']);
 
+/** 切分并校验点路径每一段，防止空段或原型链污染注入。 */
 function validatePathSegments(path: string): readonly string[] {
   const segments = path.split('.');
   if (!segments.length || segments.some((s) => !s || FORBIDDEN_SEGMENTS.has(s))) {
@@ -87,6 +97,10 @@ function decodeScalar(spec: OptionSpec, raw: string | undefined, fullFlag: strin
   }
 }
 
+/**
+ * 解码单个渠道的专属命令行参数并输出带名义品牌的 `ProviderExtra`。
+ * 校验顺序：路径段合法性 -> 受保护路径拦截 -> Schema 存在性 -> 类型/范围解码 -> 互斥组与父子路径冲突检查。
+ */
 export function decodeExtensionArgs<
   Name extends string,
   E extends ProviderExtra<Name, JsonObject> = ProviderExtra<Name, JsonObject>,
@@ -231,6 +245,11 @@ function collectLeafPaths(obj: Record<string, Json>, prefix = ''): string[] {
   return out;
 }
 
+/**
+ * 合并单渠道最终请求参数：默认值 -> 公共交集生成字段 -> 专属参数 -> 可选 `--extra-json` 补丁。
+ * 之所以对顶层对象做叶子级合并并追踪 `generatedPaths`，是为了在保留默认值中嵌套字段
+ * （如 `advanced_settings`）的同时，绝对禁止专属参数或补丁覆盖公共交集管理的字段。
+ */
 export function mergeProviderParams<Name extends string>(
   provider: Name,
   specs: readonly OptionSpec[],
@@ -332,6 +351,7 @@ export function validateProviderOptions(
   }
 }
 
+/** 根据渠道描述符与 `OptionSpec[]` 自动渲染单渠道帮助文本，保证文档与校验逻辑单一信源。 */
 export function formatProviderHelp(descriptor: AnyWebProviderDescriptor): string {
   const envLine = descriptor.requiredConfig.length
     ? descriptor.requiredConfig.join(', ')

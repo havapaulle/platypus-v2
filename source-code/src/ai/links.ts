@@ -1,3 +1,13 @@
+/**
+ * @module ai/links
+ * AI 清洗防新增链接（Anti-Link-Injection）安全核验模块。
+ * 为什么不能只用简单正则提取 URL：
+ * 1. Markdown 行内链接、引用定义、尖括号自动链接、GFM 裸 `www.`、HTML 属性（`href`/`src`/`srcset`）
+ *    及代码块中的 URL 在渲染器和浏览器中经过不同的转义与实体解码流水线。
+ * 2. 若仅做字面比对，模型对同一链接的合法编码规范化会误报，而利用相对路径/实体编码/HTML 属性伪造的新链又会漏报。
+ * 3. 因此本模块结合 `marked` 词法分析、WHATWG `srcset` 与 HTML 属性解析，并在 http/https 双合成基址下
+ *    复刻渲染器与浏览器的解码解析链路，确保仅在真正新增链接目标时才拦截。
+ */
 import { decodeHTMLAttribute } from 'entities';
 import { Lexer, type Token, type Tokens, type TokensList } from 'marked';
 
@@ -479,6 +489,7 @@ export function extractLinks(text: string): string[] {
   return [...found];
 }
 
+/** 对比清洗前后提取的规范化链接集合，返回首个在原片段中不存在的新增链接目标（无新增返回 `undefined`）。 */
 export function findNewlyAddedLink(original: string, cleaned: string): string | undefined {
   const cleanedLinks = extractLinks(cleaned);
   if (!cleanedLinks.length) return undefined;

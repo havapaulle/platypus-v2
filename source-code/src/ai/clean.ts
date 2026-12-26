@@ -1,3 +1,12 @@
+/**
+ * @module ai/clean
+ * 统一搜索结果的 AI 摘要清洗编排层。
+ * 设计原则：
+ * 1. 数据最小化与防注入：仅将非空 `snippet` 字符串数组发给模型，不发送 query/rank/score/渠道元数据；
+ *    系统提示明确声明外部网页文本不可信。
+ * 2. 严格输出契约校验：必须返回等长非空纯字符串 JSON 数组，且每项码点长度不得超过原文、不得新增链接。
+ * 3. 无损失败回退：任意配置/网络/超时/上游/输出校验异常均脱敏落盘并回退原始 `results`，绝不丢失搜索结果。
+ */
 import type { GetConfig } from '../config.js';
 import { collectConfiguredSecrets } from '../providers/registry.js';
 import type { AIRequestDTO, AIStatusVO, ResultVO } from '../search/types.js';
@@ -12,6 +21,7 @@ const DEFAULT_AI_TIMEOUT_SECONDS = 120;
 const MAX_TIMEOUT_MILLISECONDS = 2_147_483_647;
 const MAX_INPUT_BYTES = 64 * 1024;
 
+/** 解析 AI 超时秒数（CLI `--ai-timeout` 优先于 `PLATYPUS_AI_TIMEOUT`，默认 120s），上限对齐 32 位计时器。 */
 function resolveAITimeout(cliTimeout: string | undefined, getConfig: GetConfig): number {
   const setting = cliTimeout ?? getConfig('PLATYPUS_AI_TIMEOUT');
   const seconds = setting === undefined ? DEFAULT_AI_TIMEOUT_SECONDS : Number(setting);
@@ -29,6 +39,10 @@ function resolveAITimeout(cliTimeout: string | undefined, getConfig: GetConfig):
   return seconds * 1000;
 }
 
+/**
+ * 使用独立 `AbortController` 管控单次 AI 请求总超时。
+ * 即使下游承诺在信号中止后才 resolve，也会在返回前再次核验 `signal.aborted`，防止超时竞态误判成功。
+ */
 async function callWithAITimeout(
   timeoutMilliseconds: number,
   call: (signal: AbortSignal) => Promise<string | undefined>,
@@ -59,6 +73,10 @@ function stripJsonFences(raw: string): string {
   return match ? (match[1]?.trim() ?? trimmed) : trimmed;
 }
 
+/**
+ * 剥离模型偶发包裹的 Markdown 代码围栏（```json ... ```），再严格校验清洗输出：
+ * 条目数一致、纯字符串、非空、码点长度不超过原文（防止模型幻觉扩写）、以及 `findNewlyAddedLink` 防新增外链。
+ */
 function parseCleanedSnippets(rawText: string, expectedSnippets: readonly string[]): string[] {
   const cleanedJson = stripJsonFences(rawText);
   let parsed: unknown;
@@ -121,6 +139,10 @@ export interface CleanUnifiedOutput {
   readonly ai_error_log: string | null;
 }
 
+/**
+ * 统一 AI 清洗入口：按关闭 -> 前置跳过（无成功渠道/无结果/无非空片段/超 64KB）-> OpenAI 调用 -> 校验回填
+ * 的顺序执行；失败时尽力写入脱敏错误日志并返回原始 `results`。
+ */
 export async function cleanUnifiedResults(
   results: readonly ResultVO[],
   ok: boolean,

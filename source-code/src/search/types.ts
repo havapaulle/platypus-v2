@@ -1,3 +1,9 @@
+/**
+ * @module search/types
+ * 全系统核心领域模型、DTO/VO 数据契约、适配器接口（`WebAdapter` / `WebProviderDescriptor`）
+ * 以及统一异常类型（`ResponseError` / `PreflightError`）定义。
+ * 所有跨层流转数据结构均为只读（`Readonly`），避免执行期意外共享可变状态。
+ */
 import type { GetConfig } from '../config.js';
 import type { WEB_DESCRIPTORS } from '../providers/registry.js';
 import type { PatchMergeOptions } from './patch.js';
@@ -12,10 +18,13 @@ export type WebId = (typeof WEB_DESCRIPTORS)[number]['name'];
 
 export type RegisteredId = WebId;
 
+/** 渠道档位：A（需 Key 高质量主力）/ B（需 Key 高性价比）/ C（免 Key 免费兜底）。 */
 export type ProviderTier = 'A' | 'B' | 'C';
 
+/** 适配器期望的 HTTP 200 响应体读取模式：`json` 走 `response.json()`，`text` 走 `response.text()`。 */
 export type ResponseFormat = 'json' | 'text';
 
+/** 统一闭区间日期窗值对象；`today` 为 UTC 当天日期，供 Brave 等哨兵型渠道补齐开放上界。 */
 export type DateWindowVO = Readonly<{
   source: 'none' | 'bounds' | 'between';
   lower?: Day;
@@ -127,6 +136,10 @@ export type AuditTime = null | 'local' | Readonly<Record<string, string | boolea
 
 export type DateCheckMode = 'none' | 'utcDay' | 'calendarDay' | 'exactDay';
 
+/**
+ * 渠道专属参数的名义品牌类型（Nominal Brand），
+ * 在编译期防止将 A 渠道解码出的 `extra` 误传给 B 渠道的 `plan()`。
+ */
 declare const PROVIDER_EXTRA_BRAND: unique symbol;
 
 export type ProviderExtra<
@@ -365,6 +378,10 @@ export interface SearchService {
   ): Promise<UnifiedResponseDTO>;
 }
 
+/**
+ * 渠道响应解析期异常：由适配器的 `readResponse`/`extractRows` 抛出，
+ * 经执行层统一转换为脱敏的 `FailureVO`（区分上游错误/反爬 `upstream_error` 与结构异常 `invalid_response`）。
+ */
 export class ResponseError extends Error {
   readonly kind: 'upstream_error' | 'invalid_response';
   readonly detail?: string;
@@ -384,6 +401,10 @@ export class ResponseError extends Error {
   }
 }
 
+/**
+ * 预检失败异常：表示用户输入、配置格式、专属参数或单渠道能力约束不满足，
+ * 在发出任何网络请求前即整批终止并以非零退出码向 stderr 报错。
+ */
 export class PreflightError extends Error {
   constructor(message: string) {
     super(message);

@@ -1,3 +1,9 @@
+/**
+ * @module search/run
+ * 统一搜索主服务编排层：串联批量预检（`prepareBatch`）、多渠道并发执行、
+ * 三态结果归并（`ok` / `failed` / `skipped`）、RRF 融合与主机限额统计回写、
+ * 以及可选的 AI 摘要清洗与失败回退，最终产出 `UnifiedResponseDTO`（schema v2）。
+ */
 import { cleanUnifiedResults } from '../ai/clean.js';
 import type { GetConfig } from '../config.js';
 import { prepareBatch } from './executor.js';
@@ -15,6 +21,10 @@ import type {
   WebId,
 } from './types.js';
 
+/**
+ * 统一搜索服务默认实现。
+ * `fetchImpl` 支持测试注入，生产环境默认使用 Node 内置全局 `fetch`。
+ */
 export class UnifiedSearchService implements SearchService {
   async search(
     req: SearchRequestDTO,
@@ -27,6 +37,7 @@ export class UnifiedSearchService implements SearchService {
     const tasks = planned.map(async (entry): Promise<OutcomeVO> => {
       if (entry.kind === 'skipped') return entry.outcome;
       const signal = AbortSignal.timeout(req.providerTimeoutMs);
+      // 兜底捕获适配器未预期的同步/异步异常，防止单个渠道异常击穿整个 Promise.all 批次。
       try {
         return await entry.ready.search({ getConfig, signal, fetch: fetchImpl });
       } catch {
@@ -77,6 +88,7 @@ export class UnifiedSearchService implements SearchService {
       host_limit_drops,
     } = fuseVotes(req.selection, req.common, votes);
 
+    // 将融合阶段因 max_per_host 裁剪掉的条目数不可变地回写到各渠道统计，确保账目守恒。
     const providers: Partial<Record<WebId, ProviderStatsVO>> = {};
     for (const outcome of outcomes) {
       const reason =

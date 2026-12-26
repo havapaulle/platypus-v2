@@ -1,3 +1,11 @@
+/**
+ * @module providers/tavily
+ * Tavily Search API 统一网页搜索适配器（B 档高性价比，POST `/search`）。
+ * 关键适配策略：
+ * - 日期排他转换：上游 `start_date`/`end_date` 实测为开区间（排他边界），
+ *   因此下界 `lower` 平移 -1 天、上界 `upper` 平移 +1 天，并显式设置 `filter_by_published_date: true` 以对齐闭区间语义。
+ * - 互斥预检：`--days` 仅限 `--topic news`，且 `--days`/`--time_range` 均禁止与公共绝对日期混用。
+ */
 import { shiftDay } from '../search/date.js';
 import { computeCandidateCount, display, truncateSnippet } from '../search/filter.js';
 import { decodeExtensionArgs, mergeProviderParams } from '../search/schema.js';
@@ -129,6 +137,7 @@ export const tavilyDescriptor: WebProviderDescriptor<'tavily', TavilyExtra, Tavi
       const time: Record<string, string | boolean> = {};
       if (common.dates.lower || common.dates.upper) {
         if (common.dates.lower) {
+          // Tavily start_date 为开区间下界，需前移 1 天才能包含 lower 当天。
           const exclusiveLower = shiftDay(common.dates.lower, -1);
           if (!exclusiveLower) {
             return {

@@ -1,3 +1,11 @@
+/**
+ * @module providers/parallel
+ * Parallel Search v1 统一网页搜索适配器（A 档需 Key 主力，POST `/v1/search`）。
+ * 关键适配策略：
+ * - 唯一支持 `pathPush: true` 的渠道：可直接将 `--site_path` 的 `host/path` 写入 `advanced_settings.source_policy.include_domains`。
+ * - 日期仅支持下界 `after_date` 下推（`dates: 'lowerOnly'`），若用户指定上界 `upper`，则自动开启 `calendarDay` 本地复核并加倍预取。
+ * - 默认锁定 `mode: 'fast'` 控费，升级高价档位仅允许单渠道显式指定。
+ */
 import { computeCandidateCount, display, truncateSnippet } from '../search/filter.js';
 import { decodeExtensionArgs, mergeProviderParams } from '../search/schema.js';
 import {
@@ -92,6 +100,7 @@ export const parallelDescriptor: WebProviderDescriptor<'parallel', ParallelExtra
         const count = computeCandidateCount(common, hasUpper);
 
         const sourcePolicy: Record<string, Json> = {};
+        // Parallel 原生支持 host/path 前缀过滤，因此 site_path 可直接下推提升召回精准度。
         if (common.domains.site) {
           sourcePolicy.include_domains = [`${common.domains.site.host}${common.domains.site.path}`];
         } else if (common.domains.include.length) {

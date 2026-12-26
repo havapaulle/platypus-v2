@@ -1,3 +1,9 @@
+/**
+ * @module search/search.test
+ * Platypus 全链路自动化测试套件（基于 Node 内置 `node:test` 与本地 HTTP Stub 服务）。
+ * 覆盖注册表校验、参数解析与预检、闭区间日期、`--extra-json` 安全沙箱、14 家渠道适配与反爬判定、
+ * RRF 语言权重融合、URL 规范化去重、不可见字符清洗以及 AI 清洗与防新增链接回归测试。
+ */
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';

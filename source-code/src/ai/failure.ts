@@ -1,3 +1,9 @@
+/**
+ * @module ai/failure
+ * AI 清洗失败分类异常与脱敏错误日志落盘模块。
+ * 设计原则：日志仅写入临时目录且权限收紧为 `0o600`（仅属主可读），写入前对凭据与动态模型名脱敏；
+ * 若磁盘不可写则静默返回 `null`，避免日志 I/O 异常反过来破坏搜索结果输出。
+ */
 import { randomUUID } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -40,6 +46,7 @@ function sanitizeChannelLabel(channel: string, secrets: readonly string[]): stri
   return sanitizeSecretText(channel, secrets).replace(/\r?\n/gu, ' ').trim() || 'ai-clean';
 }
 
+/** 将单条脱敏后的 AI 失败日志写入 `$TMPDIR/platypus/ai-errors-log-<uuid>.txt`，失败返回 `null`。 */
 export async function writeAIErrorLog(
   channel: string,
   error: unknown,

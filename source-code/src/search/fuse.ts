@@ -1,11 +1,24 @@
+/**
+ * @module search/fuse
+ * 负责将各渠道产出的 `VoteVO` 按规范化 URL 聚合、执行单渠道保序或跨渠道 RRF 融合排序，
+ * 并应用 `--max_per_host` 主机限额与 `limit` 截断，同时精确核算每个渠道被主机限额裁掉的票数。
+ */
 import type { CommonDTO, ResultVO, Selection, VoteVO, WebId } from './types.js';
 
+/** 融合阶段输出：最终结果列表、去重前唯一候选总数、以及各渠道因 `max_per_host` 被裁剪的计数。 */
 export interface FuseOutput {
   readonly results: readonly ResultVO[];
   readonly unique_candidates: number;
   readonly host_limit_drops: ReadonlyMap<WebId, number>;
 }
 
+/**
+ * 聚合投票并生成最终 `ResultVO[]`：
+ * - 多渠道（`fusion`）：同 `canonicalUrl` 累加 `contribution = coefficient / (60 + source_rank)`，
+ *   排序键依次为 `score 降序 -> 最佳单渠道 source_rank 升序 -> canonicalUrl 字典序`（保证确定性）。
+ * - 单渠道（`single`）：严格保持上游 `source_rank` 升序，且 `score` 置 `null` 避免误导为融合分。
+ * - 代表条目选取该 URL 在所有命中渠道中 `source_rank` 最靠前的版本；若其缺少发布时间则从同组其他渠道补齐。
+ */
 export function fuseVotes(
   selection: Selection,
   common: CommonDTO,
@@ -42,6 +55,7 @@ export function fuseVotes(
   for (const { group, best, score } of ranked) {
     const used = hostCounts.get(best.host) ?? 0;
     if (common.maxPerHost !== undefined && used >= common.maxPerHost) {
+      // 同一条候选可能被多家渠道共同命中；因主机限额淘汰时需逐家记账，保证各渠道 stats 守恒。
       for (const vote of group) {
         hostLimitDrops.set(vote.provider, (hostLimitDrops.get(vote.provider) ?? 0) + 1);
       }

@@ -1,3 +1,12 @@
+/**
+ * @module search/patch
+ * 单渠道 `--extra-json` / `--extra-json-file` 逃生通道的安全解析与沙箱合并模块。
+ * 设计原则（纵深防御）：
+ * 1. 自研严格递归下降 JSON 解析器，拒绝重复键（防止 `JSON.parse` 静默覆盖绕过受保护字段校验）、
+ *    超深嵌套（>16 层）、超大体积（>64KB）及尾随垃圾文本。
+ * 2. 拒绝任何传输、鉴权、回调、流控类敏感字段，且报错信息绝不回显用户输入的字段名或值，防止密钥外泄。
+ * 3. 在 `Object.create(null)` 无原型沙箱中合并补丁，阻止原型污染，并对 GET 渠道强制标量与总长度上限。
+ */
 import { closeSync, openSync, readSync, statSync } from 'node:fs';
 import { type Json, type JsonObject, PreflightError } from './types.js';
 
@@ -96,6 +105,10 @@ export function assertPatchSafeFields(value: Json, depth = 1): void {
 
 class PatchSyntaxError extends Error {}
 
+/**
+ * 严格 JSON 对象解析器：相比内置 `JSON.parse`，额外强制检查对象成员名唯一性与最大嵌套深度，
+ * 避免恶意构造 `{"query":"a","query":"b"}` 或超深对象在校验与序列化之间产生语义偏差。
+ */
 function parseStrictJsonObject(text: string): JsonObject {
   let index = 0;
 
@@ -384,6 +397,10 @@ function toPlainJson(value: Json): Json {
   return out;
 }
 
+/**
+ * 将补丁递归合并入目标对象；禁止用对象覆盖非对象（或反向覆盖），
+ * 防止补丁静默破坏上游接口既定的嵌套结构。
+ */
 function mergeObjectInto(target: Record<string, Json>, source: JsonObject, depth = 1): void {
   for (const [key, value] of Object.entries(source)) {
     if (value === undefined) continue;

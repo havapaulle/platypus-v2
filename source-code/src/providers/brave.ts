@@ -1,3 +1,12 @@
+/**
+ * @module providers/brave
+ * Brave Web Search 统一网页搜索适配器（B 档高性价比，GET `/res/v1/web/search`）。
+ * 关键适配策略：
+ * - 哨兵日期窗：上游 `freshness` 要求 `YYYY-MM-DDtoYYYY-MM-DD` 成对出现，单边日期使用 `1970-01-01` / 当天 UTC 补齐；
+ *   若补齐后出现 `from > to`（如查询未来区间），上报 `brave_date_range`（多渠道跳过、单渠道预检失败）。
+ * - 域名下推：以 `site:` 语法拼入 `q`，但受 Brave 400 字符查询上限约束，超长时自动放弃下推改由本地后筛。
+ * - 空榜归一化：针对 `result_filter=news` 无命中时上游省略 `news` 区块的特殊信封，严格校验 `type === 'search'` 后归一化为 `[]`。
+ */
 import { computeCandidateCount, display, truncateSnippet } from '../search/filter.js';
 import { decodeExtensionArgs, mergeProviderParams } from '../search/schema.js';
 import {
@@ -67,6 +76,7 @@ const OPTIONS: readonly OptionSpec[] = [
 
 const PROTECTED_PATHS = ['q', 'count', 'freshness'] as const;
 
+/** 将包含域名拼成 Brave `site:` 查询子句；超过上游 400 字符上限时退回原查询交由本地后筛。 */
 function braveSiteQuery(query: string, domains: readonly string[]): string {
   if (!domains.length) return query;
   const clause =

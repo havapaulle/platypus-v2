@@ -1,3 +1,11 @@
+/**
+ * @module providers/exa
+ * Exa 统一网页搜索适配器（A 档需 Key 主力，POST `/search`）。
+ * 关键适配策略：
+ * - 日期下推：将统一闭区间直接映射为 `startPublishedDate`（`00:00:00.000Z`）与 `endPublishedDate`（`23:59:59.999Z`）。
+ * - 域名下推：上游 `includeDomains` 仅在单域或 `site_path` 主机时下推，多域包含与排除域名交由本地后筛，避免语义偏差。
+ * - 默认开启 `contents.highlights: true` 获取高密度摘录，单家可通过专属参数按需开启全文或 `deep` 模式。
+ */
 import { computeCandidateCount, display, truncateSnippet } from '../search/filter.js';
 import { decodeExtensionArgs, mergeProviderParams } from '../search/schema.js';
 import type {
@@ -163,6 +171,7 @@ export const exaDescriptor: WebProviderDescriptor<'exa', ExaExtra, ExaParams> = 
         query: common.query,
         numResults: count,
       };
+      // 仅在单域目标时下推 includeDomains；多域场景统一走本地后筛以保持各渠道口径一致。
       if (domains.length === 1) generated.includeDomains = [...domains];
 
       const params = mergeProviderParams(

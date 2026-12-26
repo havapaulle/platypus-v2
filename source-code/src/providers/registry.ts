@@ -1,3 +1,10 @@
+/**
+ * @module providers/registry
+ * 14 家统一网页搜索渠道的单一注册中心（Single Source of Truth）。
+ * 职责：
+ * 1. 模块加载期立即执行 `validateRegistry()`，对渠道名、分档、必需配置、融合顺序、RRF 系数与选项 Schema 做静态不变量检查。
+ * 2. 导出按融合顺序/分档顺序排列的只读视图、查询辅助函数、`list` 视图构造器，以及全量密钥收集器（供脱敏器使用）。
+ */
 import type { GetConfig } from '../config.js';
 import { RESERVED_FLAGS } from '../search/flags.js';
 import { validateProviderOptions } from '../search/schema.js';
@@ -42,6 +49,10 @@ export const WEB_DESCRIPTORS = [
   quarkDescriptor,
 ] as const;
 
+/**
+ * 启动期不变量校验：任何渠道配置冲突（重复名、重复 `fusionOrder`、C 档误配 Key、选项与保留字冲突）
+ * 在进程启动瞬间即快速失败，避免缺陷潜伏到运行时。
+ */
 function validateRegistry(): void {
   const names = new Set<string>();
   const fusionOrders = new Set<number>();
@@ -128,6 +139,7 @@ export function getWebProvidersByTier(tier: ProviderTier): readonly AnyWebProvid
   return ALL_PROVIDERS.filter((desc) => desc.tier === tier);
 }
 
+/** 生成 `list` 子命令输出的结构化渠道状态数组；`configured` 仅检查必需环境变量非空，不主动发起外网探活。 */
 export function formatProviderList(getConfig: GetConfig): readonly ProviderListItemDTO[] {
   return ALL_PROVIDERS.map((desc) => ({
     name: desc.name,
@@ -143,6 +155,10 @@ export function formatProviderList(getConfig: GetConfig): readonly ProviderListI
   }));
 }
 
+/**
+ * 收集所有已配置的 AI 与渠道 API Key（含去空白前后两种形式），
+ * 供错误消息与日志脱敏使用，确保上游回显或异常堆栈中不会泄漏真实密钥。
+ */
 export function collectConfiguredSecrets(
   getConfig: (name: string) => string | undefined,
 ): string[] {

@@ -1,3 +1,13 @@
+/**
+ * @module index
+ * Platypus 统一网页搜索 CLI 进程入口。
+ * 职责：
+ * 1. 解析顶层包装选项（`--env`、`--sanitized_by_ai`、`--prompt`、`--ai-timeout`、`--provider-timeout`）
+ *    并识别快捷子命令（`--help`、`--provider <id> --help`、`list`）。
+ * 2. 拦截已下线的历史命令（`search`、`--ai`）并给出明确迁移提示。
+ * 3. 组装 `SearchRequestDTO` 后委派给 `searchService.search`，将 `UnifiedResponseDTO` 序列化输出到 stdout，
+ *    并在无成功渠道或发生预检/运行时异常时统一置 `process.exitCode = 1`。
+ */
 import { CLI_COMMAND } from './command.js';
 import { loadConfig } from './config.js';
 import { TIER_LABELS } from './providers/helpers.js';
@@ -39,6 +49,7 @@ ${formatTierSummary('C')}
 列出全部渠道与配置状态（结构化 JSON，含 tier / configured / platypus_provider_description）:
   ${CLI_COMMAND} [--env <路径>] list（仅检查配置非空，免 Key 渠道默认可用，不检查上游连通性）`;
 
+/** 顶层包装器解析结果：将全局控制参数与透传给搜索解析器的 `providerArgs` 清晰分离。 */
 interface WrapperOptions {
   sanitizedByAI: boolean;
   prompt?: string;
@@ -50,12 +61,18 @@ interface WrapperOptions {
   providerArgs: string[];
 }
 
+/** 校验依赖 `--sanitized_by_ai` 的 AI 子选项，防止用户误以为传了 `--prompt` 就会自动开启 AI 清洗。 */
 function requireDependsOnSanitize(flag: string, sanitizedByAI: boolean): void {
   if (!sanitizedByAI) {
     throw new Error(`${flag} 需要同时启用 --sanitized_by_ai`);
   }
 }
 
+/**
+ * 解析命令行原始参数，提取全局选项并判定顶层命令路由。
+ * 仅当 `--help` 位于末尾且前面恰好是 `--provider <id>` 时进入单渠道帮助，
+ * 避免与用户误传的其他参数产生歧义；全局选项禁止 `=` 写法以保持与子命令解析规则一致。
+ */
 function parseWrapper(args: string[]): WrapperOptions {
   const options: WrapperOptions = {
     sanitizedByAI: false,
@@ -142,6 +159,10 @@ function parseWrapper(args: string[]): WrapperOptions {
   return options;
 }
 
+/**
+ * CLI 主流程：按 `help` -> `provider-help` -> `list` -> `unified` 顺序短路执行。
+ * 仅在需要读取配置时才调用 `loadConfig`，避免帮助命令触发不必要的文件 I/O。
+ */
 async function main(): Promise<void> {
   const options = parseWrapper(process.argv.slice(2));
 
@@ -185,6 +206,10 @@ async function main(): Promise<void> {
   }
 }
 
+/**
+ * 解析单渠道超时秒数并转为毫秒（默认 30s）。
+ * 上限卡在 32 位有符号整数最大值（2_147_483_647 ms），防止 Node 底层定时器溢出后回退为 1ms。
+ */
 function parseProviderTimeout(raw: string | undefined): number {
   const secondsStr = raw ?? '30';
   if (

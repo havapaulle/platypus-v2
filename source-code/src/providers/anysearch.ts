@@ -1,3 +1,11 @@
+/**
+ * @module providers/anysearch
+ * AnySearch 统一网页搜索适配器（B 档低权重补充源，POST `/v1/search`）。
+ * 关键适配策略：
+ * - 上游无原生域名/日期下推参数，日期交由本地 `utcDay` 复核、域名交由本地后筛。
+ * - `requestId: 'alwaysSafe'`：排障高度依赖网关 `request_id`，失败时始终附带 `request_id`（缺失时填 `unknown`）。
+ * - 响应采用信封格式 `{ code, data: { results } }`，仅 `code === 0` 视为业务成功。
+ */
 import { computeCandidateCount, display, truncateSnippet } from '../search/filter.js';
 import { decodeExtensionArgs, mergeProviderParams } from '../search/schema.js';
 import {
@@ -160,6 +168,7 @@ export const anysearchDescriptor: WebProviderDescriptor<
       const root = assertObjectBody(raw.body, raw.safeRequestId);
       const reqId = safeRequestId(root.request_id) ?? raw.safeRequestId;
       if (root.code !== 0) {
+        // AnySearch 业务错误仍常返回 HTTP 200 并通过非零 code 表达，需显式识别为 upstream_error。
         const code =
           typeof root.code === 'number' && Number.isFinite(root.code) ? root.code : undefined;
         throw new ResponseError('upstream_error', undefined, { code, requestId: reqId });

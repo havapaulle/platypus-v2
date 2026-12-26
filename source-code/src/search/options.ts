@@ -1,3 +1,12 @@
+/**
+ * @module search/options
+ * 统一搜索请求参数解析与预检模块。
+ * 职责：
+ * 1. 解析 `--provider` 选择器（单渠道 / 逗号多渠道 / `alevel` / `blevel` / `clevel` / `all`）。
+ * 2. 在多渠道融合模式下，按查询词语言（51% 非空白 Unicode 码点阈值）分流加载 RRF 权重系数。
+ * 3. 解析公共交集过滤条件（域名、站点路径、日期窗、标题/URL 包含、`limit`、`max_per_host`），
+ *    并执行互斥校验与 `--extra-json` / 专属参数的边界隔离，产出 `SearchRequestDTO`。
+ */
 import { CLI_COMMAND } from '../command.js';
 import type { GetConfig } from '../config.js';
 import {
@@ -60,6 +69,13 @@ export function detectQueryLanguage(query: string): QueryLanguage {
   return 'other';
 }
 
+/**
+ * 按语言优先级查找 RRF 系数配置：
+ * - 中文查询优先读 `PLATYPUS_RRF_COEFFICIENTS_ZH`，未设置或为空白时回退通用 `PLATYPUS_RRF_COEFFICIENTS`；
+ * - 英文查询优先读 `PLATYPUS_RRF_COEFFICIENTS_EN`，未设置或为空白时回退通用 `PLATYPUS_RRF_COEFFICIENTS`；
+ * - 混合/其他语种直接使用通用 `PLATYPUS_RRF_COEFFICIENTS`。
+ * 这样允许用户分别为中文与英文检索调优渠道权重，同时保持零配置回退默认系数。
+ */
 function resolveCoefficientsConfig(
   config: GetConfig,
   queryLang: QueryLanguage,
@@ -82,6 +98,10 @@ function resolveCoefficientsConfig(
   return undefined;
 }
 
+/**
+ * 解析并校验融合模式下的渠道 RRF 权重表。
+ * 仅在多渠道模式触发校验，避免单渠道模式下因无关环境变量格式问题阻断查询。
+ */
 function parseCoefficients(config: GetConfig, queryLang: QueryLanguage): Map<WebId, number> {
   const map = new Map<WebId, number>();
   for (const id of WEB_PROVIDER_IDS) {
@@ -112,6 +132,10 @@ type RawProviderSelection =
   | Readonly<{ mode: 'single'; names: readonly [WebId] }>
   | Readonly<{ mode: 'fusion'; names: readonly WebId[] }>;
 
+/**
+ * 解析 `--provider` 参数并确定运行模式（`single` 或 `fusion`）。
+ * 禁止将 `all`/`alevel`/`blevel`/`clevel` 与具体渠道名混用，避免语义模糊和重复计票。
+ */
 function parseProviderSelection(raw: string | undefined): RawProviderSelection {
   if (raw === undefined || !raw.trim()) {
     throw new PreflightError(
@@ -175,6 +199,10 @@ function parseProviderSelection(raw: string | undefined): RawProviderSelection {
   };
 }
 
+/**
+ * 解析 `--include_domains` / `--exclude_domains`：支持重复传参或单个 JSON 数组，
+ * 禁止两者混用，并限制最多 20 项主机名以匹配上游 API 上限与防滥用。
+ */
 function parseDomainInputs(raws: readonly string[], flag: string): readonly string[] {
   if (!raws.length) return [];
   const hasJson = raws.some((item) => item.trim().startsWith('['));
@@ -202,6 +230,10 @@ function parseDomainInputs(raws: readonly string[], flag: string): readonly stri
   return [...new Set(raws.map(normalizeDomain))];
 }
 
+/**
+ * 将 CLI 参数数组解析并预检为强类型 `SearchRequestDTO`。
+ * 所有输入错误在此阶段统一抛出 `PreflightError`，确保不会在参数非法时发起任何上游请求。
+ */
 export function parseSearchRequest(
   args: readonly string[],
   config: GetConfig,

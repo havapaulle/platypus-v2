@@ -1,3 +1,10 @@
+/**
+ * @module ai/client/openai
+ * OpenAI Chat Completions 协议客户端（支持非流式 JSON 与流式 SSE 聚合）。
+ * 关键设计：
+ * 1. 仅在首字节返回前对网络异常与可重试状态码（408/409/429/5xx，尊重 `x-should-retry` / `retry-after`）重试最多 2 次；
+ * 2. 流式响应正文开始后绝不重放请求，避免重复计费，并强制校验 `role === 'assistant'`、`finish_reason` 与 `[DONE]` 齐全。
+ */
 import { setTimeout as sleep } from 'node:timers/promises';
 import { AIFailureError } from '../failure.js';
 import { readServerSentEvents } from './sse.js';
@@ -18,6 +25,10 @@ interface ChatResponse {
   error?: Record<string, unknown> | string;
 }
 
+/**
+ * 规范化 OpenAI 兼容网关根地址：校验协议与无内联凭据，并将末段路径归一化为 `/v1`，
+ * 兼容用户传入 `https://host/v1` 或 `https://host/prefix/chat` 等常见配置形式。
+ */
 function openAIBaseURL(configuredURL: string): string {
   let url: URL;
   try {
@@ -71,6 +82,9 @@ async function waitForRetry(milliseconds: number, signal: AbortSignal): Promise<
   await sleep(remainingMilliseconds, undefined, { signal });
 }
 
+/**
+ * 发送 Chat Completions 请求并在首字节前执行带退避与抖动的重试（最多 `MAX_RETRIES` 次）。
+ */
 async function requestCompletion(
   url: string,
   init: RequestInit,
@@ -127,6 +141,10 @@ function parseChatResponse(rawResponse: string): ChatResponse {
   return response;
 }
 
+/**
+ * 消费 OpenAI SSE 流并拼接 `choices[0].delta.content`。
+ * 之所以同时要求收到 `[DONE]`、`finish_reason` 与 `assistant` 角色，是为了拦截中途断流导致的不完整截断输出。
+ */
 async function readCompletionStream(response: Response, signal: AbortSignal): Promise<string> {
   const fragments: string[] = [];
   let finishReason: string | undefined;
@@ -174,6 +192,7 @@ async function readCompletionStream(response: Response, signal: AbortSignal): Pr
   return fragments.join('');
 }
 
+/** 调用 OpenAI 兼容 `/chat/completions` 接口清洗文本，按 `streamEnabled` 分流非流式 JSON 或流式 SSE。 */
 export async function cleanWithOpenAI(
   instruction: string,
   input: string,

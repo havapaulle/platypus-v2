@@ -1,3 +1,10 @@
+/**
+ * @module providers/epochal
+ * Epochal Live Search 统一网页搜索适配器（A 档需 Key 主力，POST `/v1/search`）。
+ * 关键适配策略：
+ * - 默认 `include_text: false` 控费，并支持将 `[1, 10000]` 范围内的 `snippetMaxChars` 下推为 `max_snippet_characters`。
+ * - 同时支持多域包含与排除下推；下推前先从 `domains` 中剔除被 `exclude_domains` 覆盖的域名，避免上游冲突报错。
+ */
 import {
   computeCandidateCount,
   display,
@@ -135,6 +142,7 @@ export const epochalDescriptor: WebProviderDescriptor<'epochal', EpochalExtra, E
         num_results: count,
       };
       if (domains.length) {
+        // 预先过滤已被 exclude_domains 命中的包含域名，防止同时下推矛盾规则导致上游 400。
         const effectiveDomains = domains.filter((d) => !matchesDomain(d, common.domains.exclude));
         if (!effectiveDomains.length) {
           return {

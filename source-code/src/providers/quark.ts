@@ -1,3 +1,16 @@
+/**
+ * @module providers/quark
+ * 夸克/神马搜索 HTML 统一网页搜索适配器（C 档免 Key 免费兜底，GET `/s`）。
+ * 关键设计：
+ * 1. 基于 `parse5` 提取 `<script type="application/json">` 中的水合结果卡片（`data.initialData`），
+ *    过滤站内跳转域名（`sm.cn`/`quark.cn`），并将有效 Unix 秒时间戳归一化为 ISO UTC 供本地 `utcDay` 复核。
+ * 2. 多层反爬（阿里系 baxia/punish/captcha）精准判定：
+ *    - 活性 DOM 拦截节点（class/id/form action/iframe & script src）与 HTML 注释 `rgv587_flag:`；
+ *    - 对可执行 JS 脚本先做快速关键字预检，再使用 `acorn` 解析 AST 并维护词法作用域与条件分支快照，
+ *      静态追踪 `_config_` / `location` 重定向及 `Object.assign`/`freeze` 合并后的最终属性，
+ *      同时豁免落入查询回显字段（如 `query`/`wd`）或 `encodeURIComponent` 的数据字面量，
+ *      既能识破变量间接引用与作用域遮蔽的真实 punish 脚本，又不会把用户搜索反爬关键词时的页面回显误判为拦截。
+ */
 import * as acorn from 'acorn';
 import { computeCandidateCount, truncateSnippet } from '../search/filter.js';
 import { decodeExtensionArgs, mergeProviderParams } from '../search/schema.js';
@@ -705,6 +718,11 @@ function isDataStringContext(node: AstNode, ancestors: readonly AstNode[]): bool
   return false;
 }
 
+/**
+ * 检查单个 AST 节点是否构成夸克/阿里系反爬惩罚特征：
+ * 覆盖 `_config_` 赋值与 `Object.assign(_config_, ...)`、`rgv587_flag`/`x5secdata` 非空声明、
+ * `location` 赋值或 `.replace()`/`.assign()` 跳转到 punish 路径，以及非查询数据上下文中的 punish URL 字面量。
+ */
 function checkQuarkPunishNode(
   node: AstNode,
   scope: AstScope,
@@ -1016,6 +1034,12 @@ function parseJsAst(
   return null;
 }
 
+/**
+ * 使用 `acorn` 对内联可执行 JS 做词法作用域敏感的静态分析以识别反爬惩罚脚本：
+ * - 先做正则快速预检，绝大多数普通业务脚本直接短路跳过 AST 解析以保证性能；
+ * - 对 `IfStatement` 分别快照前后作用域并在分支结束后合并候选值，保证双分支均被审视且互不覆盖；
+ * - 对非 IIFE 函数体在退出后恢复外层作用域快照，避免未执行函数的内部赋值污染外层绑定。
+ */
 function isQuarkPunishScript(scriptBody: string, isModule: boolean): boolean {
   if (!QUARK_SCRIPT_PRECHECK_RE.test(scriptBody)) return false;
 
@@ -1122,6 +1146,11 @@ function hasQuarkInterstitialTitle(doc: HtmlDocument): boolean {
 const MIN_UNIX_SECONDS = 1; // 1970-01-01T00:00:01Z
 const MAX_UNIX_SECONDS = 4_102_444_800; // 2100-01-01T00:00:00Z
 
+/**
+ * 将夸克卡片中的 Unix 秒级时间戳转为 ISO UTC 字符串。
+ * 严格限定区间 `[1, 4102444800]`（1970-01-01T00:00:01Z 至 2100-01-01T00:00:00Z），
+ * 排除 `0`/负数/小数哨兵值以及误传的毫秒级时间戳。
+ */
 function parseUnixTimestamp(value: unknown): string | null {
   if (typeof value !== 'number' || !Number.isFinite(value)) return null;
   // 排除 < 1（0/负数/小数秒等缺失哨兵或早于下界值）与毫秒/超界值，接受 [1, 4102444800] Unix 秒（1970-01-01T00:00:01Z 至 2100-01-01T00:00:00Z）

@@ -1,3 +1,11 @@
+/**
+ * @module providers/tinyfish
+ * TinyFish TinySearch 统一网页搜索适配器（B 档备选，GET `/`）。
+ * 关键适配策略：
+ * - 无原生返回条数参数（`count: 'local'`），由融合/截断层按 `limit` 本地裁剪。
+ * - 域名下推采用逗号拼接 CSV，且总长受 1000 字符上限保护，超长时退回本地后筛防止 URL 过长被上游拒绝。
+ * - 预检拦截上游约束：`recency_minutes` 与 `domain_type=research_paper` 均不支持与公共绝对日期混用。
+ */
 import { computeCandidateCount, display, truncateSnippet } from '../search/filter.js';
 import { decodeExtensionArgs, mergeProviderParams } from '../search/schema.js';
 import {
@@ -140,6 +148,7 @@ export const tinyfishDescriptor: WebProviderDescriptor<'tinyfish', TinyFishExtra
         };
         const includeCsv = domains.join(',');
         const excludeCsv = common.domains.exclude.join(',');
+        // GET 查询串长度受限，域名 CSV 总长超过 1000 字符时放弃下推，改由本地后筛兜底。
         if (includeCsv.length + excludeCsv.length <= 1000) {
           if (includeCsv) generated.include_domains = includeCsv;
           if (excludeCsv) generated.exclude_domains = excludeCsv;

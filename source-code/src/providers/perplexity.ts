@@ -1,3 +1,11 @@
+/**
+ * @module providers/perplexity
+ * Perplexity Search API 统一网页搜索适配器（A 档需 Key 主力，POST `/search`）。
+ * 关键适配策略：
+ * - 日期格式与闭区间对齐：上游要求 `MM/DD/YYYY`，且 `search_before_date_filter` 为排他上界，
+ *   因此对公共闭区间上界 `upper` 加 1 天转换；若无法偏移（如超出 9999 年）则上报 `date_range_unrepresentable`。
+ * - 互斥预检：`search_recency_filter` 相对时间窗禁止与公共绝对日期参数同时使用。
+ */
 import { mdy, shiftDay, validDay } from '../search/date.js';
 import { computeCandidateCount, display, truncateSnippet } from '../search/filter.js';
 import { decodeExtensionArgs, mergeProviderParams } from '../search/schema.js';
@@ -77,6 +85,7 @@ const PROTECTED_PATHS = [
   'search_before_date_filter',
 ] as const;
 
+/** 校验 Perplexity 专属 `MM/DD/YYYY` 日期参数是否为真实公历日（拦截如 `02/30/2025`）。 */
 function validateMdyDate(flag: string, value: Json | undefined): void {
   if (typeof value !== 'string') return;
   const [mm, dd, yyyy] = value.split('/');
@@ -155,6 +164,7 @@ export const perplexityDescriptor: WebProviderDescriptor<
         time.search_after_date_filter = mdy(common.dates.lower);
       }
       if (common.dates.upper) {
+        // Perplexity 的 search_before_date_filter 为开区间上界，需平移 +1 天才能等价实现 Platypus 闭区间语义。
         const exclusiveUpper = shiftDay(common.dates.upper, 1);
         if (!exclusiveUpper) {
           return {

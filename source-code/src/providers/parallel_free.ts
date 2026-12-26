@@ -1,3 +1,14 @@
+/**
+ * @module providers/parallel_free
+ * Parallel Free MCP 统一网页搜索适配器（C 档免 Key 免费兜底，POST `/mcp`，JSON-RPC 2.0 over SSE/JSON）。
+ * 关键设计：
+ * 1. 流式 SSE 增量消费：MCP HTTP 端点可能保持长连接并在发送 `tools/call` 终态响应后不立即 EOF；
+ *    因此 `readResponse` 逐行增量解析 `text/event-stream`，一旦匹配 `jsonrpc: "2.0"` 且 `id === 1` 的终态消息
+ *    即立刻取消底层流并返回，避免干等超时。
+ * 2. 跨块 CR/CRLF 处理：遇到块尾 `\r` 时立即派发当前行并置 `skipLeadingLf`，兼顾纯 CR 换行即时派发与跨块 CRLF 合并。
+ * 3. 错误优先校验：同时检查 `structuredContent` 与所有 `content[].text` 载荷，只要任一载荷显式报错即抛 `upstream_error`，
+ *    防止空结果列表掩盖工具级错误。
+ */
 import { computeCandidateCount, display, truncateSnippet } from '../search/filter.js';
 import { decodeExtensionArgs, mergeProviderParams } from '../search/schema.js';
 import {
@@ -46,6 +57,10 @@ export interface ParallelFreeParams extends JsonObject {
   readonly client_model?: string;
 }
 
+/**
+ * 判断解析出的 JSON 对象是否为目标请求 `expectedId` 的 JSON-RPC 2.0 终态响应：
+ * 必须不含 `method`（排除服务端通知/反向请求），且至少包含 `result` 或非空 `error`。
+ */
 function isMatchingRpcTerminal(
   value: unknown,
   expectedId: number,
@@ -74,6 +89,12 @@ function parseMatchingRpcPayload(
   }
 }
 
+/**
+ * 增量按行读取 SSE 字节流：
+ * - 绑定 `AbortSignal` 立即触发 `reader.cancel()`，防止挂起连接在超时后泄漏；
+ * - 遇到块尾 `\r` 时立刻产出当前行并通过 `skipLeadingLf` 吸收下一块首字节的 `\n`，
+ *   避免纯 CR 分隔的 MCP 事件被误卡在缓冲区直到连接关闭。
+ */
 async function* readSseLines(
   body: ReadableStream<Uint8Array>,
   signal: AbortSignal,
@@ -143,6 +164,10 @@ async function* readSseLines(
   }
 }
 
+/**
+ * 构造单次响应的 SSE 行状态机：累计 `data:` 行，仅在遇到空行事件边界时拼合并尝试匹配目标 JSON-RPC 终态，
+ * 严格遵循 SSE 事件边界语义，避免把未闭合的截断帧误判为有效载荷。
+ */
 function createSseRpcMatcher(
   expectedId: number,
 ): (line: string) => Record<string, unknown> | undefined {
@@ -208,6 +233,10 @@ function parseMcpSseText(text: string, expectedId: number): Record<string, unkno
   return undefined;
 }
 
+/**
+ * 非标准 MIME 回退解析：部分代理/网关可能未返回 `text/event-stream` 或 `application/json`，
+ * 此处优先按 `{` 开头尝试 JSON-RPC，否则仍按严格空行边界的 SSE 文本解析。
+ */
 function parseMcpFallbackText(
   text: string,
   expectedId: number,

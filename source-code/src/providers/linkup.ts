@@ -1,3 +1,10 @@
+/**
+ * @module providers/linkup
+ * Linkup Search API 统一网页搜索适配器（B 档备选，POST `/v1/search`）。
+ * 关键适配策略：
+ * - 严格日期下界（`dates: 'strictPair'`）：上游拒绝 `<= 1970-01-01` 的日期，触限时返回 `linkup_date_range`。
+ * - 同日窗口补偿：上游要求 `fromDate < toDate`（不支持同日相等），因此同日查询仅下推 `toDate` 并启用 `exactDay` 本地精筛。
+ */
 import { computeCandidateCount, display, truncateSnippet } from '../search/filter.js';
 import { decodeExtensionArgs, mergeProviderParams } from '../search/schema.js';
 import type {

@@ -1,3 +1,10 @@
+/**
+ * @module search/flags
+ * 集中声明公共交集参数集合与 CLI 保留字集合。
+ * 作用：在注册表启动校验期禁止任何渠道专属参数与公共参数或全局选项重名，
+ * 防止单渠道短名参数劫持核心控制流。
+ */
+
 /** 公共交集参数（单渠道与多渠道共享），禁止渠道专属选项复用这些名字。 */
 export const COMMON_FLAGS: ReadonlySet<string> = new Set([
   'provider',

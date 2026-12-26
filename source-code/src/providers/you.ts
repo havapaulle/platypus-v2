@@ -1,3 +1,11 @@
+/**
+ * @module providers/you
+ * You.com Web Search 统一网页搜索适配器（B 档高性价比，POST `/v1/search`）。
+ * 关键适配策略：
+ * - 成对日期下推（`dates: 'pairOnly'`）：仅同时提供 `lower` 与 `upper` 时下推 `freshness`，单边日期走本地 `calendarDay` 复核。
+ * - 域名互斥下推（`exclude: 'exclusive'`）：上游禁止同传 `include_domains` 与 `exclude_domains`，同存时优先下推包含域，排除域本地后筛。
+ * - 中文自动语言提示：查询含汉字时默认附带 `language: 'ZH-HANS'` 提升中文相关性（单家可由专属 `--language` 覆盖）。
+ */
 import { computeCandidateCount, display, truncateSnippet } from '../search/filter.js';
 import { decodeExtensionArgs, mergeProviderParams } from '../search/schema.js';
 import {
@@ -123,6 +131,7 @@ export const youDescriptor: WebProviderDescriptor<'you', YouExtra, YouParams> = 
         extraction: { extraction_mode: 'highlights' },
       };
       if (/[\p{Script=Han}]/u.test(common.query)) {
+        // 实测 You.com 对纯汉字查询默认偏英文结果，自动附加 ZH-HANS 可显著改善中文命中质量。
         defaults.language = 'ZH-HANS';
       }
 

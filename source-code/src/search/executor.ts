@@ -1,3 +1,12 @@
+/**
+ * @module search/executor
+ * 批量渠道预检（`prepareBatch`）与单渠道运行时执行引擎（`createReadySearch`）。
+ * 核心职责：
+ * 1. 预检期完成专属参数解码、参数规划、配置完备性检查，区分整批中止（`PreflightError`）与单家跳过（`skipped`）。
+ * 2. 执行期统一管控 HTTP 传输（禁用自动重定向 `redirect: 'manual'`）、超时与网络错误归类、
+ *    非 200 响应丢弃正文并脱敏 `request_id`、三类响应读取（自定义 `readResponse` / `text` / `json`）、
+ *    URL 校验、不可见字符清洗、交集后筛、单渠道去重及 RRF 票值计算。
+ */
 import type { GetConfig } from '../config.js';
 import { asRecord, asText } from '../providers/helpers.js';
 import { collectConfiguredSecrets, getWebProvider } from '../providers/registry.js';
@@ -39,6 +48,7 @@ const MAX_REASON_CHARS = 160;
 
 export { sanitizeSecretText };
 
+/** 对错误原因文本执行凭据脱敏、控制字符替换与最大 160 码点截断，防止敏感信息或超长报错污染输出。 */
 function sanitizeReason(raw: string, secrets: readonly string[]): string | undefined {
   const out = sanitizeSecretText(raw, secrets)
     // biome-ignore lint/suspicious/noControlCharactersInRegex: strip non-printable control characters
@@ -50,6 +60,7 @@ function sanitizeReason(raw: string, secrets: readonly string[]): string | undef
   return points.length > MAX_REASON_CHARS ? `${points.slice(0, MAX_REASON_CHARS).join('')}…` : out;
 }
 
+/** 从错误对象及其 `cause`/`errors` 链中安全提取大写错误码（如 `ECONNRESET`），避免回显含凭据的原始 message。 */
 function safeErrorCode(value: unknown): string | undefined {
   if (!value || typeof value !== 'object') return undefined;
   const record = value as Record<string, unknown>;
@@ -78,6 +89,10 @@ function safeNetworkReason(error: unknown): string {
   return 'network_error';
 }
 
+/**
+ * 为已通过预检的渠道构造可并发执行的 `ReadySearch` 闭包。
+ * 所有网络、HTTP、解析与行校验异常都在闭包内收敛为不可变 `ExecutedVO`，保证并发批次中单家失败不影响其他渠道。
+ */
 function createReadySearch<Name extends WebId, E, P extends JsonObject>(
   descriptor: WebProviderDescriptor<Name, E, P>,
   plan: ProviderPlan<Name, P>,
@@ -121,6 +136,7 @@ function createReadySearch<Name extends WebId, E, P extends JsonObject>(
       let response: Response;
       try {
         const [url, init] = request;
+        // 强制 redirect: 'manual'：防止上游 3xx 将携带 API Key 的请求头重定向到第三方域名或内部地址（SSRF/凭据泄漏）。
         response = await ctx.fetch(url, { ...init, redirect: 'manual' });
       } catch (error) {
         if (ctx.signal.aborted) return makeFailure('timeout', `timeout (${timeoutMs}ms)`);
@@ -131,6 +147,7 @@ function createReadySearch<Name extends WebId, E, P extends JsonObject>(
       const headerRequestId = extractHeaderRequestId(response.headers, secrets);
 
       if (response.status !== 200) {
+        // 非 200 响应主动取消并丢弃正文：既释放底层连接，又避免把上游报错页面或回显的凭据片段带入错误消息。
         await response.body?.cancel().catch(() => {});
         if (isRedirectStatus(response.status)) {
           return makeFailure('http_error', formatHttpError(response.status));
@@ -261,6 +278,7 @@ function createReadySearch<Name extends WebId, E, P extends JsonObject>(
           });
         }
         if (list.length > 0 && stats.dropped_by_reason.invalid_url === list.length) {
+          // 上游返回了非空列表但没有任何合法 HTTP(S) URL，说明响应结构或字段映射已失效，不应误判为成功空榜。
           throw new ResponseError('invalid_response', 'all result URLs invalid', {
             requestId: headerRequestId,
           });
@@ -399,6 +417,10 @@ function prepareForWebId(
   }
 }
 
+/**
+ * 批量预检入口：先收集全部已配置密钥供后续错误脱敏使用，
+ * 再按用户选择顺序逐一完成 `decode` -> `plan` -> 配置检查。
+ */
 export function prepareBatch(req: SearchRequestDTO, getConfig: GetConfig): readonly PlannedEntry[] {
   const secrets = collectConfiguredSecrets(getConfig);
   const entries: PlannedEntry[] = [];

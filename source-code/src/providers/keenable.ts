@@ -1,3 +1,11 @@
+/**
+ * @module providers/keenable
+ * Keenable 统一网页搜索适配器（A 档需 Key 主力，POST `/v1/search`）。
+ * 关键适配策略：
+ * - 原生支持双边闭区间日期（`published_after`/`published_before`）、单域 `site` 与多域 `exclude_domains`。
+ * - 仅当 `snippetMaxChars` 落在上游合法区间 `[180, 10000]` 内时才下推 `snippet_max_length`，避免触发上游 400 校验错。
+ * - 预检拦截上游已知互斥约束：`safety_mode` 为 `moderate`/`strict` 时不能与 `disable_cards: true` 同用。
+ */
 import { computeCandidateCount, display, truncateSnippet } from '../search/filter.js';
 import { decodeExtensionArgs, mergeProviderParams } from '../search/schema.js';
 import {
@@ -178,6 +186,7 @@ export const keenableDescriptor: WebProviderDescriptor<'keenable', KeenableExtra
           params.safety_mode !== 'off' &&
           params.disable_cards === true
         ) {
+          // 上游明确禁止安全过滤开启时同时禁用卡片结果，提前在预检期报错节省无效请求。
           throw new PreflightError(
             '--safety_mode moderate/strict 不能与 --disable_cards true 同用',
           );

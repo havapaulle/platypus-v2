@@ -1,3 +1,11 @@
+/**
+ * @module providers/helpers
+ * 14 家渠道适配器共享的基础工具库：
+ * 1. JSON 安全类型收窄、API Key 校验、请求头构建与 `BASE_URL` 安全校验（拒绝非法协议与内联凭据）。
+ * 2. 统一 JSON `results` 数组提取与错误检查。
+ * 3. 基于 WHATWG HTML5 解析器 `parse5` 的活性 DOM 遍历与可见文本提取工具（供 `bing_web` / `quark` 共用），
+ *    严格隔离 `<template>`、`<script>`、`<style>`、`<textarea>` 及外部命名空间节点。
+ */
 import { type DefaultTreeAdapterTypes, parse, parseFragment } from 'parse5';
 import type { GetConfig } from '../config.js';
 import { type ProviderTier, ResponseError } from '../search/types.js';
@@ -33,6 +41,11 @@ export function buildHeaders(init: Record<string, string>, envName: string): Hea
   }
 }
 
+/**
+ * 拼接并严格校验上游服务端点 URL（支持通过 `PLATYPUS_<PROVIDER>_BASE_URL` 覆盖默认根地址）。
+ * 对根地址与拼接后的完整地址均做协议白名单（仅 `http:`/`https:`）与无内联凭据检查，
+ * 防止恶意配置触发 SSRF 或在 URL 中夹带账号密码并在报错时泄漏。
+ */
 export function endpointUrl(
   baseUrl: string | undefined,
   fallback: string,
@@ -76,6 +89,7 @@ export function assertObjectBody(body: unknown, safeReqId?: string): Row {
   return body as Row;
 }
 
+/** 校验响应体为对象且未返回顶层 `error` 字段，并提取 `results` 数组；异常时统一抛 `ResponseError`。 */
 export function extractResultsArray(
   body: unknown,
   safeReqId?: string,

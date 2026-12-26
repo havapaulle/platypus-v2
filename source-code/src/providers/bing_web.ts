@@ -1,3 +1,14 @@
+/**
+ * @module providers/bing_web
+ * Bing Web HTML 统一网页搜索适配器（C 档免 Key 免费兜底，GET `/search`）。
+ * 关键设计：
+ * 1. 基于 `parse5`（WHATWG HTML5 标准解析器）提取活性 DOM 中的 `li.b_algo` 结果卡片，
+ *    自动隔离 `<template>`、`<textarea>`、`<script>` 等非活性内容，避免注释或脚本模板误报结果或反爬。
+ * 2. `/ck/a` 重定向本地解码：Bing 网页常把真实外链编码在 `/ck/a?u=a1<base64url>` 中，
+ *    本模块执行严格 Base64URL 填充校验与致命 UTF-8 解码还原真实直链，绝不对 `/ck/a` 包装链接本身计票。
+ * 3. 分层反爬与空结果判定：强 DOM 挑战信号优先于卡片；空结果页通过按块级边界切分内联文本流
+ *    精确剔除"无结果提示后回显的用户查询词"，防止用户搜索"verify you are human"等词时被误判为反爬。
+ */
 import { decodeHTML } from 'entities';
 import { validDay } from '../search/date.js';
 import { computeCandidateCount, truncateSnippet } from '../search/filter.js';
@@ -149,6 +160,11 @@ function safeDecodePath(pathname: string): string {
   }
 }
 
+/**
+ * 判定 `<form action>` 是否指向验证码/挑战端点：
+ * 分别检查原始路径与解码后路径中的挑战关键字，并仅检查查询参数**键名**（如 `__cf_chl_*`），
+ * 避免普通搜索表单把用户输入的查询词放进 `?q=__cf_chl_tk` 值中引发误报。
+ */
 function isBingChallengeFormAction(rawAction: string): boolean {
   const action = rawAction.trim();
   if (!action) return false;
@@ -435,6 +451,11 @@ function isBingRedirectUrl(url: URL): boolean {
 
 const UTF8_FATAL_DECODER = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 
+/**
+ * 严格 Base64URL + 致命 UTF-8 解码：
+ * 校验字符集、填充对齐、重编码一致性（防非规范尾位）与合法 UTF-8 字节序列，
+ * 避免被截断或损坏的 `/ck/a` 参数解出乱码 URL。
+ */
 function decodeStrictBase64UrlUtf8(payload: string): string | null {
   if (!/^[A-Za-z0-9_-]+={0,2}$/u.test(payload)) return null;
   if (payload.includes('=') && payload.length % 4 !== 0) return null;
@@ -449,6 +470,11 @@ function decodeStrictBase64UrlUtf8(payload: string): string | null {
   }
 }
 
+/**
+ * 解码 Bing 结果链接：
+ * - 非 `/ck/a` 直链直接返回；
+ * - `/ck/a`（含相对路径）提取 `u=a1...` 并严格解码为外部 `http(s)` URL，且拒绝嵌套回 `/ck/a` 与内联凭据。
+ */
 function decodeBingDecodedHref(href: string): string {
   const trimmed = href.trim();
   if (!trimmed) return '';

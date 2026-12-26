@@ -1,8 +1,15 @@
+/**
+ * @module ai/client/sse
+ * 轻量级、严格遵循 WHATWG EventSource 规范的 SSE（Server-Sent Events）流式解析器。
+ * 供 OpenAI 流式清洗使用：支持跨网络分块的 CRLF 拼接、取消时立即释放底层流读取器，
+ * 并拒绝把 EOF 当作合法事件结束边界（防止断流截断被误判为完整事件）。
+ */
 interface ServerSentEvent {
   event: string;
   data: string;
 }
 
+/** 按行异步迭代字节流，正确处理 `\n`、`\r` 与跨 chunk 的 `\r\n` 换行边界。 */
 async function* readLines(body: ReadableStream<Uint8Array>, signal: AbortSignal) {
   const reader = body.getReader();
   const decoder = new TextDecoder();
@@ -35,6 +42,7 @@ async function* readLines(body: ReadableStream<Uint8Array>, signal: AbortSignal)
   }
 }
 
+/** 将 HTTP `Response` 的字节流解析为 `{ event, data }` 异步迭代器，仅在遇到空行边界时产出事件。 */
 export async function* readServerSentEvents(response: Response, signal: AbortSignal) {
   if (!response.body) throw new Error('AI 流式响应没有正文');
   let event = '';
