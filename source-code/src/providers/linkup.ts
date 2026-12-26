@@ -60,12 +60,15 @@ export interface LinkupParams extends JsonObject {
 export const linkupDescriptor: WebProviderDescriptor<'linkup', LinkupExtra, LinkupParams> = {
   name: 'linkup',
   kind: 'web',
-  listOrder: 6,
+  tier: 'B',
+  listOrder: 10,
   fusionOrder: 10,
   requiredConfig: ['PLATYPUS_LINKUP_API_KEY'],
   options: OPTIONS,
   protectedPaths: PROTECTED_PATHS,
   summary: 'Linkup Search API (POST /v1/search)',
+  platypusProviderDescription:
+    'B 档需 Key 高性价比备选（默认 RRF 0.5，需 PLATYPUS_LINKUP_API_KEY）。优势：额度尚可，默认 depth=standard + searchResults，原生支持多域包含/排除与日期筛选（同日自动本地精筛）。劣势：质量约 70 分档，中文覆盖偏弱且偶见内容农场，deep 档费用较高，日期须晚于 1970-01-01。',
   web: {
     capabilities: {
       coefficient: 0.5,

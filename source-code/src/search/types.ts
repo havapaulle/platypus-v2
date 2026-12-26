@@ -12,6 +12,10 @@ export type WebId = (typeof WEB_DESCRIPTORS)[number]['name'];
 
 export type RegisteredId = WebId;
 
+export type ProviderTier = 'A' | 'B' | 'C';
+
+export type ResponseFormat = 'json' | 'text';
+
 export type DateWindowVO = Readonly<{
   source: 'none' | 'bounds' | 'between';
   lower?: Day;
@@ -103,12 +107,20 @@ export interface Capabilities {
   readonly coefficient: number;
   readonly transport: 'GET' | 'POST';
   readonly count: 'mapped' | 'local';
-  readonly dates: 'bounds' | 'sentinel' | 'lowerOnly' | 'pairOnly' | 'strictPair' | 'local';
+  readonly dates:
+    | 'bounds'
+    | 'sentinel'
+    | 'lowerOnly'
+    | 'pairOnly'
+    | 'strictPair'
+    | 'local'
+    | 'unsupported';
   readonly include: 'none' | 'one' | 'many' | 'siteQuery' | 'csv';
   readonly exclude: 'local' | 'push' | 'exclusive' | 'csv';
   readonly pathPush: boolean;
   readonly responseKinds: readonly string[];
   readonly requestId: 'safe' | 'alwaysSafe';
+  readonly responseFormat?: ResponseFormat;
 }
 
 export type AuditTime = null | 'local' | Readonly<Record<string, string | boolean>>;
@@ -138,6 +150,7 @@ export interface ProviderPlan<Name extends string = WebId, P extends JsonObject 
 export interface RawResponseVO {
   readonly status: number;
   readonly safeRequestId?: string;
+  readonly contentType?: string;
   readonly body: unknown;
 }
 
@@ -207,6 +220,7 @@ export type SkipReason =
   | 'brave_date_range'
   | 'linkup_date_range'
   | 'date_range_unrepresentable'
+  | 'date_not_supported'
   | 'plan_failed';
 
 export interface SkipVO {
@@ -291,6 +305,11 @@ export interface WebAdapter<
     patch?: PatchMergeOptions,
   ): PlanResult<Name, P>;
   buildRequest(plan: ProviderPlan<Name, P>, ctx: TransportContext): [string, RequestInit];
+  readResponse?(
+    response: Response,
+    ctx: Readonly<{ signal: AbortSignal; safeRequestId?: string }>,
+    plan: ProviderPlan<Name, P>,
+  ): Promise<unknown>;
   extractRows(raw: RawResponseVO, plan: ProviderPlan<Name, P>): readonly unknown[];
   mapHit(row: Readonly<Record<string, unknown>>, maxChars: number): HitFields;
   /** GET 渠道仅接受可确定编码的补丁叶子值。 */
@@ -304,13 +323,28 @@ export interface WebProviderDescriptor<
 > {
   readonly name: Name;
   readonly kind: 'web';
+  readonly tier: ProviderTier;
   readonly listOrder: number;
   readonly fusionOrder: number;
   readonly requiredConfig: readonly string[];
   readonly options: readonly OptionSpec[];
   readonly protectedPaths: readonly string[];
   readonly summary: string;
+  readonly platypusProviderDescription: string;
   readonly web: WebAdapter<Name, E, P>;
+}
+
+export interface ProviderListItemDTO {
+  readonly name: WebId;
+  readonly tier: ProviderTier;
+  readonly tier_label: string;
+  readonly free: boolean;
+  readonly configured: boolean;
+  readonly required_config: readonly string[];
+  readonly default_rrf_coefficient: number;
+  readonly dates_support: Capabilities['dates'];
+  readonly summary: string;
+  readonly platypus_provider_description: string;
 }
 
 export type AnyWebProviderDescriptor = (typeof WEB_DESCRIPTORS)[number];

@@ -112,12 +112,15 @@ export const keenableDescriptor: WebProviderDescriptor<'keenable', KeenableExtra
   {
     name: 'keenable',
     kind: 'web',
-    listOrder: 5,
+    tier: 'A',
+    listOrder: 1,
     fusionOrder: 1,
     requiredConfig: ['PLATYPUS_KEENABLE_API_KEY'],
     options: OPTIONS,
     protectedPaths: PROTECTED_PATHS,
     summary: 'Keenable Web Search (POST /v1/search)',
+    platypusProviderDescription:
+      'A 档需 Key 高质量主力（默认 RRF 1.5，付费/需 PLATYPUS_KEENABLE_API_KEY）。优势：官方标准原文、精确数字与可引用上下文质量高，默认 mode=pro，原生支持单域 site、多域排除与双边闭区间日期。劣势：多域包含需本地后筛，需关注付费调用额度。',
     web: {
       capabilities: {
         coefficient: 1.5,

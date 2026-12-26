@@ -77,12 +77,15 @@ export interface YouParams extends JsonObject {
 export const youDescriptor: WebProviderDescriptor<'you', YouExtra, YouParams> = {
   name: 'you',
   kind: 'web',
-  listOrder: 11,
+  tier: 'B',
+  listOrder: 7,
   fusionOrder: 8,
   requiredConfig: ['PLATYPUS_YOU_API_KEY'],
   options: OPTIONS,
   protectedPaths: PROTECTED_PATHS,
   summary: 'You.com Web Search (POST /v1/search)',
+  platypusProviderDescription:
+    'B 档需 Key 高性价比兜底（默认 RRF 0.8，需 PLATYPUS_YOU_API_KEY）。优势：响应延迟低，新闻与双边日期区间表现好，汉字查询自动附加 language=ZH-HANS 提升中文相关性，默认返回 highlights 摘录。劣势：单边日期走本地复核，包含与排除域名互斥（同存只推包含）。',
   web: {
     capabilities: {
       coefficient: 0.8,

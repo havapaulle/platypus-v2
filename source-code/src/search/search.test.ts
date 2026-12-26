@@ -14,13 +14,17 @@ import {
   parseSrcsetUrls,
 } from '../ai/links.js';
 import type { GetConfig } from '../config.js';
+import { decodeBingTargetUrl } from '../providers/bing_web.js';
 import {
   ALL_PROVIDERS,
   DEFAULT_RRF_COEFFICIENTS,
   REGISTERED_PROVIDER_IDS,
   WEB_PROVIDER_IDS,
+  formatProviderList,
   getWebProvider,
+  getWebProvidersByTier,
 } from '../providers/registry.js';
+import { sanitizeSecretText } from '../providers/safe-http.js';
 import { prepareBatch } from './executor.js';
 import { canonicalUrl } from './filter.js';
 import { parseSearchRequest } from './options.js';
@@ -70,7 +74,7 @@ function jsonResponse(body: unknown, status = 200, headers: Record<string, strin
   });
 }
 
-test('registry exposes 11 web providers only, excludes ollama, jina, zhihu and doubao', () => {
+test('registry exposes 14 A/B/C web providers only, excludes ollama, jina, zhihu and doubao', () => {
   assert.deepEqual(WEB_PROVIDER_IDS, [
     'exa',
     'keenable',
@@ -83,8 +87,23 @@ test('registry exposes 11 web providers only, excludes ollama, jina, zhihu and d
     'you',
     'tinyfish',
     'linkup',
+    'parallel_free',
+    'bing_web',
+    'quark',
   ]);
-  assert.equal(ALL_PROVIDERS.length, 11);
+  assert.equal(ALL_PROVIDERS.length, 14);
+  assert.deepEqual(
+    getWebProvidersByTier('A').map((d) => d.name),
+    ['exa', 'keenable', 'perplexity', 'epochal', 'parallel'],
+  );
+  assert.deepEqual(
+    getWebProvidersByTier('B').map((d) => d.name),
+    ['brave', 'tavily', 'you', 'anysearch', 'tinyfish', 'linkup'],
+  );
+  assert.deepEqual(
+    getWebProvidersByTier('C').map((d) => d.name),
+    ['parallel_free', 'bing_web', 'quark'],
+  );
   assert.equal(REGISTERED_PROVIDER_IDS.includes('ollama' as never), false);
   assert.equal(REGISTERED_PROVIDER_IDS.includes('jina' as never), false);
   assert.equal(REGISTERED_PROVIDER_IDS.includes('zhihu' as never), false);
@@ -92,14 +111,24 @@ test('registry exposes 11 web providers only, excludes ollama, jina, zhihu and d
   assert.equal(DEFAULT_RRF_COEFFICIENTS.exa, 1.5);
   assert.equal(DEFAULT_RRF_COEFFICIENTS.you, 0.8);
   assert.equal(DEFAULT_RRF_COEFFICIENTS.linkup, 0.5);
+  assert.equal(DEFAULT_RRF_COEFFICIENTS.parallel_free, 0.8);
+  assert.equal(DEFAULT_RRF_COEFFICIENTS.bing_web, 0.5);
+  assert.equal(DEFAULT_RRF_COEFFICIENTS.quark, 0.5);
 
   const exaHelp = formatProviderHelp(getWebProvider('exa'));
+  assert.match(exaHelp, /分档: A 档（需 Key 高质量）/u);
   assert.match(exaHelp, /--contents\.text/u);
   assert.match(exaHelp, /PLATYPUS_EXA_API_KEY/u);
   assert.match(exaHelp, /受保护路径/u);
   assert.match(exaHelp, /numResults/u);
 
+  const parallelFreeHelp = formatProviderHelp(getWebProvider('parallel_free'));
+  assert.match(parallelFreeHelp, /分档: C 档（免费兜底免 Key）/u);
+  assert.match(parallelFreeHelp, /免 Key，无需环境变量/u);
+  assert.match(parallelFreeHelp, /--objective/u);
+
   const braveHelp = formatProviderHelp(getWebProvider('brave'));
+  assert.match(braveHelp, /分档: B 档（需 Key 高性价比）/u);
   assert.match(braveHelp, /--offset/u);
   assert.match(braveHelp, /范围:0\.\.9/u);
   assert.match(braveHelp, /freshness/u);
@@ -475,6 +504,15 @@ test('D4: single-provider short flags preserve types, merge nested leaves, rejec
     { owner: 'you', peer: 'exa', flag: 'language', value: 'ZH-HANS' },
     { owner: 'you', peer: 'exa', flag: 'safesearch', value: 'moderate' },
     { owner: 'you', peer: 'exa', flag: 'extraction.extraction_mode', value: 'highlights' },
+    // parallel_free (2)
+    { owner: 'parallel_free', peer: 'parallel', flag: 'objective', value: 'find node fetch docs' },
+    { owner: 'parallel_free', peer: 'parallel', flag: 'client_model', value: 'test-model-1' },
+    // bing_web (3)
+    { owner: 'bing_web', peer: 'exa', flag: 'mkt', value: 'en-US' },
+    { owner: 'bing_web', peer: 'exa', flag: 'setlang', value: 'en' },
+    { owner: 'bing_web', peer: 'exa', flag: 'cc', value: 'US' },
+    // quark (1)
+    { owner: 'quark', peer: 'exa', flag: 'page', value: '2' },
   ];
 
   const registeredPairs = new Set<string>();
@@ -484,7 +522,7 @@ test('D4: single-provider short flags preserve types, merge nested leaves, rejec
     }
   }
   const testedPairs = new Set(allProviderOptionCases.map((c) => `${c.owner}:${c.flag}`));
-  assert.equal(allProviderOptionCases.length, 57);
+  assert.equal(allProviderOptionCases.length, 63);
   assert.deepEqual(testedPairs, registeredPairs);
 
   for (const item of allProviderOptionCases) {
@@ -1388,21 +1426,57 @@ test('D5: 3-state unified response v2 (ok / failed / skipped) and secret-safe HT
   assert.equal('used_provider' in res, false);
 });
 
-test('all unconfigured returns ok=false, 11 skipped, 0 failures, 0 network requests', async () => {
+test('all with no API keys skips 11 A/B providers and runs 3 free C-tier providers', async () => {
   const emptyCfg = configFrom({});
   const req = makeRequest(['--provider', 'all', '--search', 'hello'], emptyCfg);
-  let calls = 0;
-  const mockFetch: typeof fetch = async () => {
-    calls++;
-    return jsonResponse({});
+  const calledUrls: string[] = [];
+  const mockFetch: typeof fetch = async (input) => {
+    const url = String(input);
+    calledUrls.push(url);
+    if (url.includes('mcp.parallel.ai')) {
+      const payload = JSON.stringify({
+        results: [
+          { url: 'https://example.org/p', title: 'Parallel Free', excerpts: ['Excerpt P'] },
+        ],
+      });
+      return new Response(
+        `event: message\ndata: ${JSON.stringify({ jsonrpc: '2.0', id: 1, result: { content: [{ type: 'text', text: payload }] } })}\n\n`,
+        { status: 200, headers: { 'content-type': 'text/event-stream' } },
+      );
+    }
+    if (url.includes('bing.com')) {
+      return new Response(
+        '<ol id="b_results"><li class="b_algo"><h2><a href="https://example.org/b">Bing Title</a></h2><div class="b_caption"><p>Bing snippet</p></div></li></ol>',
+        { status: 200, headers: { 'content-type': 'text/html' } },
+      );
+    }
+    return new Response(
+      '<script type="application/json" id="s-data-ss_text_1">{"data":{"initialData":{"titleProps":{"content":"Quark Title","dest_url":"https://example.org/q"},"summaryProps":{"content":"Quark snippet"},"sourceProps":{"time":1766707200}}}}</script>',
+      { status: 200, headers: { 'content-type': 'text/html' } },
+    );
   };
   const res = await searchService.search(req, emptyCfg, mockFetch);
-  assert.equal(calls, 0);
-  assert.equal(res.ok, false);
-  assert.equal(res.successful_providers.length, 0);
+  assert.equal(calledUrls.length, 3);
+  assert.equal(res.ok, true);
+  assert.deepEqual(res.successful_providers, ['parallel_free', 'bing_web', 'quark']);
   assert.equal(res.failures.length, 0);
   assert.equal(res.skipped.length, 11);
+  assert.ok(res.skipped.every((item) => item.reason === 'not_configured'));
   assert.equal(res.ai.status, 'disabled');
+
+  // Named paid-only subset with no keys still sends 0 network requests
+  let paidCalls = 0;
+  const paidOnlyReq = makeRequest(
+    ['--provider', 'exa,tavily,brave', '--search', 'hello'],
+    emptyCfg,
+  );
+  const paidOnlyRes = await searchService.search(paidOnlyReq, emptyCfg, async () => {
+    paidCalls++;
+    return jsonResponse({});
+  });
+  assert.equal(paidCalls, 0);
+  assert.equal(paidOnlyRes.ok, false);
+  assert.equal(paidOnlyRes.skipped.length, 3);
 });
 
 test('RRF fusion, canonical URL dedup, and max_per_host accounting conservation', async () => {
@@ -3423,5 +3497,2665 @@ test('Refactor7: F3 report 2.1/2.2 counterexamples end-to-end over JSON and SSE'
     }
   } finally {
     await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+});
+
+test('Opt1: structured list includes tier, configured, free, and platypus_provider_description', () => {
+  const emptyList = formatProviderList(configFrom({}));
+  assert.equal(emptyList.length, 14);
+
+  // Ordered A (5) -> B (6) -> C (3)
+  assert.deepEqual(
+    emptyList.map((item) => item.tier),
+    ['A', 'A', 'A', 'A', 'A', 'B', 'B', 'B', 'B', 'B', 'B', 'C', 'C', 'C'],
+  );
+
+  for (const item of emptyList) {
+    assert.ok(
+      item.platypus_provider_description.length >= 20,
+      `${item.name} description too short`,
+    );
+    assert.ok(item.tier_label.length > 0);
+    if (item.tier === 'C') {
+      assert.equal(item.free, true);
+      assert.equal(item.configured, true);
+      assert.deepEqual(item.required_config, []);
+    } else {
+      assert.equal(item.free, false);
+      assert.equal(item.configured, false);
+      assert.equal(item.required_config.length, 1);
+    }
+  }
+
+  const partialList = formatProviderList(
+    configFrom({
+      PLATYPUS_EXA_API_KEY: 'sk-exa-demo',
+      PLATYPUS_TAVILY_API_KEY: '  ',
+    }),
+  );
+  const byName = new Map(partialList.map((item) => [item.name, item]));
+  assert.equal(byName.get('exa')?.configured, true);
+  assert.equal(byName.get('tavily')?.configured, false);
+  assert.equal(byName.get('parallel_free')?.configured, true);
+  assert.equal(byName.get('bing_web')?.dates_support, 'unsupported');
+  assert.equal(byName.get('parallel_free')?.dates_support, 'local');
+  assert.equal(byName.get('quark')?.dates_support, 'local');
+});
+
+test('Opt1: parallel_free parses SSE/JSON MCP, filters local dates, and votes independently from parallel', async () => {
+  const emptyCfg = configFrom({});
+  const req = makeRequest(
+    [
+      '--provider',
+      'parallel_free',
+      '--search',
+      'Node.js fetch',
+      '--include_domains',
+      'nodejs.org',
+      '--between',
+      '2026-01-01,2026-12-31',
+    ],
+    emptyCfg,
+  );
+
+  let sentBody = '';
+  const mockFetch: typeof fetch = async (_input, init) => {
+    sentBody = String(init?.body ?? '');
+    const inner = JSON.stringify({
+      search_id: 'search_test_123',
+      results: [
+        {
+          url: 'https://nodejs.org/api/http.html',
+          title: 'HTTP | Node.js',
+          publish_date: '2026-06-15',
+          excerpts: ['Line 1', 'Line 2'],
+        },
+        {
+          url: 'https://nodejs.org/old.html',
+          title: 'Old Doc',
+          publish_date: '2025-12-31',
+          excerpts: ['Too old'],
+        },
+        {
+          url: 'https://other.example/doc',
+          title: 'Other',
+          publish_date: '2026-07-01',
+          excerpts: ['Wrong domain'],
+        },
+      ],
+    });
+    const sse = `event: message\ndata: ${JSON.stringify({
+      jsonrpc: '2.0',
+      id: 1,
+      result: { content: [{ type: 'text', text: inner }] },
+    })}\n\n`;
+    return new Response(sse, {
+      status: 200,
+      headers: { 'content-type': 'text/event-stream' },
+    });
+  };
+
+  const res = await searchService.search(req, emptyCfg, mockFetch);
+  assert.equal(res.ok, true);
+  assert.deepEqual(res.successful_providers, ['parallel_free']);
+  assert.equal(res.results.length, 1);
+  assert.equal(res.results[0]?.url, 'https://nodejs.org/api/http.html');
+  assert.equal(res.results[0]?.snippet, 'Line 1\n\nLine 2');
+  assert.equal(res.providers.parallel_free?.dropped_by_reason.outside_dates, 1);
+  assert.equal(res.providers.parallel_free?.dropped_by_reason.include_domains, 1);
+
+  const parsedRpc = JSON.parse(sentBody) as {
+    method: string;
+    params: { name: string; arguments: { search_queries: string[]; objective: string } };
+  };
+  assert.equal(parsedRpc.method, 'tools/call');
+  assert.equal(parsedRpc.params.name, 'web_search');
+  assert.deepEqual(parsedRpc.params.arguments.search_queries, ['Node.js fetch site:nodejs.org']);
+
+  // JSON-RPC error surfaces cleanly as upstream_error
+  const errRes = await searchService.search(req, emptyCfg, async () =>
+    jsonResponse({ jsonrpc: '2.0', id: 1, error: { code: -32000, message: 'rate limited' } }),
+  );
+  assert.equal(errRes.ok, false);
+  assert.equal(errRes.failures[0]?.kind, 'upstream_error');
+  assert.match(errRes.failures[0]?.reason ?? '', /code=-32000/u);
+
+  // parallel and parallel_free vote independently in fusion mode
+  const bothCfg = configFrom({ PLATYPUS_PARALLEL_API_KEY: 'key-paid-parallel' });
+  const bothReq = makeRequest(
+    ['--provider', 'parallel,parallel_free', '--search', 'test'],
+    bothCfg,
+  );
+  const bothRes = await searchService.search(bothReq, bothCfg, async (input) => {
+    const url = String(input);
+    if (url.includes('api.parallel.ai')) {
+      return jsonResponse({
+        results: [
+          { url: 'https://shared.example/page', title: 'Shared', excerpts: ['Paid snippet'] },
+        ],
+      });
+    }
+    return jsonResponse({
+      jsonrpc: '2.0',
+      id: 1,
+      result: {
+        content: [
+          {
+            type: 'text',
+            text: JSON.stringify({
+              results: [
+                {
+                  url: 'https://shared.example/page',
+                  title: 'Shared',
+                  excerpts: ['Free snippet'],
+                },
+              ],
+            }),
+          },
+        ],
+      },
+    });
+  });
+  assert.equal(bothRes.ok, true);
+  assert.deepEqual(bothRes.successful_providers, ['parallel', 'parallel_free']);
+  assert.deepEqual(bothRes.results[0]?.providers, ['parallel', 'parallel_free']);
+  assert.deepEqual(bothRes.results[0]?.source_ranks, { parallel: 1, parallel_free: 1 });
+  const expectedScore = 1.5 / 61 + 0.8 / 61;
+  assert.ok(Math.abs((bothRes.results[0]?.score ?? 0) - expectedScore) < 1e-6);
+});
+
+test('Opt1: bing_web decodes /ck/a URLs, parses nested b_algo HTML, handles dates and anti-bot honestly', async () => {
+  const b64 = Buffer.from('https://nodejs.org/en/download', 'utf8')
+    .toString('base64')
+    .replace(/\+/gu, '-')
+    .replace(/\//gu, '_')
+    .replace(/=+$/u, '');
+  const encodedHref = `https://www.bing.com/ck/a?!&amp;&amp;p=abc&amp;u=a1${b64}&amp;ntb=1`;
+  assert.equal(decodeBingTargetUrl(encodedHref), 'https://nodejs.org/en/download');
+
+  // Single-provider date filter throws PreflightError
+  assert.throws(
+    () =>
+      prepareBatch(
+        makeRequest(['--provider', 'bing_web', '--search', 'node', '--after', '2026-01-01']),
+        configFrom({}),
+      ),
+    PreflightError,
+  );
+
+  // Fusion date filter skips bing_web with date_not_supported while keeping parallel_free ready
+  const fusionDateEntries = prepareBatch(
+    makeRequest([
+      '--provider',
+      'bing_web,parallel_free',
+      '--search',
+      'node',
+      '--between',
+      '2026-01-01,2026-12-31',
+    ]),
+    configFrom({}),
+  );
+  assert.equal(fusionDateEntries[0]?.kind, 'skipped');
+  if (
+    fusionDateEntries[0]?.kind === 'skipped' &&
+    fusionDateEntries[0].outcome.status === 'skipped'
+  ) {
+    assert.equal(fusionDateEntries[0].outcome.skip.reason, 'date_not_supported');
+  }
+  assert.equal(fusionDateEntries[1]?.kind, 'ready');
+
+  // Balanced <li class="b_algo"> parsing with nested <ul><li> sitelinks
+  const html = `
+    <html><body><ol id="b_results">
+      <li class="b_algo">
+        <h2><a href="${encodedHref}">Download <strong>Node.js</strong>&#174;</a></h2>
+        <div class="b_caption">
+          <p><span class="news_dt">May 19, 2026</span>&nbsp;&#0183;&#32;Node.js runtime description. Read more</p>
+          <ul class="b_vlist2col"><li><a href="https://nodejs.org/docs">Docs</a></li></ul>
+        </div>
+      </li>
+      <li class="b_algo">
+        <h2><a href="https://developer.mozilla.org/en-US/">MDN Web Docs</a></h2>
+        <div class="b_caption"><p>Resources for developers.</p></div>
+      </li>
+    </ol></body></html>`;
+
+  const req = makeRequest(['--provider', 'bing_web', '--search', 'Node.js'], configFrom({}));
+  const res = await searchService.search(req, configFrom({}), async () => {
+    return new Response(html, { status: 200, headers: { 'content-type': 'text/html' } });
+  });
+  assert.equal(res.ok, true);
+  assert.equal(res.results.length, 2);
+  assert.equal(res.results[0]?.url, 'https://nodejs.org/en/download');
+  assert.equal(res.results[0]?.title, 'Download Node.js®');
+  assert.equal(res.results[0]?.snippet, 'Node.js runtime description.');
+  assert.equal(res.results[0]?.published_at, '2026-05-19');
+  assert.equal(res.results[1]?.url, 'https://developer.mozilla.org/en-US/');
+
+  // Explicit empty result page returns ok=true with 0 results
+  const emptyRes = await searchService.search(req, configFrom({}), async () => {
+    return new Response(
+      '<ol id="b_results"><li class="b_no"><h1>There are no results for xyz</h1></li></ol>',
+      {
+        status: 200,
+        headers: { 'content-type': 'text/html' },
+      },
+    );
+  });
+  assert.equal(emptyRes.ok, true);
+  assert.equal(emptyRes.results.length, 0);
+
+  // CAPTCHA / anti-bot challenge reports upstream_error without bypassing
+  const captchaRes = await searchService.search(req, configFrom({}), async () => {
+    return new Response('<div id="b_captcha">Please solve the challenge</div>', {
+      status: 200,
+      headers: { 'content-type': 'text/html' },
+    });
+  });
+  assert.equal(captchaRes.ok, false);
+  assert.equal(captchaRes.failures[0]?.kind, 'upstream_error');
+});
+
+test('Opt1: quark extracts hydrate JSON cards, filters local dates, and reports punish captcha as failure', async () => {
+  const html = `
+    <!DOCTYPE html><html><body>
+      <script type="application/json" id="s-data-note_video_1">{"data":{"initialData":{"titleProps":{"content":"Internal","dest_url":"https://page.sm.cn/video/1"}}}}</script>
+      <script type="application/json" id="s-data-ss_text_1">{"data":{"initialData":{"titleProps":{"content":"<em>PostgreSQL</em> MVCC 原理","dest_url":"https://example.cn/pg-mvcc"},"summaryProps":{"content":"<em>MVCC</em> 通过事务快照实现读写互不阻塞。"},"sourceProps":{"time":1784260857}}}}</script>
+      <script type="application/json" id="s-data-ss_text_2">{"data":{"initialData":{"titleProps":{"content":"旧文章","dest_url":"https://example.cn/old"},"summaryProps":{"content":"2024 年资料"},"sourceProps":{"time":1714002303}}}}</script>
+    </body></html>`;
+
+  const req = makeRequest(
+    ['--provider', 'quark', '--search', 'PostgreSQL MVCC', '--after', '2026-01-01'],
+    configFrom({}),
+  );
+  const res = await searchService.search(req, configFrom({}), async () => {
+    return new Response(html, { status: 200, headers: { 'content-type': 'text/html' } });
+  });
+  assert.equal(res.ok, true);
+  assert.equal(res.results.length, 1);
+  assert.equal(res.results[0]?.url, 'https://example.cn/pg-mvcc');
+  assert.equal(res.results[0]?.title, 'PostgreSQL MVCC 原理');
+  assert.equal(res.results[0]?.snippet, 'MVCC 通过事务快照实现读写互不阻塞。');
+  assert.equal(res.results[0]?.published_at, '2026-07-17T04:00:57.000Z');
+  assert.equal(res.providers.quark?.dropped_by_reason.outside_dates, 1);
+
+  // Punish / captcha response fails honestly
+  const punishHtml = `<script>var url="//quark.sm.cn//s/_____tmd_____/punish?x5secdata=abc";window._config_={"action":"captcha"};</script><!--rgv587_flag:sm-->`;
+  const blockedRes = await searchService.search(req, configFrom({}), async () => {
+    return new Response(punishHtml, { status: 200, headers: { 'content-type': 'text/html' } });
+  });
+  assert.equal(blockedRes.ok, false);
+  assert.equal(blockedRes.failures[0]?.kind, 'upstream_error');
+});
+
+test('Opt1-Fix B1: rejects userinfo BASE_URL as request_error with zero fetches and never leaks URL credentials', async () => {
+  const secretToken = 'FAKE_USERINFO_TOKEN_948271';
+  const badBaseUrl = `http://local:${secretToken}@127.0.0.1:1`;
+
+  // 1. All 3 C-tier providers individually reject inline credentials before sending any request
+  const cases: Array<{ provider: WebId; envKey: string }> = [
+    { provider: 'parallel_free', envKey: 'PLATYPUS_PARALLEL_FREE_BASE_URL' },
+    { provider: 'bing_web', envKey: 'PLATYPUS_BING_WEB_BASE_URL' },
+    { provider: 'quark', envKey: 'PLATYPUS_QUARK_BASE_URL' },
+  ];
+
+  for (const { provider, envKey } of cases) {
+    let fetchCount = 0;
+    const cfg = configFrom({ [envKey]: badBaseUrl });
+    const req = makeRequest(['--provider', provider, '--search', 'secret query'], cfg);
+    const res = await searchService.search(req, cfg, async () => {
+      fetchCount++;
+      return jsonResponse({});
+    });
+    assert.equal(fetchCount, 0, `${provider} must not issue any fetch for userinfo BASE_URL`);
+    assert.equal(res.ok, false);
+    assert.equal(res.failures.length, 1);
+    assert.equal(res.failures[0]?.kind, 'request_error');
+    assert.equal(res.failures[0]?.http_status, null);
+    assert.equal(res.providers[provider]?.status, 'failed');
+    const serialized = JSON.stringify(res);
+    assert.equal(serialized.includes(secretToken), false);
+    assert.equal(serialized.includes('127.0.0.1:1'), false);
+    assert.equal(serialized.includes('secret query'), false);
+  }
+
+  // 2. Mixed success + invalid userinfo BASE_URL in fusion mode
+  const mixedCfg = configFrom({
+    PLATYPUS_BING_WEB_BASE_URL: badBaseUrl,
+  });
+  const mixedReq = makeRequest(
+    ['--provider', 'parallel_free,bing_web', '--search', 'mix'],
+    mixedCfg,
+  );
+  const fetchedUrls: string[] = [];
+  const mixedRes = await searchService.search(mixedReq, mixedCfg, async (input) => {
+    fetchedUrls.push(String(input));
+    return jsonResponse({
+      jsonrpc: '2.0',
+      id: 1,
+      result: {
+        structuredContent: {
+          results: [{ url: 'https://example.org/ok', title: 'OK Result', excerpts: ['Good'] }],
+        },
+      },
+    });
+  });
+  assert.equal(fetchedUrls.length, 1);
+  assert.equal(fetchedUrls[0]?.includes('mcp.parallel.ai'), true);
+  assert.equal(mixedRes.ok, true);
+  assert.deepEqual(mixedRes.successful_providers, ['parallel_free']);
+  assert.equal(mixedRes.failures.length, 1);
+  assert.equal(mixedRes.failures[0]?.provider, 'bing_web');
+  assert.equal(mixedRes.failures[0]?.kind, 'request_error');
+  const mixedSerialized = JSON.stringify(mixedRes);
+  assert.equal(mixedSerialized.includes(secretToken), false);
+  assert.equal(mixedSerialized.includes('127.0.0.1:1'), false);
+
+  // 3. Network error messages containing URLs or credentials never leak into failure reasons
+  const netReq = makeRequest(['--provider', 'parallel_free', '--search', 'net'], configFrom({}));
+  const netRes = await searchService.search(netReq, configFrom({}), async () => {
+    throw new TypeError(
+      `Request failed for https://alice:${secretToken}@internal.example:8443/mcp?q=private`,
+    );
+  });
+  assert.equal(netRes.ok, false);
+  assert.equal(netRes.failures[0]?.kind, 'network_error');
+  assert.equal(netRes.failures[0]?.reason, 'network_error: TypeError');
+  assert.equal(netRes.providers.parallel_free?.reason, 'network_error: TypeError');
+  const netSerialized = JSON.stringify(netRes);
+  assert.equal(netSerialized.includes(secretToken), false);
+  assert.equal(netSerialized.includes('internal.example'), false);
+
+  // 4. sanitizeSecretText also redacts URL userinfo as defense in depth
+  const redacted = sanitizeSecretText(`failed at https://u:${secretToken}@host.test/path`);
+  assert.equal(redacted.includes(secretToken), false);
+  assert.equal(redacted, 'failed at https://[REDACTED]@host.test/path');
+});
+
+test('Opt1-Fix M1: distinguishes real anti-bot challenges from normal cards, query/script text, empty SERP, and unrecognized pages', async () => {
+  // --- Quark ---
+  const quarkReq = makeRequest(['--provider', 'quark', '--search', '人机验证'], configFrom({}));
+
+  // 1) Normal cards with page title "人机验证" and card title "账号安全验证指南" -> ok=true
+  const quarkNormalWithVerifyText = `<!DOCTYPE html><html><head><title>人机验证</title></head><body>
+    <script type="application/json">{"data":{"initialData":{"titleProps":{"content":"账号安全验证指南","dest_url":"https://docs.example.cn/verify-guide"},"summaryProps":{"content":"介绍常见人机验证与安全验证机制"},"sourceProps":{"time":1767225600}}}}</script>
+  </body></html>`;
+  const qOk = await searchService.search(
+    quarkReq,
+    configFrom({}),
+    async () => new Response(quarkNormalWithVerifyText, { status: 200 }),
+  );
+  assert.equal(qOk.ok, true);
+  assert.equal(qOk.results.length, 1);
+  assert.equal(qOk.results[0]?.title, '账号安全验证指南');
+
+  // 2) Explicit empty page echoing query "人机验证" -> ok=true, 0 results
+  const quarkEmptyHtml = `<!DOCTYPE html><html><head><title>人机验证</title></head><body>
+    <div class="empty">抱歉，没有找到与“人机验证”相关的结果</div>
+  </body></html>`;
+  const qEmpty = await searchService.search(
+    quarkReq,
+    configFrom({}),
+    async () => new Response(quarkEmptyHtml, { status: 200 }),
+  );
+  assert.equal(qEmpty.ok, true);
+  assert.equal(qEmpty.results.length, 0);
+
+  // 3) Real strong punish challenge (even if body also contains empty text) -> upstream_error
+  const quarkPunishHtml = `<html><body><div>没有找到相关结果</div><script>var u="//quark.sm.cn/s/_____tmd_____/punish?x5secdata=xyz";</script></body></html>`;
+  const qPunish = await searchService.search(
+    quarkReq,
+    configFrom({}),
+    async () => new Response(quarkPunishHtml, { status: 200 }),
+  );
+  assert.equal(qPunish.ok, false);
+  assert.equal(qPunish.failures[0]?.kind, 'upstream_error');
+
+  // 4) Unrecognized 200 HTML page -> invalid_response
+  const qUnknown = await searchService.search(
+    quarkReq,
+    configFrom({}),
+    async () =>
+      new Response('<html><body><h1>Service Portal</h1><p>Welcome</p></body></html>', {
+        status: 200,
+      }),
+  );
+  assert.equal(qUnknown.ok, false);
+  assert.equal(qUnknown.failures[0]?.kind, 'invalid_response');
+
+  // --- Bing ---
+  const bingReq = makeRequest(['--provider', 'bing_web', '--search', 'turnstile'], configFrom({}));
+
+  // 1) Normal cards with cf-turnstile-wrapper script -> ok=true
+  const bingNormalHtml = `<html><body><script>window.__meta = { cls: "cf-turnstile-wrapper" };</script>
+    <ol id="b_results"><li class="b_algo"><h2><a href="https://example.org/t">Cloudflare Turnstile Docs</a></h2><div class="b_caption"><p>How turnstile works.</p></div></li></ol>
+  </body></html>`;
+  const bOk = await searchService.search(
+    bingReq,
+    configFrom({}),
+    async () => new Response(bingNormalHtml, { status: 200 }),
+  );
+  assert.equal(bOk.ok, true);
+  assert.equal(bOk.results.length, 1);
+
+  // 2) Explicit li.b_no empty page + cf-turnstile-wrapper script string -> ok=true, 0 results
+  const bingEmptyWithScript = `<html><body>
+    <script>var cfg = "cf-turnstile-wrapper turnstile challenge-platform";</script>
+    <ol id="b_results"><li class="b_no"><h1>There are no results for verify you are human</h1></li></ol>
+  </body></html>`;
+  const bEmpty = await searchService.search(
+    bingReq,
+    configFrom({}),
+    async () => new Response(bingEmptyWithScript, { status: 200 }),
+  );
+  assert.equal(bEmpty.ok, true);
+  assert.equal(bEmpty.results.length, 0);
+
+  // 3) Real Turnstile DOM widget (even if li.b_no also exists) -> upstream_error
+  const bingRealTurnstile = `<html><body>
+    <ol id="b_results"><li class="b_no"><h1>No results</h1></li></ol>
+    <div class="cf-turnstile" data-sitekey="0x4AAAA"></div>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>
+  </body></html>`;
+  const bBlocked = await searchService.search(
+    bingReq,
+    configFrom({}),
+    async () => new Response(bingRealTurnstile, { status: 200 }),
+  );
+  assert.equal(bBlocked.ok, false);
+  assert.equal(bBlocked.failures[0]?.kind, 'upstream_error');
+
+  // 4) Unrecognized 200 HTML page -> invalid_response
+  const bUnknown = await searchService.search(
+    bingReq,
+    configFrom({}),
+    async () =>
+      new Response('<html><body><div>Unexpected landing page</div></body></html>', { status: 200 }),
+  );
+  assert.equal(bUnknown.ok, false);
+  assert.equal(bUnknown.failures[0]?.kind, 'invalid_response');
+});
+
+test('Opt1-Fix M2: Bing /ck/a validates decoded targets strictly, supports relative wrappers, and never votes on wrapper URLs', async () => {
+  const encodeA1 = (target: string): string =>
+    `a1${Buffer.from(target, 'utf8')
+      .toString('base64')
+      .replace(/\+/gu, '-')
+      .replace(/\//gu, '_')
+      .replace(/=+$/u, '')}`;
+
+  const relValid = `/ck/a?!&amp;u=${encodeA1('https://docs.example.org/guide/intro')}&amp;ntb=1`;
+  const absValid = `https://www.bing.com/ck/a?u=${encodeA1('https://keep.example.net/v2/api')}`;
+  const badA1 = 'https://www.bing.com/ck/a?u=a1bad';
+  const nonA1 = 'https://www.bing.com/ck/a?u=https%3A%2F%2Fdocs.example.org%2F';
+  const missingU = 'https://www.bing.com/ck/a?p=123';
+  const nestedWrapper = `https://www.bing.com/ck/a?u=${encodeA1('https://www.bing.com/ck/a?u=a1bad')}`;
+
+  assert.equal(decodeBingTargetUrl(relValid), 'https://docs.example.org/guide/intro');
+  assert.equal(decodeBingTargetUrl(absValid), 'https://keep.example.net/v2/api');
+  assert.equal(decodeBingTargetUrl(badA1), '');
+  assert.equal(decodeBingTargetUrl(nonA1), '');
+  assert.equal(decodeBingTargetUrl(missingU), '');
+  assert.equal(decodeBingTargetUrl(nestedWrapper), '');
+
+  // 1) Sole unresolvable /ck/a row -> fails as invalid_response (all result URLs invalid), never ok=true
+  const onlyBadHtml = `<ol id="b_results"><li class="b_algo"><h2><a href="${badA1}">Broken</a></h2></li></ol>`;
+  const onlyBadRes = await searchService.search(
+    makeRequest(['--provider', 'bing_web', '--search', 'x'], configFrom({})),
+    configFrom({}),
+    async () => new Response(onlyBadHtml, { status: 200 }),
+  );
+  assert.equal(onlyBadRes.ok, false);
+  assert.equal(onlyBadRes.failures[0]?.kind, 'invalid_response');
+  assert.match(onlyBadRes.failures[0]?.reason ?? '', /all result URLs invalid/u);
+
+  // 2) Mixed valid relative /ck/a + invalid /ck/a with exclude_domains & site_path
+  const mixedHtml = `<ol id="b_results">
+    <li class="b_algo"><h2><a href="${nonA1}">Non-a1 wrapper</a></h2></li>
+    <li class="b_algo"><h2><a href="${relValid}">Guide Intro</a></h2><div class="b_caption"><p>Docs intro</p></div></li>
+    <li class="b_algo"><h2><a href="${absValid}">Keep API</a></h2><div class="b_caption"><p>API docs</p></div></li>
+  </ol>`;
+
+  const exclRes = await searchService.search(
+    makeRequest(
+      ['--provider', 'bing_web', '--search', 'docs', '--exclude_domains', 'example.org'],
+      configFrom({}),
+    ),
+    configFrom({}),
+    async () => new Response(mixedHtml, { status: 200 }),
+  );
+  assert.equal(exclRes.ok, true);
+  assert.equal(exclRes.results.length, 1);
+  assert.equal(exclRes.results[0]?.url, 'https://keep.example.net/v2/api');
+  assert.equal(exclRes.providers.bing_web?.dropped_by_reason.invalid_url, 1);
+  assert.equal(exclRes.providers.bing_web?.dropped_by_reason.exclude_domains, 1);
+
+  const sitePathRes = await searchService.search(
+    makeRequest(
+      ['--provider', 'bing_web', '--search', 'docs', '--site_path', 'docs.example.org/guide'],
+      configFrom({}),
+    ),
+    configFrom({}),
+    async () => new Response(mixedHtml, { status: 200 }),
+  );
+  assert.equal(sitePathRes.ok, true);
+  assert.equal(sitePathRes.results.length, 1);
+  assert.equal(sitePathRes.results[0]?.url, 'https://docs.example.org/guide/intro');
+  assert.equal(sitePathRes.providers.bing_web?.dropped_by_reason.invalid_url, 1);
+  assert.equal(sitePathRes.providers.bing_web?.dropped_by_reason.site_path, 1);
+
+  // 3) Cross-provider URL merging uses decoded target URL from relative /ck/a
+  const mergeReq = makeRequest(
+    ['--provider', 'bing_web,parallel_free', '--search', 'intro'],
+    configFrom({}),
+  );
+  const mergeRes = await searchService.search(mergeReq, configFrom({}), async (input) => {
+    const url = String(input);
+    if (url.includes('bing.com')) {
+      return new Response(
+        `<ol id="b_results"><li class="b_algo"><h2><a href="${relValid}">Guide Intro</a></h2></li></ol>`,
+        { status: 200 },
+      );
+    }
+    return jsonResponse({
+      jsonrpc: '2.0',
+      id: 1,
+      result: {
+        structuredContent: {
+          results: [{ url: 'https://docs.example.org/guide/intro', title: 'Guide Intro' }],
+        },
+      },
+    });
+  });
+  assert.equal(mergeRes.ok, true);
+  assert.equal(mergeRes.results.length, 1);
+  assert.deepEqual(mergeRes.results[0]?.providers, ['bing_web', 'parallel_free']);
+  assert.deepEqual(mergeRes.results[0]?.source_ranks, { bing_web: 1, parallel_free: 1 });
+});
+
+test('Opt1-Fix M3: parallel_free streams SSE incrementally without waiting for EOF and validates JSON-RPC envelope & id', async () => {
+  type SseMode =
+    | 'keep_open_after_result'
+    | 'notifications_wrong_id_multiline_chunked'
+    | 'unrelated_only_eof'
+    | 'hang_without_terminal';
+  let mode: SseMode = 'keep_open_after_result';
+  const openTimers = new Set<ReturnType<typeof setTimeout>>();
+
+  const server = createServer((req, res) => {
+    req.resume();
+    req.on('end', () => {
+      res.writeHead(200, {
+        'content-type': 'text/event-stream',
+        'cache-control': 'no-cache',
+      });
+
+      if (mode === 'keep_open_after_result') {
+        const msg = JSON.stringify({
+          jsonrpc: '2.0',
+          id: 1,
+          result: {
+            structuredContent: {
+              results: [{ url: 'https://example.org/fast-sse', title: 'Fast SSE' }],
+            },
+          },
+        });
+        res.write(`event: message\ndata: ${msg}\n\n`);
+        // Hold connection open well beyond providerTimeoutMs (600ms)
+        const timer = setTimeout(() => {
+          openTimers.delete(timer);
+          if (!res.destroyed) res.end();
+        }, 1800);
+        openTimers.add(timer);
+        req.on('close', () => {
+          clearTimeout(timer);
+          openTimers.delete(timer);
+        });
+        return;
+      }
+
+      if (mode === 'notifications_wrong_id_multiline_chunked') {
+        // 1) Comment + notification (no id) + wrong id (id: 2)
+        res.write(': keepalive\n\n');
+        res.write(
+          `event: message\ndata: ${JSON.stringify({
+            jsonrpc: '2.0',
+            method: 'notifications/progress',
+            params: { progress: 1 },
+          })}\n\n`,
+        );
+        res.write(
+          `event: message\ndata: ${JSON.stringify({
+            jsonrpc: '2.0',
+            id: 2,
+            result: {
+              structuredContent: {
+                results: [{ url: 'https://wrong-id.example/bad', title: 'Wrong ID' }],
+              },
+            },
+          })}\n\n`,
+        );
+        // 2) Matching id: 1 split across chunks, multi-line data:, and split CRLF
+        const part1 = 'event: message\r\ndata: {"jsonrpc":"2.0",\r';
+        const part2 =
+          '\ndata: "id":1,\r\ndata: "result":{"structuredContent":{"results":[{"url":"https://right-id.example/good","title":"Right ID"}]}}}\r\n\r\n';
+        res.write(part1);
+        const timer = setTimeout(() => {
+          openTimers.delete(timer);
+          if (!res.destroyed) {
+            res.write(part2);
+            res.end();
+          }
+        }, 30);
+        openTimers.add(timer);
+        return;
+      }
+
+      if (mode === 'unrelated_only_eof') {
+        res.write(
+          `data: ${JSON.stringify({ jsonrpc: '2.0', method: 'notifications/log', params: {} })}\n\n`,
+        );
+        res.write(
+          `data: ${JSON.stringify({ jsonrpc: '2.0', id: 99, result: { structuredContent: { results: [] } } })}\n\n`,
+        );
+        res.end();
+        return;
+      }
+
+      if (mode === 'hang_without_terminal') {
+        res.write(
+          `data: ${JSON.stringify({ jsonrpc: '2.0', method: 'notifications/progress', params: {} })}\n\n`,
+        );
+        const timer = setTimeout(() => {
+          openTimers.delete(timer);
+          if (!res.destroyed) res.end();
+        }, 2000);
+        openTimers.add(timer);
+        req.on('close', () => {
+          clearTimeout(timer);
+          openTimers.delete(timer);
+        });
+      }
+    });
+  });
+
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const port = (server.address() as AddressInfo).port;
+  const cfg = configFrom({ PLATYPUS_PARALLEL_FREE_BASE_URL: `http://127.0.0.1:${port}` });
+
+  try {
+    // 1) Completes immediately once id:1 event ends, even though server keeps socket open 1800ms > 600ms timeout
+    mode = 'keep_open_after_result';
+    const t0 = performance.now();
+    const fastRes = await searchService.search(
+      makeRequest(['--provider', 'parallel_free', '--search', 'sse'], cfg, { timeoutMs: 600 }),
+      cfg,
+    );
+    const elapsed = performance.now() - t0;
+    assert.equal(fastRes.ok, true);
+    assert.equal(fastRes.results[0]?.url, 'https://example.org/fast-sse');
+    assert.ok(elapsed < 550, `Expected incremental SSE return before timeout, took ${elapsed}ms`);
+
+    // 2) Skips notifications & id:2, reassembles chunked multiline CRLF id:1
+    mode = 'notifications_wrong_id_multiline_chunked';
+    const rightRes = await searchService.search(
+      makeRequest(['--provider', 'parallel_free', '--search', 'sse'], cfg, { timeoutMs: 1000 }),
+      cfg,
+    );
+    assert.equal(rightRes.ok, true);
+    assert.equal(rightRes.results.length, 1);
+    assert.equal(rightRes.results[0]?.url, 'https://right-id.example/good');
+
+    // 3) Only unrelated events before EOF -> invalid_response
+    mode = 'unrelated_only_eof';
+    const unrelatedRes = await searchService.search(
+      makeRequest(['--provider', 'parallel_free', '--search', 'sse'], cfg, { timeoutMs: 1000 }),
+      cfg,
+    );
+    assert.equal(unrelatedRes.ok, false);
+    assert.equal(unrelatedRes.failures[0]?.kind, 'invalid_response');
+
+    // 4) No terminal event before timeout -> timeout
+    mode = 'hang_without_terminal';
+    const timeoutRes = await searchService.search(
+      makeRequest(['--provider', 'parallel_free', '--search', 'sse'], cfg, { timeoutMs: 250 }),
+      cfg,
+    );
+    assert.equal(timeoutRes.ok, false);
+    assert.equal(timeoutRes.failures[0]?.kind, 'timeout');
+    assert.match(timeoutRes.failures[0]?.reason ?? '', /timeout \(250ms\)/u);
+
+    // 5) Plain JSON also enforces jsonrpc:"2.0" and matching id:1
+    const jsonReq = makeRequest(
+      ['--provider', 'parallel_free', '--search', 'json'],
+      configFrom({}),
+    );
+    const badVersion = await searchService.search(jsonReq, configFrom({}), async () =>
+      jsonResponse({
+        jsonrpc: '1.0',
+        id: 1,
+        result: { structuredContent: { results: [] } },
+      }),
+    );
+    assert.equal(badVersion.ok, false);
+    assert.equal(badVersion.failures[0]?.kind, 'invalid_response');
+
+    const badId = await searchService.search(jsonReq, configFrom({}), async () =>
+      jsonResponse({
+        jsonrpc: '2.0',
+        id: 2,
+        result: { structuredContent: { results: [] } },
+      }),
+    );
+    assert.equal(badId.ok, false);
+    assert.equal(badId.failures[0]?.kind, 'invalid_response');
+  } finally {
+    for (const timer of openTimers) clearTimeout(timer);
+    server.close();
+  }
+});
+
+test('Opt1-Fix M4: MCP structuredContent and content[].text share error-first validation without leaking error text', async () => {
+  const req = makeRequest(['--provider', 'parallel_free', '--search', 'mcp'], configFrom({}));
+  const secretErrText = 'INTERNAL_BUSY_SECRET_DETAIL_XYZ';
+
+  // 1) structuredContent explicit error with results:[] -> upstream_error, no error body in reason
+  const scErr = await searchService.search(req, configFrom({}), async () =>
+    jsonResponse({
+      jsonrpc: '2.0',
+      id: 1,
+      result: {
+        structuredContent: {
+          search_id: 'srch_sc_01',
+          type: 'error',
+          error: secretErrText,
+          results: [],
+        },
+      },
+    }),
+  );
+  assert.equal(scErr.ok, false);
+  assert.equal(scErr.failures[0]?.kind, 'upstream_error');
+  assert.equal(scErr.failures[0]?.reason, 'upstream_error; request_id=srch_sc_01');
+  assert.equal(JSON.stringify(scErr).includes(secretErrText), false);
+
+  // 2) content[].text explicit error with results:[] -> identical upstream_error semantics
+  const textErr = await searchService.search(req, configFrom({}), async () =>
+    jsonResponse({
+      jsonrpc: '2.0',
+      id: 1,
+      result: {
+        content: [
+          {
+            type: 'text',
+            text: JSON.stringify({
+              search_id: 'srch_txt_02',
+              type: 'error',
+              error: secretErrText,
+              results: [],
+            }),
+          },
+        ],
+      },
+    }),
+  );
+  assert.equal(textErr.ok, false);
+  assert.equal(textErr.failures[0]?.kind, 'upstream_error');
+  assert.equal(textErr.failures[0]?.reason, 'upstream_error; request_id=srch_txt_02');
+  assert.equal(JSON.stringify(textErr).includes(secretErrText), false);
+
+  // 3) Valid empty results array in structuredContent -> ok=true, 0 results
+  const scEmpty = await searchService.search(req, configFrom({}), async () =>
+    jsonResponse({
+      jsonrpc: '2.0',
+      id: 1,
+      result: { structuredContent: { results: [] } },
+    }),
+  );
+  assert.equal(scEmpty.ok, true);
+  assert.equal(scEmpty.results.length, 0);
+
+  // 4) Missing results array in structuredContent -> invalid_response
+  const scMissing = await searchService.search(req, configFrom({}), async () =>
+    jsonResponse({
+      jsonrpc: '2.0',
+      id: 1,
+      result: { structuredContent: { status: 'ok' } },
+    }),
+  );
+  assert.equal(scMissing.ok, false);
+  assert.equal(scMissing.failures[0]?.kind, 'invalid_response');
+});
+
+test('Opt1-Fix G1 + G2: single HTML entity decode on titles and Quark historical Unix timestamp boundaries', async () => {
+  // --- G1: Technical doc titles showing HTML entities decode once, matching --title_contains ---
+  const bingHtml = `<ol id="b_results"><li class="b_algo">
+    <h2><a href="https://docs.example.org/html-entities">HTML Entities: &amp;lt;tag&amp;gt; &amp;amp; &amp;nbsp; Guide</a></h2>
+    <div class="b_caption"><p>Entity reference.</p></div>
+  </li></ol>`;
+  const quarkHtml = `<html><body>
+    <script type="application/json">{"data":{"initialData":{"titleProps":{"content":"HTML 实体 &amp;lt;tag&amp;gt; 详解","dest_url":"https://docs.example.cn/entities"},"summaryProps":{"content":"说明 &amp;lt;tag&amp;gt; 用法"},"sourceProps":{"time":1767225600}}}}</script>
+  </body></html>`;
+
+  const bingTitleRes = await searchService.search(
+    makeRequest(
+      ['--provider', 'bing_web', '--search', 'entities', '--title_contains', '&amp;lt;tag&amp;gt;'],
+      configFrom({}),
+    ),
+    configFrom({}),
+    async () => new Response(bingHtml, { status: 200 }),
+  );
+  assert.equal(bingTitleRes.ok, true);
+  assert.equal(bingTitleRes.results.length, 1);
+  assert.equal(bingTitleRes.results[0]?.title, 'HTML Entities: &lt;tag&gt; &amp; &nbsp; Guide');
+
+  const quarkTitleRes = await searchService.search(
+    makeRequest(
+      ['--provider', 'quark', '--search', 'entities', '--title_contains', '&amp;lt;tag&amp;gt;'],
+      configFrom({}),
+    ),
+    configFrom({}),
+    async () => new Response(quarkHtml, { status: 200 }),
+  );
+  assert.equal(quarkTitleRes.ok, true);
+  assert.equal(quarkTitleRes.results.length, 1);
+  assert.equal(quarkTitleRes.results[0]?.title, 'HTML 实体 &lt;tag&gt; 详解');
+
+  // --- G2: Quark historical Unix timestamps (1999-12-31, 1970-01-01, 2100-01-01) vs sentinels (0, -1, out-of-range) ---
+  const quarkDatesHtml = `<html><body>
+    <script type="application/json">{"data":{"initialData":{"titleProps":{"content":"1999 End","dest_url":"https://hist.example/1999"},"summaryProps":{"content":"s"},"sourceProps":{"time":946684799}}}}</script>
+    <script type="application/json">{"data":{"initialData":{"titleProps":{"content":"2000 Start","dest_url":"https://hist.example/2000"},"summaryProps":{"content":"s"},"sourceProps":{"time":946684800}}}}</script>
+    <script type="application/json">{"data":{"initialData":{"titleProps":{"content":"Epoch+1","dest_url":"https://hist.example/1970"},"summaryProps":{"content":"s"},"sourceProps":{"time":1}}}}</script>
+    <script type="application/json">{"data":{"initialData":{"titleProps":{"content":"Sentinel Zero","dest_url":"https://hist.example/zero"},"summaryProps":{"content":"s"},"sourceProps":{"time":0}}}}</script>
+    <script type="application/json">{"data":{"initialData":{"titleProps":{"content":"Sentinel Neg","dest_url":"https://hist.example/neg"},"summaryProps":{"content":"s"},"sourceProps":{"time":-1}}}}</script>
+    <script type="application/json">{"data":{"initialData":{"titleProps":{"content":"2100 Max","dest_url":"https://hist.example/2100"},"summaryProps":{"content":"s"},"sourceProps":{"time":4102444800}}}}</script>
+    <script type="application/json">{"data":{"initialData":{"titleProps":{"content":"Ms Overflow","dest_url":"https://hist.example/ms"},"summaryProps":{"content":"s"},"sourceProps":{"time":4102444801}}}}</script>
+  </body></html>`;
+
+  const q1999 = await searchService.search(
+    makeRequest(
+      ['--provider', 'quark', '--search', 'y2k', '--between', '1999-12-31,1999-12-31'],
+      configFrom({}),
+    ),
+    configFrom({}),
+    async () => new Response(quarkDatesHtml, { status: 200 }),
+  );
+  assert.equal(q1999.ok, true);
+  assert.equal(q1999.results.length, 1);
+  assert.equal(q1999.results[0]?.url, 'https://hist.example/1999');
+  assert.equal(q1999.results[0]?.published_at, '1999-12-31T23:59:59.000Z');
+  assert.equal(q1999.providers.quark?.dropped_by_reason.unknown_date, 3); // 0, -1, 4102444801
+  assert.equal(q1999.providers.quark?.dropped_by_reason.outside_dates, 3); // 2000, 1970, 2100
+
+  const qUnfiltered = await searchService.search(
+    makeRequest(['--provider', 'quark', '--search', 'y2k', '--limit', '10'], configFrom({})),
+    configFrom({}),
+    async () => new Response(quarkDatesHtml, { status: 200 }),
+  );
+  const byUrl = new Map(qUnfiltered.results.map((r) => [r.url, r.published_at]));
+  assert.equal(byUrl.get('https://hist.example/1999'), '1999-12-31T23:59:59.000Z');
+  assert.equal(byUrl.get('https://hist.example/2000'), '2000-01-01T00:00:00.000Z');
+  assert.equal(byUrl.get('https://hist.example/1970'), '1970-01-01T00:00:01.000Z');
+  assert.equal(byUrl.get('https://hist.example/2100'), '2100-01-01T00:00:00.000Z');
+  assert.equal(byUrl.get('https://hist.example/zero'), null);
+  assert.equal(byUrl.get('https://hist.example/neg'), null);
+  assert.equal(byUrl.get('https://hist.example/ms'), null);
+});
+
+test('Opt1-Fix Regression: all 14 providers merge same URL with default and overridden RRF coefficients', async () => {
+  const sharedUrl = 'https://shared-14.example.org/spec';
+  const mock14Fetch: typeof fetch = async (input) => {
+    const url = String(input);
+    if (url.includes('bing.com')) {
+      return new Response(
+        `<ol id="b_results"><li class="b_algo"><h2><a href="${sharedUrl}">Spec</a></h2></li></ol>`,
+        { status: 200 },
+      );
+    }
+    if (url.includes('quark.sm.cn')) {
+      return new Response(
+        `<script type="application/json">{"data":{"initialData":{"titleProps":{"content":"Spec","dest_url":"${sharedUrl}"}}}}</script>`,
+        { status: 200 },
+      );
+    }
+    if (url.includes('mcp.parallel.ai')) {
+      return jsonResponse({
+        jsonrpc: '2.0',
+        id: 1,
+        result: { structuredContent: { results: [{ url: sharedUrl, title: 'Spec' }] } },
+      });
+    }
+    if (url.includes('brave.com')) {
+      return jsonResponse({ web: { results: [{ url: sharedUrl, title: 'Spec' }] } });
+    }
+    if (url.includes('ydc-index.io')) {
+      return jsonResponse({ results: { web: [{ url: sharedUrl, title: 'Spec' }] } });
+    }
+    if (url.includes('anysearch')) {
+      return jsonResponse({ code: 0, data: { results: [{ url: sharedUrl, title: 'Spec' }] } });
+    }
+    if (url.includes('tinyfish')) {
+      return jsonResponse({ results: [{ url: sharedUrl, title: 'Spec' }] });
+    }
+    if (url.includes('linkup')) {
+      return jsonResponse({ results: [{ url: sharedUrl, name: 'Spec', content: 'S' }] });
+    }
+    return jsonResponse({ results: [{ url: sharedUrl, title: 'Spec' }] });
+  };
+
+  const defaultCfg = allKeysConfig();
+  const defaultRes = await searchService.search(
+    makeRequest(['--provider', 'all', '--search', 'spec'], defaultCfg),
+    defaultCfg,
+    mock14Fetch,
+  );
+  assert.equal(defaultRes.ok, true);
+  assert.equal(defaultRes.successful_providers.length, 14);
+  assert.equal(defaultRes.results.length, 1);
+  assert.equal(Object.keys(defaultRes.results[0]?.source_ranks ?? {}).length, 14);
+  // Sum of default coefficients: A(5*1.5=7.5) + B(1+1+0.8+0.5+0.5+0.5=4.3) + C(0.8+0.5+0.5=1.8) = 13.6
+  assert.ok(Math.abs((defaultRes.results[0]?.score ?? 0) - 13.6 / 61) < 1e-12);
+
+  const overrideCfg = allKeysConfig({
+    PLATYPUS_RRF_COEFFICIENTS: JSON.stringify({
+      parallel_free: 2,
+      bing_web: 1.25,
+      quark: 0.25,
+    }),
+  });
+  const overrideRes = await searchService.search(
+    makeRequest(['--provider', 'all', '--search', 'spec'], overrideCfg),
+    overrideCfg,
+    mock14Fetch,
+  );
+  // Sum: 7.5 + 4.3 + (2 + 1.25 + 0.25) = 15.3
+  assert.ok(Math.abs((overrideRes.results[0]?.score ?? 0) - 15.3 / 61) < 1e-12);
+});
+
+test('Opt1-Fix2 M1: strong challenges win over cards, comments/script templates never vote, and isolated class/query echo stays empty', async () => {
+  // --- Bing ---
+  const bingReq = makeRequest(['--provider', 'bing_web', '--search', 'test'], configFrom({}));
+
+  // 1) Challenge form + commented-out b_algo -> upstream_error (never ok=true)
+  const bingChallengeWithCommentCard = `
+    <form id="challenge-form" action="/turing/captcha/"><p>Verify you are human</p></form>
+    <!-- <li class="b_algo"><h2><a href="https://docs.example.org/guide/test">Doc</a></h2></li> -->
+  `;
+  const b1 = await searchService.search(
+    bingReq,
+    configFrom({}),
+    async () => new Response(bingChallengeWithCommentCard, { status: 200 }),
+  );
+  assert.equal(b1.ok, false);
+  assert.equal(b1.failures[0]?.kind, 'upstream_error');
+  assert.equal(b1.providers.bing_web?.received, 0);
+
+  // 2) Challenge form + script template containing b_algo -> upstream_error
+  const bingChallengeWithScriptCard = `
+    <form id="challenge-form" action="/turing/captcha/"><p>Verify you are human</p></form>
+    <script>const tpl = \`<li class="b_algo"><h2><a href="https://docs.example.org/guide/test">Doc</a></h2></li>\`;</script>
+  `;
+  const b2 = await searchService.search(
+    bingReq,
+    configFrom({}),
+    async () => new Response(bingChallengeWithScriptCard, { status: 200 }),
+  );
+  assert.equal(b2.ok, false);
+  assert.equal(b2.failures[0]?.kind, 'upstream_error');
+
+  // 3) Comment-only and script-template-only b_algo (no challenge, no b_no) -> invalid_response (zero votes)
+  const bCommentOnly = await searchService.search(
+    bingReq,
+    configFrom({}),
+    async () =>
+      new Response(
+        '<html><body><!-- <li class="b_algo"><h2><a href="https://docs.example.org/guide/test">Doc</a></h2></li> --></body></html>',
+        { status: 200 },
+      ),
+  );
+  assert.equal(bCommentOnly.ok, false);
+  assert.equal(bCommentOnly.failures[0]?.kind, 'invalid_response');
+
+  const bScriptOnly = await searchService.search(
+    bingReq,
+    configFrom({}),
+    async () =>
+      new Response(
+        '<html><body><script>var tpl = `<li class="b_algo"><h2><a href="https://docs.example.org/guide/test">Doc</a></h2></li>`;</script></body></html>',
+        { status: 200 },
+      ),
+  );
+  assert.equal(bScriptOnly.ok, false);
+  assert.equal(bScriptOnly.failures[0]?.kind, 'invalid_response');
+
+  // 4) Real Turnstile widget coexisting with real li.b_algo -> upstream_error
+  const bingTurnstilePlusCard = `<html><body>
+    <div class="cf-turnstile" data-sitekey="0x4AAAA"></div>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>
+    <ol id="b_results"><li class="b_algo"><h2><a href="https://docs.example.org/guide/real">Real</a></h2></li></ol>
+  </body></html>`;
+  const bTurnstile = await searchService.search(
+    bingReq,
+    configFrom({}),
+    async () => new Response(bingTurnstilePlusCard, { status: 200 }),
+  );
+  assert.equal(bTurnstile.ok, false);
+  assert.equal(bTurnstile.failures[0]?.kind, 'upstream_error');
+
+  // 5) Normal Bing search form with ?q=captcha + real card -> ok=true
+  const bingSearchCaptchaQuery = `<html><body>
+    <form id="sb_form" action="/search?q=captcha"><input name="q" value="captcha"></form>
+    <ol id="b_results"><li class="b_algo"><h2><a href="https://docs.example.org/captcha-guide">Captcha Guide</a></h2></li></ol>
+  </body></html>`;
+  const bNormalCaptchaQuery = await searchService.search(
+    bingReq,
+    configFrom({}),
+    async () => new Response(bingSearchCaptchaQuery, { status: 200 }),
+  );
+  assert.equal(bNormalCaptchaQuery.ok, true);
+  assert.equal(bNormalCaptchaQuery.results.length, 1);
+
+  // --- Quark ---
+  const quarkReq = makeRequest(['--provider', 'quark', '--search', 'baxia-dialog'], configFrom({}));
+  const normalCard =
+    '<script type="application/json">{"data":{"initialData":{"titleProps":{"content":"Normal Card","dest_url":"https://docs.example.cn/card"},"summaryProps":{"content":"Summary"},"sourceProps":{"time":1767225600}}}}</script>';
+  const punishScript =
+    '<script>var url="//quark.sm.cn//s/_____tmd_____/punish?x5secdata=abc";window._config_={"action":"captcha"};</script>';
+
+  // 1) Punish script + normal JSON card (both orders) -> upstream_error
+  for (const html of [`${punishScript}${normalCard}`, `${normalCard}${punishScript}`]) {
+    const qPunishWithCard = await searchService.search(
+      quarkReq,
+      configFrom({}),
+      async () => new Response(`<html><body>${html}</body></html>`, { status: 200 }),
+    );
+    assert.equal(qPunishWithCard.ok, false);
+    assert.equal(qPunishWithCard.failures[0]?.kind, 'upstream_error');
+  }
+
+  // 2) Real baxia-dialog DOM element + normal JSON card -> upstream_error
+  const qDomWithCard = await searchService.search(
+    quarkReq,
+    configFrom({}),
+    async () =>
+      new Response(`<html><body><div class="baxia-dialog"></div>${normalCard}</body></html>`, {
+        status: 200,
+      }),
+  );
+  assert.equal(qDomWithCard.ok, false);
+  assert.equal(qDomWithCard.failures[0]?.kind, 'upstream_error');
+
+  // 3) Reverse tests: query echo in <title> or isolated script string + empty page -> ok=true, 0 results
+  const qEchoEmpty = await searchService.search(
+    quarkReq,
+    configFrom({}),
+    async () => new Response('<title>baxia-dialog</title><div>暂无搜索结果</div>', { status: 200 }),
+  );
+  assert.equal(qEchoEmpty.ok, true);
+  assert.equal(qEchoEmpty.results.length, 0);
+
+  const qScriptClsEmpty = await searchService.search(
+    quarkReq,
+    configFrom({}),
+    async () =>
+      new Response('<script>var cls="baxia-dialog"</script><div>暂无搜索结果</div>', {
+        status: 200,
+      }),
+  );
+  assert.equal(qScriptClsEmpty.ok, true);
+  assert.equal(qScriptClsEmpty.results.length, 0);
+
+  // 4) 8 normal cards with first card title & page title set to "人机验证" + normal baxia-dialog JS string -> 8 rows
+  const eightCards = Array.from({ length: 8 }, (_, idx) => {
+    const title = idx === 0 ? '人机验证' : `Node.js fetch 教程 ${idx + 1}`;
+    return `<script type="application/json">{"data":{"initialData":{"titleProps":{"content":"${title}","dest_url":"https://docs.example.cn/fetch-${idx + 1}"},"summaryProps":{"content":"摘要 ${idx + 1}"},"sourceProps":{"time":1767225600}}}}</script>`;
+  }).join('\n');
+  const qEight = await searchService.search(
+    makeRequest(
+      ['--provider', 'quark', '--search', 'Node.js fetch', '--limit', '10'],
+      configFrom({}),
+    ),
+    configFrom({}),
+    async () =>
+      new Response(
+        `<!DOCTYPE html><html><head><title>人机验证</title></head><body><script>var cls="baxia-dialog";</script>${eightCards}</body></html>`,
+        { status: 200 },
+      ),
+  );
+  assert.equal(qEight.ok, true);
+  assert.equal(qEight.providers.quark?.received, 8);
+  assert.equal(qEight.results.length, 8);
+});
+
+test('Opt1-Fix2 M2: Bing /ck/a rejects truncated UTF-8 and malformed Base64URL padding while preserving valid non-ASCII URLs', async () => {
+  const validNonAscii = 'https://docs.example.org/guide/test中';
+  const validNonAsciiB64 = Buffer.from(validNonAscii, 'utf8').toString('base64url');
+  const truncatedUtf8B64 = validNonAsciiB64.slice(0, -1);
+  // Canonical Base64URL wrapping truncated UTF-8 bytes (0xe4 0xb8)
+  const canonicalTruncatedUtf8B64 = Buffer.concat([
+    Buffer.from('https://docs.example.org/guide/test', 'utf8'),
+    Buffer.from([0xe4, 0xb8]),
+  ]).toString('base64url');
+  const badTrailingPadB64 = `${Buffer.from('https://example.org/a', 'utf8').toString('base64url')}A=`;
+  const validPaddedB64 = Buffer.from('https://example.org/ab', 'utf8')
+    .toString('base64')
+    .replace(/\+/gu, '-')
+    .replace(/\//gu, '_');
+
+  const validNonAsciiHref = `/ck/a?u=a1${validNonAsciiB64}`;
+  const truncatedHref = `/ck/a?u=a1${truncatedUtf8B64}`;
+  const canonicalTruncatedHref = `/ck/a?u=a1${canonicalTruncatedUtf8B64}`;
+  const badPadHref = `/ck/a?u=a1${badTrailingPadB64}`;
+  const validPaddedHref = `/ck/a?u=a1${validPaddedB64}`;
+
+  assert.equal(
+    decodeBingTargetUrl(validNonAsciiHref),
+    'https://docs.example.org/guide/test%E4%B8%AD',
+  );
+  assert.equal(decodeBingTargetUrl(validPaddedHref), 'https://example.org/ab');
+  assert.equal(decodeBingTargetUrl(truncatedHref), '');
+  assert.equal(decodeBingTargetUrl(canonicalTruncatedHref), '');
+  assert.equal(decodeBingTargetUrl(badPadHref), '');
+
+  const req = makeRequest(['--provider', 'bing_web', '--search', 'utf8'], configFrom({}));
+
+  // 1) Sole truncated UTF-8 row -> invalid_url:1, fails as invalid_response (never emits %EF%BF%BD)
+  for (const href of [truncatedHref, canonicalTruncatedHref, badPadHref]) {
+    const html = `<ol id="b_results"><li class="b_algo"><h2><a href="${href}">Broken</a></h2></li></ol>`;
+    const res = await searchService.search(
+      req,
+      configFrom({}),
+      async () => new Response(html, { status: 200 }),
+    );
+    assert.equal(res.ok, false);
+    assert.equal(res.failures[0]?.kind, 'invalid_response');
+    assert.match(res.failures[0]?.reason ?? '', /all result URLs invalid/u);
+    assert.equal(res.providers.bing_web?.dropped_by_reason.invalid_url, 1);
+    assert.equal(JSON.stringify(res).includes('%EF%BF%BD'), false);
+  }
+
+  // 2) Mixed valid non-ASCII + corrupted rows -> valid non-ASCII kept, bad rows counted as invalid_url
+  const mixedHtml = `<ol id="b_results">
+    <li class="b_algo"><h2><a href="${truncatedHref}">Truncated</a></h2></li>
+    <li class="b_algo"><h2><a href="${badPadHref}">Bad Pad</a></h2></li>
+    <li class="b_algo"><h2><a href="${validNonAsciiHref}">Valid UTF-8</a></h2><div class="b_caption"><p>OK</p></div></li>
+  </ol>`;
+  const mixedRes = await searchService.search(
+    req,
+    configFrom({}),
+    async () => new Response(mixedHtml, { status: 200 }),
+  );
+  assert.equal(mixedRes.ok, true);
+  assert.equal(mixedRes.results.length, 1);
+  assert.equal(mixedRes.results[0]?.url, 'https://docs.example.org/guide/test%E4%B8%AD');
+  assert.equal(mixedRes.providers.bing_web?.dropped_by_reason.invalid_url, 2);
+});
+
+test('Opt1-Fix2 M3: parallel_free dispatches CR-only SSE events immediately while keeping connection open and preserving split CRLF', async () => {
+  type CrMode =
+    | 'cr_only_keep_open'
+    | 'cr_split_keep_open'
+    | 'crlf_boundary_split'
+    | 'unterminated_eof';
+  let mode: CrMode = 'cr_only_keep_open';
+  const openTimers = new Set<ReturnType<typeof setTimeout>>();
+  let observedEarlyClose = false;
+
+  const server = createServer((req, res) => {
+    req.resume();
+    req.on('end', () => {
+      res.writeHead(200, {
+        'content-type': 'text/event-stream',
+        'cache-control': 'no-cache',
+      });
+
+      const makeMsg = (id: number, url: string) =>
+        JSON.stringify({
+          jsonrpc: '2.0',
+          id,
+          result: {
+            structuredContent: {
+              results: [{ url, title: `Result ${id}` }],
+            },
+          },
+        });
+
+      if (mode === 'cr_only_keep_open') {
+        observedEarlyClose = false;
+        res.write(`data: ${makeMsg(1, 'https://example.org/cr-only')}\r\r`);
+        const timer = setTimeout(() => {
+          openTimers.delete(timer);
+          if (!res.destroyed) res.end();
+        }, 1800);
+        openTimers.add(timer);
+        res.on('close', () => {
+          if (!res.writableEnded) observedEarlyClose = true;
+          clearTimeout(timer);
+          openTimers.delete(timer);
+        });
+        return;
+      }
+
+      if (mode === 'cr_split_keep_open') {
+        res.write(`data: ${makeMsg(1, 'https://example.org/cr-split')}\r`);
+        const t1 = setTimeout(() => {
+          openTimers.delete(t1);
+          if (!res.destroyed) res.write('\r');
+        }, 25);
+        const t2 = setTimeout(() => {
+          openTimers.delete(t2);
+          if (!res.destroyed) res.end();
+        }, 1800);
+        openTimers.add(t1);
+        openTimers.add(t2);
+        res.on('close', () => {
+          clearTimeout(t1);
+          clearTimeout(t2);
+          openTimers.delete(t1);
+          openTimers.delete(t2);
+        });
+        return;
+      }
+
+      if (mode === 'crlf_boundary_split') {
+        // Split CRLF across the blank-line boundary after id:2, followed by id:1
+        res.write(`data: ${makeMsg(2, 'https://example.org/wrong-2')}\r\n\r`);
+        const t1 = setTimeout(() => {
+          openTimers.delete(t1);
+          if (!res.destroyed) {
+            res.write(
+              `\ndata: ${makeMsg(1, 'https://example.org/right-after-crlf-split')}\r\n\r\n`,
+            );
+          }
+        }, 25);
+        const t2 = setTimeout(() => {
+          openTimers.delete(t2);
+          if (!res.destroyed) res.end();
+        }, 1800);
+        openTimers.add(t1);
+        openTimers.add(t2);
+        res.on('close', () => {
+          clearTimeout(t1);
+          clearTimeout(t2);
+          openTimers.delete(t1);
+          openTimers.delete(t2);
+        });
+        return;
+      }
+
+      if (mode === 'unterminated_eof') {
+        res.write(`data: ${makeMsg(1, 'https://example.org/unterminated')}`);
+        res.end();
+      }
+    });
+  });
+
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const port = (server.address() as AddressInfo).port;
+  const cfg = configFrom({ PLATYPUS_PARALLEL_FREE_BASE_URL: `http://127.0.0.1:${port}` });
+
+  try {
+    // 1) \r\r terminates event immediately without waiting for 1800ms EOF or timing out at 600ms
+    mode = 'cr_only_keep_open';
+    const t0 = performance.now();
+    const crRes = await searchService.search(
+      makeRequest(['--provider', 'parallel_free', '--search', 'cr'], cfg, { timeoutMs: 600 }),
+      cfg,
+    );
+    const elapsed = performance.now() - t0;
+    assert.equal(crRes.ok, true);
+    assert.equal(crRes.results[0]?.url, 'https://example.org/cr-only');
+    assert.ok(elapsed < 550, `Expected CR-only SSE to return before timeout, took ${elapsed}ms`);
+    await new Promise((r) => setTimeout(r, 30));
+    assert.equal(observedEarlyClose, true);
+
+    // 2) Split \r + \r across chunks with keep-open stream
+    mode = 'cr_split_keep_open';
+    const t1 = performance.now();
+    const crSplitRes = await searchService.search(
+      makeRequest(['--provider', 'parallel_free', '--search', 'cr-split'], cfg, { timeoutMs: 600 }),
+      cfg,
+    );
+    assert.equal(crSplitRes.ok, true);
+    assert.equal(crSplitRes.results[0]?.url, 'https://example.org/cr-split');
+    assert.ok(performance.now() - t1 < 550);
+
+    // 3) Split CRLF at blank-line boundary doesn't corrupt subsequent matching id:1 event
+    mode = 'crlf_boundary_split';
+    const crlfRes = await searchService.search(
+      makeRequest(['--provider', 'parallel_free', '--search', 'crlf-split'], cfg, {
+        timeoutMs: 600,
+      }),
+      cfg,
+    );
+    assert.equal(crlfRes.ok, true);
+    assert.equal(crlfRes.results[0]?.url, 'https://example.org/right-after-crlf-split');
+
+    // 4) Single unterminated line followed by EOF -> invalid_response
+    mode = 'unterminated_eof';
+    const untermRes = await searchService.search(
+      makeRequest(['--provider', 'parallel_free', '--search', 'unterm'], cfg, { timeoutMs: 600 }),
+      cfg,
+    );
+    assert.equal(untermRes.ok, false);
+    assert.equal(untermRes.failures[0]?.kind, 'invalid_response');
+  } finally {
+    for (const timer of openTimers) clearTimeout(timer);
+    server.close();
+  }
+});
+
+test('Opt1-Fix2 M4: MCP conflict between empty results and explicit tool error fails across all payload orders and in --provider all', async () => {
+  const req = makeRequest(
+    ['--provider', 'parallel_free', '--search', 'mcp-conflict'],
+    configFrom({}),
+  );
+  const secretErr = 'BUSY_CONFLICT_SECRET_42';
+  const errPayload = { type: 'error', error: secretErr, results: [] };
+  const emptyPayload = { results: [] };
+
+  // 1) structuredContent results:[] + content[].text explicit error -> upstream_error
+  const dualConflict = await searchService.search(req, configFrom({}), async () =>
+    jsonResponse({
+      jsonrpc: '2.0',
+      id: 1,
+      result: {
+        structuredContent: emptyPayload,
+        content: [{ type: 'text', text: JSON.stringify(errPayload) }],
+      },
+    }),
+  );
+  assert.equal(dualConflict.ok, false);
+  assert.equal(dualConflict.failures[0]?.kind, 'upstream_error');
+  assert.equal(JSON.stringify(dualConflict).includes(secretErr), false);
+
+  // 2) Reverse dual payload: structuredContent explicit error + content[].text results:[] -> upstream_error
+  const dualReverse = await searchService.search(req, configFrom({}), async () =>
+    jsonResponse({
+      jsonrpc: '2.0',
+      id: 1,
+      result: {
+        structuredContent: errPayload,
+        content: [{ type: 'text', text: JSON.stringify(emptyPayload) }],
+      },
+    }),
+  );
+  assert.equal(dualReverse.ok, false);
+  assert.equal(dualReverse.failures[0]?.kind, 'upstream_error');
+  assert.equal(JSON.stringify(dualReverse).includes(secretErr), false);
+
+  // 3) Two content[].text blocks in both orders -> both upstream_error
+  for (const blocks of [
+    [emptyPayload, errPayload],
+    [errPayload, emptyPayload],
+  ]) {
+    const res = await searchService.search(req, configFrom({}), async () =>
+      jsonResponse({
+        jsonrpc: '2.0',
+        id: 1,
+        result: {
+          content: blocks.map((b) => ({ type: 'text', text: JSON.stringify(b) })),
+        },
+      }),
+    );
+    assert.equal(res.ok, false);
+    assert.equal(res.failures[0]?.kind, 'upstream_error');
+    assert.equal(JSON.stringify(res).includes(secretErr), false);
+  }
+
+  // 4) Text-only path controls: valid empty [] -> ok=true; missing results -> invalid_response
+  const textEmpty = await searchService.search(req, configFrom({}), async () =>
+    jsonResponse({
+      jsonrpc: '2.0',
+      id: 1,
+      result: { content: [{ type: 'text', text: JSON.stringify({ results: [] }) }] },
+    }),
+  );
+  assert.equal(textEmpty.ok, true);
+  assert.equal(textEmpty.results.length, 0);
+
+  const textMissing = await searchService.search(req, configFrom({}), async () =>
+    jsonResponse({
+      jsonrpc: '2.0',
+      id: 1,
+      result: { content: [{ type: 'text', text: JSON.stringify({ status: 'ok' }) }] },
+    }),
+  );
+  assert.equal(textMissing.ok, false);
+  assert.equal(textMissing.failures[0]?.kind, 'invalid_response');
+
+  // 5) --provider all with no keys, Bing & Quark HTTP 503, parallel_free dual conflict -> ok=false (no false success)
+  const allReq = makeRequest(['--provider', 'all', '--search', 'conflict'], configFrom({}));
+  const allRes = await searchService.search(allReq, configFrom({}), async (input) => {
+    const url = String(input);
+    if (url.includes('mcp.parallel.ai')) {
+      return jsonResponse({
+        jsonrpc: '2.0',
+        id: 1,
+        result: {
+          structuredContent: { results: [] },
+          content: [{ type: 'text', text: JSON.stringify(errPayload) }],
+        },
+      });
+    }
+    return new Response('service unavailable', { status: 503 });
+  });
+  assert.equal(allRes.ok, false);
+  assert.deepEqual(allRes.successful_providers, []);
+  assert.equal(allRes.skipped.length, 11);
+  assert.equal(allRes.failures.length, 3);
+  assert.equal(allRes.failures.find((f) => f.provider === 'parallel_free')?.kind, 'upstream_error');
+  assert.equal(JSON.stringify(allRes).includes(secretErr), false);
+});
+
+test('Opt1-Fix2 G2: Quark rejects fractional Unix seconds below 1 (1970-01-01T00:00:01Z lower bound)', async () => {
+  const html = `<html><body>
+    <script type="application/json">{"data":{"initialData":{"titleProps":{"content":"Subsecond 0.5","dest_url":"https://hist.example/half"},"summaryProps":{"content":"s"},"sourceProps":{"time":0.5}}}}</script>
+    <script type="application/json">{"data":{"initialData":{"titleProps":{"content":"Subsecond 0.999","dest_url":"https://hist.example/near1"},"summaryProps":{"content":"s"},"sourceProps":{"time":0.999}}}}</script>
+    <script type="application/json">{"data":{"initialData":{"titleProps":{"content":"Exact 1s","dest_url":"https://hist.example/one"},"summaryProps":{"content":"s"},"sourceProps":{"time":1}}}}</script>
+  </body></html>`;
+
+  const filtered = await searchService.search(
+    makeRequest(
+      ['--provider', 'quark', '--search', 'epoch', '--between', '1970-01-01,1970-01-01'],
+      configFrom({}),
+    ),
+    configFrom({}),
+    async () => new Response(html, { status: 200 }),
+  );
+  assert.equal(filtered.ok, true);
+  assert.equal(filtered.results.length, 1);
+  assert.equal(filtered.results[0]?.url, 'https://hist.example/one');
+  assert.equal(filtered.results[0]?.published_at, '1970-01-01T00:00:01.000Z');
+  assert.equal(filtered.providers.quark?.dropped_by_reason.unknown_date, 2);
+
+  const unfiltered = await searchService.search(
+    makeRequest(['--provider', 'quark', '--search', 'epoch', '--limit', '10'], configFrom({})),
+    configFrom({}),
+    async () => new Response(html, { status: 200 }),
+  );
+  const byUrl = new Map(unfiltered.results.map((r) => [r.url, r.published_at]));
+  assert.equal(byUrl.get('https://hist.example/half'), null);
+  assert.equal(byUrl.get('https://hist.example/near1'), null);
+  assert.equal(byUrl.get('https://hist.example/one'), '1970-01-01T00:00:01.000Z');
+});
+
+test('Opt1-Fix3 M1-1: HTML attribute whitespace around = and unquoted values preserve challenge detection in single and all modes', async () => {
+  const bingReq = makeRequest(['--provider', 'bing_web', '--search', 'test'], configFrom({}));
+  const quarkReq = makeRequest(['--provider', 'quark', '--search', 'test'], configFrom({}));
+  const allReq = makeRequest(['--provider', 'all', '--search', 'test'], configFrom({}));
+
+  const bingCard =
+    '<ol id="b_results"><li class="b_algo"><h2><a href="https://docs.example.org/guide/real">Real</a></h2></li></ol>';
+  const quarkCard =
+    '<script type="application/json">{"data":{"initialData":{"titleProps":{"content":"Real","dest_url":"https://docs.example.cn/real"},"summaryProps":{"content":"Summary"},"sourceProps":{"time":1767225600}}}}</script>';
+
+  // 1) Bing: spaces around '=' and unquoted attributes with empty b_no or real card -> upstream_error
+  for (const html of [
+    '<form action = "/turing/captcha/">Verify you are human</form><li class="b_no">No results</li>',
+    '<form action=/turing/captcha/>Verify you are human</form><li class=b_no>No results</li>',
+    `<form action = "/turing/captcha/">Verify you are human</form>${bingCard}`,
+    `<div class = "cf-turnstile" data-sitekey="test"></div>${bingCard}`,
+    `<div class=cf-turnstile data-sitekey=test></div>${bingCard}`,
+    `<script src = "https://challenges.cloudflare.com/turnstile/v0/api.js"></script>${bingCard}`,
+  ]) {
+    const res = await searchService.search(
+      bingReq,
+      configFrom({}),
+      async () => new Response(html, { status: 200 }),
+    );
+    assert.equal(res.ok, false);
+    assert.equal(res.failures[0]?.kind, 'upstream_error');
+  }
+
+  // 2) Bing under --provider all with spaces around '=' -> ok=false, successful_providers=[]
+  const allBingRes = await searchService.search(allReq, configFrom({}), async (input) => {
+    const url = String(input);
+    if (url.includes('bing.com')) {
+      return new Response(
+        '<form action = "/turing/captcha/">Verify you are human</form><li class="b_no">No results</li>',
+        { status: 200 },
+      );
+    }
+    return new Response('unavailable', { status: 503 });
+  });
+  assert.equal(allBingRes.ok, false);
+  assert.deepEqual(allBingRes.successful_providers, []);
+  assert.equal(allBingRes.failures.find((f) => f.provider === 'bing_web')?.kind, 'upstream_error');
+
+  // 3) Bing control: normal /search?q=captcha form (with whitespace around =) + card -> ok=true, 1 result
+  const bingNormal = await searchService.search(
+    bingReq,
+    configFrom({}),
+    async () =>
+      new Response(
+        `<form id = "sb_form" action = "/search?q=captcha"><input name = q value = captcha></form>
+        <ol id="b_results"><li class = "b_algo"><h2><a href = "https://docs.example.org/captcha-guide">Captcha Guide</a ></h2 ></li ></ol>`,
+        { status: 200 },
+      ),
+  );
+  assert.equal(bingNormal.ok, true);
+  assert.equal(bingNormal.results.length, 1);
+  assert.equal(bingNormal.results[0]?.url, 'https://docs.example.org/captcha-guide');
+
+  // 4) Quark: spaces around '=' and unquoted attributes with empty text or real card -> upstream_error
+  for (const html of [
+    '<div class = "baxia-dialog"></div><div>暂无搜索结果</div>',
+    '<div class=baxia-dialog></div><div>暂无搜索结果</div>',
+    `<div class = "baxia-dialog"></div>${quarkCard}`,
+    `<div class=baxia-dialog></div>${quarkCard}`,
+    `<form action = "/s/_____tmd_____/punish"></form>${quarkCard}`,
+  ]) {
+    const res = await searchService.search(
+      quarkReq,
+      configFrom({}),
+      async () => new Response(html, { status: 200 }),
+    );
+    assert.equal(res.ok, false);
+    assert.equal(res.failures[0]?.kind, 'upstream_error');
+  }
+
+  // 5) Quark under --provider all with spaces around '=' -> ok=false, successful_providers=[]
+  const allQuarkRes = await searchService.search(allReq, configFrom({}), async (input) => {
+    const url = String(input);
+    if (url.includes('quark.sm.cn')) {
+      return new Response('<div class = "baxia-dialog"></div><div>暂无搜索结果</div>', {
+        status: 200,
+      });
+    }
+    return new Response('unavailable', { status: 503 });
+  });
+  assert.equal(allQuarkRes.ok, false);
+  assert.deepEqual(allQuarkRes.successful_providers, []);
+  assert.equal(allQuarkRes.failures.find((f) => f.provider === 'quark')?.kind, 'upstream_error');
+});
+
+test('Opt1-Fix3 M1-2: </script > end tags with whitespace strip Bing templates and preserve Quark punish config detection', async () => {
+  const bingReq = makeRequest(['--provider', 'bing_web', '--search', 'test'], configFrom({}));
+  const quarkReq = makeRequest(['--provider', 'quark', '--search', 'test'], configFrom({}));
+
+  // 1) Bing script template closed with </script > + b_no -> ok=true, 0 results (never votes)
+  for (const closeTag of ['</script >', '</script\t\n>', '</script>']) {
+    const emptyRes = await searchService.search(
+      bingReq,
+      configFrom({}),
+      async () =>
+        new Response(
+          `<script>const tpl=\`<li class="b_algo"><h2><a href="https://docs.example.org/guide/test">Doc</a></h2></li>\`;${closeTag}<li class="b_no">No results</li>`,
+          { status: 200 },
+        ),
+    );
+    assert.equal(emptyRes.ok, true);
+    assert.equal(emptyRes.providers.bing_web?.received, 0);
+    assert.equal(emptyRes.results.length, 0);
+
+    // Without b_no -> invalid_response (never votes on script template)
+    const noEmptyRes = await searchService.search(
+      bingReq,
+      configFrom({}),
+      async () =>
+        new Response(
+          `<script>const tpl=\`<li class="b_algo"><h2><a href="https://docs.example.org/guide/test">Doc</a></h2></li>\`;${closeTag}`,
+          { status: 200 },
+        ),
+    );
+    assert.equal(noEmptyRes.ok, false);
+    assert.equal(noEmptyRes.failures[0]?.kind, 'invalid_response');
+  }
+
+  // 2) Quark: normal JSON card + punish script closed with </script > (both orders) -> upstream_error
+  const normalCard =
+    '<script type = "application/json">{"data":{"initialData":{"titleProps":{"content":"Card","dest_url":"https://docs.example.cn/card"},"summaryProps":{"content":"Summary"},"sourceProps":{"time":1767225600}}}}</script >';
+  for (const closeTag of ['</script >', '</script\n>', '</script>']) {
+    const punishScript = `<script>window._config_={"action":"captcha"};${closeTag}`;
+    for (const html of [`${normalCard}${punishScript}`, `${punishScript}${normalCard}`]) {
+      const res = await searchService.search(
+        quarkReq,
+        configFrom({}),
+        async () => new Response(`<html><body>${html}</body></html>`, { status: 200 }),
+      );
+      assert.equal(res.ok, false);
+      assert.equal(res.failures[0]?.kind, 'upstream_error');
+    }
+  }
+
+  // 3) Quark control: normal JSON card with spaces around = and </script > -> ok=true, 1 result
+  const cardOk = await searchService.search(
+    quarkReq,
+    configFrom({}),
+    async () => new Response(`<html><body>${normalCard}</body></html>`, { status: 200 }),
+  );
+  assert.equal(cardOk.ok, true);
+  assert.equal(cardOk.results.length, 1);
+  assert.equal(cardOk.results[0]?.url, 'https://docs.example.cn/card');
+});
+
+test('Opt1-Fix3 M1-3: Quark distinguishes query echo in non-JSON scripts from real punish configs and redirects', async () => {
+  const eightCards = Array.from({ length: 8 }, (_, idx) => {
+    return `<script type="application/json">{"data":{"initialData":{"titleProps":{"content":"Node.js fetch 教程 ${idx + 1}","dest_url":"https://docs.example.cn/fetch-${idx + 1}"},"summaryProps":{"content":"摘要 ${idx + 1}"},"sourceProps":{"time":1767225600}}}}</script>`;
+  }).join('\n');
+
+  // 1) Controlled query-echo mutations in inline page script (with and without interstitial <title>) retain all 8 cards
+  const echoedQueries = [
+    'rgv587_flag: 是什么',
+    '?x5secdata= 是什么',
+    '_____tmd_____/punish 是什么',
+    'window._config_={"action":"captcha"}',
+    '//quark.sm.cn/s/_____tmd_____/punish?x5secdata=abc',
+  ];
+  for (const qText of echoedQueries) {
+    for (const pageTitle of ['Node.js fetch', '人机验证']) {
+      const html = `<!DOCTYPE html><html><head><title>${pageTitle}</title></head><body>
+        <script>
+          var cleanRe = /['"]/g;
+          window.__PAGE_STATE__ = {
+            query: ${JSON.stringify(qText)},
+            pageUrl: "https://quark.sm.cn/s?q=" + encodeURIComponent(${JSON.stringify(qText)}),
+            searchUrl: "https://quark.sm.cn/s?q=_____tmd_____/punish&from=sm"
+          };
+        </script>
+        ${eightCards}
+      </body></html>`;
+      const res = await searchService.search(
+        makeRequest(['--provider', 'quark', '--search', qText, '--limit', '10'], configFrom({})),
+        configFrom({}),
+        async () => new Response(html, { status: 200 }),
+      );
+      assert.equal(res.ok, true, `query echo "${qText}" (title="${pageTitle}") should not fail`);
+      assert.equal(res.providers.quark?.received, 8);
+      assert.equal(res.results.length, 8);
+    }
+  }
+
+  // 2) Real punish configs, redirect URLs, explicit keys, and comments still fail in both orders with cards
+  const realPunishSnippets = [
+    '<script>window._config_={"action":"captcha"};</script>',
+    '<script>var url="//quark.sm.cn//s/_____tmd_____/punish?x5secdata=abc";</script>',
+    '<script>location.replace("/s/_____tmd_____/punish?x5secdata=xyz");</script>',
+    '<script>var cfg = { rgv587_flag: "sm" };</script>',
+    '<script>/* rgv587_flag:sm */</script>',
+    '<!--rgv587_flag:sm-->',
+  ];
+  for (const snippet of realPunishSnippets) {
+    for (const html of [`${snippet}${eightCards}`, `${eightCards}${snippet}`]) {
+      const res = await searchService.search(
+        makeRequest(['--provider', 'quark', '--search', 'test', '--limit', '10'], configFrom({})),
+        configFrom({}),
+        async () => new Response(`<html><body>${html}</body></html>`, { status: 200 }),
+      );
+      assert.equal(res.ok, false, `real punish snippet "${snippet}" must fail`);
+      assert.equal(res.failures[0]?.kind, 'upstream_error');
+    }
+  }
+});
+
+test('Opt1-Fix3 M3: parallel_free non-standard MIME fallback enforces the same blank-line SSE event boundary as text/event-stream', async () => {
+  const sseLine = 'data: {"jsonrpc":"2.0","id":1,"result":{"structuredContent":{"results":[]}}}';
+  const req = makeRequest(['--provider', 'parallel_free', '--search', 'test'], configFrom({}));
+  const allReq = makeRequest(['--provider', 'all', '--search', 'test'], configFrom({}));
+
+  for (const contentType of ['text/event-stream', 'text/plain']) {
+    // 1) Incomplete events (no LF, single LF, single CRLF, single CR) -> invalid_response
+    for (const suffix of ['', '\n', '\r\n', '\r']) {
+      const res = await searchService.search(
+        req,
+        configFrom({}),
+        async () =>
+          new Response(`${sseLine}${suffix}`, {
+            status: 200,
+            headers: { 'content-type': contentType },
+          }),
+      );
+      assert.equal(
+        res.ok,
+        false,
+        `${contentType} with suffix ${JSON.stringify(suffix)} must reject incomplete SSE event`,
+      );
+      assert.equal(res.failures[0]?.kind, 'invalid_response');
+    }
+
+    // 2) Complete events (double LF, double CRLF, double CR) -> ok=true, 0 results
+    for (const suffix of ['\n\n', '\r\n\r\n', '\r\r']) {
+      const res = await searchService.search(
+        req,
+        configFrom({}),
+        async () =>
+          new Response(`${sseLine}${suffix}`, {
+            status: 200,
+            headers: { 'content-type': contentType },
+          }),
+      );
+      assert.equal(
+        res.ok,
+        true,
+        `${contentType} with suffix ${JSON.stringify(suffix)} should accept complete SSE event`,
+      );
+      assert.equal(res.results.length, 0);
+    }
+  }
+
+  // 3) Under --provider all (no keys, Bing/Quark 503), text/plain with single LF fails with ok=false
+  const allRes = await searchService.search(allReq, configFrom({}), async (input) => {
+    const url = String(input);
+    if (url.includes('mcp.parallel.ai')) {
+      return new Response(`${sseLine}\n`, {
+        status: 200,
+        headers: { 'content-type': 'text/plain' },
+      });
+    }
+    return new Response('unavailable', { status: 503 });
+  });
+  assert.equal(allRes.ok, false);
+  assert.deepEqual(allRes.successful_providers, []);
+  assert.equal(
+    allRes.failures.find((f) => f.provider === 'parallel_free')?.kind,
+    'invalid_response',
+  );
+
+  // 4) Plain JSON body served as text/plain still works
+  const plainJsonRes = await searchService.search(
+    req,
+    configFrom({}),
+    async () =>
+      new Response('{"jsonrpc":"2.0","id":1,"result":{"structuredContent":{"results":[]}}}', {
+        status: 200,
+        headers: { 'content-type': 'text/plain' },
+      }),
+  );
+  assert.equal(plainJsonRes.ok, true);
+  assert.equal(plainJsonRes.results.length, 0);
+});
+
+test('Opt1-Fix4 M1-1: Quark detects parenthesized _config_ and relative location redirects while preserving query echo', async () => {
+  const quarkReq = makeRequest(
+    ['--provider', 'quark', '--search', 'test', '--limit', '10'],
+    configFrom({}),
+  );
+  const allReq = makeRequest(
+    ['--provider', 'all', '--search', 'test', '--limit', '10'],
+    configFrom({}),
+  );
+  const singleCard =
+    '<script type="application/json">{"data":{"initialData":{"titleProps":{"content":"Card","dest_url":"https://docs.example.cn/card"},"summaryProps":{"content":"Summary"},"sourceProps":{"time":1767225600}}}}</script>';
+  const eightCards = Array.from({ length: 8 }, (_, idx) => {
+    return `<script type="application/json">{"data":{"initialData":{"titleProps":{"content":"Result ${idx + 1}","dest_url":"https://docs.example.cn/r-${idx + 1}"},"summaryProps":{"content":"Summary ${idx + 1}"},"sourceProps":{"time":1767225600}}}}</script>`;
+  }).join('\n');
+
+  const equivalentChallenges = [
+    '<script>window._config_={"action":"captcha"};</script >',
+    '<script>window._config_=({"action":"captcha"});</script >',
+    '<script>window._config_=((({"action":"captcha"})));</script>',
+    '<script>(window._config_)=({"action":"punish"});</script>',
+    '<script>window["_config_"]=({"action":"deny"});</script>',
+    '<script>window._config_=Object.freeze({"action":"captcha"});</script>',
+    '<script>location.replace("/s?x5secdata=abc");</script>',
+    '<script>location.replace("?x5secdata=abc");</script>',
+    '<script>window.location.replace("?x5secdata=abc");</script>',
+    '<script>location.assign("?x5secdata=abc");</script>',
+    '<script>location.href="?x5secdata=abc";</script>',
+    '<script>window.location="?x5secdata=abc";</script>',
+    '<script>location.search="?x5secdata=abc";</script>',
+    '<script>location.replace("_____tmd_____/punish");</script>',
+  ];
+
+  // 1) All equivalent challenge scripts fail whether placed before/after 1 card, 8 cards, or empty marker
+  for (const snippet of equivalentChallenges) {
+    for (const html of [
+      `${snippet}${singleCard}`,
+      `${singleCard}${snippet}`,
+      `${snippet}${eightCards}`,
+      `${eightCards}${snippet}`,
+      `${snippet}<div>暂无搜索结果</div>`,
+    ]) {
+      const res = await searchService.search(
+        quarkReq,
+        configFrom({}),
+        async () => new Response(`<html><body>${html}</body></html>`, { status: 200 }),
+      );
+      assert.equal(res.ok, false, `challenge snippet must fail: ${snippet}`);
+      assert.equal(res.failures[0]?.kind, 'upstream_error');
+    }
+  }
+
+  // 2) Under --provider all (only Quark 200, others 503), parenthesized _config_ and relative redirect must fail
+  for (const body of [
+    `<script>window._config_=({"action":"captcha"});</script >${eightCards}`,
+    `${eightCards}<script>window._config_=({"action":"captcha"});</script >`,
+    '<script>window._config_=({"action":"captcha"});</script ><div>暂无搜索结果</div>',
+    `<script>location.replace("?x5secdata=abc");</script>${singleCard}`,
+    '<script>location.replace("?x5secdata=abc");</script><div>暂无搜索结果</div>',
+  ]) {
+    const allRes = await searchService.search(allReq, configFrom({}), async (input) => {
+      if (String(input).includes('quark.sm.cn')) {
+        return new Response(`<html><body>${body}</body></html>`, { status: 200 });
+      }
+      return new Response('unavailable', { status: 503 });
+    });
+    assert.equal(allRes.ok, false);
+    assert.deepEqual(allRes.successful_providers, []);
+    assert.equal(allRes.failures.find((f) => f.provider === 'quark')?.kind, 'upstream_error');
+  }
+
+  // 3) Controls: identical strings inside query fields / non-punish search redirects still return all 8 cards
+  const echoQueries = [
+    'window._config_=({"action":"captcha"})',
+    'location.replace("?x5secdata=abc")',
+    '?x5secdata=abc',
+    '?x5secdata= 是什么',
+  ];
+  for (const qText of echoQueries) {
+    const html = `<!DOCTYPE html><html><head><title>Quark</title></head><body>
+      <script>
+        window.__PAGE_STATE__ = {
+          query: ${JSON.stringify(qText)},
+          pageUrl: "https://quark.sm.cn/s?q=" + encodeURIComponent(${JSON.stringify(qText)}),
+          safeHref: "/s?q=" + encodeURIComponent("?x5secdata=abc")
+        };
+        function goSafe() { location.replace("/s?q=%3Fx5secdata%3Dabc"); }
+      </script>
+      ${eightCards}
+    </body></html>`;
+    const res = await searchService.search(
+      makeRequest(['--provider', 'quark', '--search', qText, '--limit', '10'], configFrom({})),
+      configFrom({}),
+      async () => new Response(html, { status: 200 }),
+    );
+    assert.equal(res.ok, true, `query echo control must succeed: ${qText}`);
+    assert.equal(res.providers.quark?.received, 8);
+    assert.equal(res.results.length, 8);
+  }
+});
+
+test('Opt1-Fix4 M1-2: parse5 active DOM isolates inert <template> and <textarea> content in Bing and Quark', async () => {
+  const bingReq = makeRequest(
+    ['--provider', 'bing_web', '--search', 'test', '--limit', '10'],
+    configFrom({}),
+  );
+  const quarkReq = makeRequest(
+    ['--provider', 'quark', '--search', 'test', '--limit', '10'],
+    configFrom({}),
+  );
+  const allReq = makeRequest(
+    ['--provider', 'all', '--search', 'test', '--limit', '10'],
+    configFrom({}),
+  );
+
+  const bingCard =
+    '<li class="b_algo"><h2><a href="https://docs.example.org/guide/test">Doc</a></h2></li>';
+  const quarkCard =
+    '<script type="application/json">{"data":{"initialData":{"titleProps":{"dest_url":"https://docs.example.cn/card","content":"Card"},"summaryProps":{"content":"Summary"},"sourceProps":{"time":1767225600}}}}</script>';
+
+  // 1) Bing: <template> / <textarea> containing b_algo never votes (empty with b_no, invalid_response alone)
+  for (const tag of ['template', 'textarea'] as const) {
+    const withEmpty = `<${tag}>${bingCard}</${tag}><li class="b_no">No results</li>`;
+    const emptyRes = await searchService.search(
+      bingReq,
+      configFrom({}),
+      async () => new Response(withEmpty, { status: 200 }),
+    );
+    assert.equal(emptyRes.ok, true);
+    assert.equal(emptyRes.providers.bing_web?.received, 0);
+    assert.equal(emptyRes.results.length, 0);
+
+    const allEmptyRes = await searchService.search(allReq, configFrom({}), async (input) => {
+      if (String(input).includes('bing.com')) return new Response(withEmpty, { status: 200 });
+      return new Response('unavailable', { status: 503 });
+    });
+    assert.equal(allEmptyRes.ok, true);
+    assert.deepEqual(allEmptyRes.successful_providers, ['bing_web']);
+    assert.equal(allEmptyRes.providers.bing_web?.received, 0);
+    assert.equal(allEmptyRes.results.length, 0);
+
+    const aloneRes = await searchService.search(
+      bingReq,
+      configFrom({}),
+      async () => new Response(`<${tag}>${bingCard}</${tag}>`, { status: 200 }),
+    );
+    assert.equal(aloneRes.ok, false);
+    assert.equal(aloneRes.failures[0]?.kind, 'invalid_response');
+
+    // Inert empty marker inside <template>/<textarea> does not create false empty success
+    const inertEmptyRes = await searchService.search(
+      bingReq,
+      configFrom({}),
+      async () =>
+        new Response(`<${tag}><li class="b_no">There are no results for x</li></${tag}>`, {
+          status: 200,
+        }),
+    );
+    assert.equal(inertEmptyRes.ok, false);
+    assert.equal(inertEmptyRes.failures[0]?.kind, 'invalid_response');
+
+    // Reverse control: challenge widget inside <template>/<textarea> never poisons real card outside
+    const challengeInInert = `<${tag}><div class="cf-turnstile"></div><form action="/turing/captcha/"></form></${tag}><ol id="b_results">${bingCard}</ol>`;
+    const keepRealRes = await searchService.search(
+      bingReq,
+      configFrom({}),
+      async () => new Response(challengeInInert, { status: 200 }),
+    );
+    assert.equal(keepRealRes.ok, true);
+    assert.equal(keepRealRes.results.length, 1);
+    assert.equal(keepRealRes.results[0]?.url, 'https://docs.example.org/guide/test');
+  }
+
+  // 2) Quark: <template> / <textarea> containing JSON card never votes (empty with empty text, invalid_response alone)
+  for (const tag of ['template', 'textarea'] as const) {
+    const withEmpty = `<${tag}>${quarkCard}</${tag}><div>暂无搜索结果</div>`;
+    const emptyRes = await searchService.search(
+      quarkReq,
+      configFrom({}),
+      async () => new Response(withEmpty, { status: 200 }),
+    );
+    assert.equal(emptyRes.ok, true);
+    assert.equal(emptyRes.providers.quark?.received, 0);
+    assert.equal(emptyRes.results.length, 0);
+
+    const allEmptyRes = await searchService.search(allReq, configFrom({}), async (input) => {
+      if (String(input).includes('quark.sm.cn')) return new Response(withEmpty, { status: 200 });
+      return new Response('unavailable', { status: 503 });
+    });
+    assert.equal(allEmptyRes.ok, true);
+    assert.deepEqual(allEmptyRes.successful_providers, ['quark']);
+    assert.equal(allEmptyRes.providers.quark?.received, 0);
+    assert.equal(allEmptyRes.results.length, 0);
+
+    const aloneRes = await searchService.search(
+      quarkReq,
+      configFrom({}),
+      async () => new Response(`<${tag}>${quarkCard}</${tag}>`, { status: 200 }),
+    );
+    assert.equal(aloneRes.ok, false);
+    assert.equal(aloneRes.failures[0]?.kind, 'invalid_response');
+
+    // Inert empty text inside <template>/<textarea> does not trigger empty success
+    const inertEmptyRes = await searchService.search(
+      quarkReq,
+      configFrom({}),
+      async () => new Response(`<${tag}><div>暂无搜索结果</div></${tag}>`, { status: 200 }),
+    );
+    assert.equal(inertEmptyRes.ok, false);
+    assert.equal(inertEmptyRes.failures[0]?.kind, 'invalid_response');
+
+    // Reverse control: challenge markup/script/comment inside <template>/<textarea> never poisons real card
+    const challengeInInert = `<${tag}><div class="baxia-dialog"></div><script>window._config_={"action":"captcha"};</script><!--rgv587_flag:sm--></${tag}>${quarkCard}`;
+    const keepRealRes = await searchService.search(
+      quarkReq,
+      configFrom({}),
+      async () => new Response(`<html><body>${challengeInInert}</body></html>`, { status: 200 }),
+    );
+    assert.equal(keepRealRes.ok, true);
+    assert.equal(keepRealRes.results.length, 1);
+    assert.equal(keepRealRes.results[0]?.url, 'https://docs.example.cn/card');
+  }
+
+  // 3) Quark textarea.se-input equivalence: raw "<div class=baxia-dialog></div>" and entity-escaped form behave identically
+  const eightCards = Array.from({ length: 8 }, (_, idx) => {
+    return `<script type="application/json">{"data":{"initialData":{"titleProps":{"content":"Card ${idx + 1}","dest_url":"https://docs.example.cn/c-${idx + 1}"},"summaryProps":{"content":"S ${idx + 1}"},"sourceProps":{"time":1767225600}}}}</script>`;
+  }).join('\n');
+  for (const textareaContent of [
+    '<div class=baxia-dialog></div>',
+    '&lt;div class=baxia-dialog&gt;&lt;/div&gt;',
+  ]) {
+    const html = `<html><body><textarea class="se-input">${textareaContent}</textarea>${eightCards}</body></html>`;
+    const res = await searchService.search(
+      quarkReq,
+      configFrom({}),
+      async () => new Response(html, { status: 200 }),
+    );
+    assert.equal(res.ok, true);
+    assert.equal(res.providers.quark?.received, 8);
+    assert.equal(res.results.length, 8);
+  }
+});
+
+test('Opt1-Fix4 M1-3: Bing distinguishes form[action] path and challenge parameter names from query values', async () => {
+  const bingReq = makeRequest(
+    ['--provider', 'bing_web', '--search', '__cf_chl_tk'],
+    configFrom({}),
+  );
+  const allReq = makeRequest(['--provider', 'all', '--search', '__cf_chl_tk'], configFrom({}));
+  const card =
+    '<ol id="b_results"><li class="b_algo"><h2><a href="https://docs.example.org/cf-guide">CF Guide</a></h2></li></ol>';
+  const empty = '<ol id="b_results"><li class="b_no">No results</li></ol>';
+
+  const buildPage = (action: string, tail: string): string =>
+    `<html><body><form id="sb_form" action="${action}"><input name=q value="__cf_chl_tk"></form>${tail}</body></html>`;
+
+  // 1) Normal actions (/search and /search?q=__cf_chl_tk) preserve card (1) and empty (0)
+  for (const safeAction of ['/search', '/search?q=__cf_chl_tk', '/search?q=__cf_chl_tk=demo']) {
+    const withCard = await searchService.search(
+      bingReq,
+      configFrom({}),
+      async () => new Response(buildPage(safeAction, card), { status: 200 }),
+    );
+    assert.equal(withCard.ok, true, `safe action with card should succeed: ${safeAction}`);
+    assert.equal(withCard.results.length, 1);
+
+    const withEmpty = await searchService.search(
+      bingReq,
+      configFrom({}),
+      async () => new Response(buildPage(safeAction, empty), { status: 200 }),
+    );
+    assert.equal(withEmpty.ok, true, `safe action with b_no should succeed: ${safeAction}`);
+    assert.equal(withEmpty.results.length, 0);
+  }
+
+  // 2) Real challenge parameter name or challenge path fails with card, empty, and under --provider all
+  for (const challengeAction of [
+    '/search?__cf_chl_tk=demo',
+    '?__cf_chl_tk=demo',
+    '/search?q=test&__cf_chl_rt_tk=demo',
+    '/turing/captcha/',
+    '/cdn-cgi/challenge-platform/h/b',
+  ]) {
+    for (const tail of [card, empty]) {
+      const singleRes = await searchService.search(
+        bingReq,
+        configFrom({}),
+        async () => new Response(buildPage(challengeAction, tail), { status: 200 }),
+      );
+      assert.equal(singleRes.ok, false, `challenge action must fail: ${challengeAction}`);
+      assert.equal(singleRes.failures[0]?.kind, 'upstream_error');
+    }
+
+    const allRes = await searchService.search(allReq, configFrom({}), async (input) => {
+      if (String(input).includes('bing.com')) {
+        return new Response(buildPage(challengeAction, empty), { status: 200 });
+      }
+      return new Response('unavailable', { status: 503 });
+    });
+    assert.equal(allRes.ok, false);
+    assert.deepEqual(allRes.successful_providers, []);
+    assert.equal(allRes.failures.find((f) => f.provider === 'bing_web')?.kind, 'upstream_error');
+  }
+});
+
+test('Opt1-Fix5 M1-1a: Quark resolves Object.assign/freeze return values, local refs, and final override value', async () => {
+  const quarkReq = makeRequest(
+    ['--provider', 'quark', '--search', 'captcha', '--limit', '10'],
+    configFrom({}),
+  );
+  const allReq = makeRequest(
+    ['--provider', 'all', '--search', 'captcha', '--limit', '10'],
+    configFrom({}),
+  );
+  const singleCard =
+    '<script type="application/json">{"data":{"initialData":{"titleProps":{"content":"Card","dest_url":"https://docs.example.cn/card"},"summaryProps":{"content":"Summary"},"sourceProps":{"time":1767225600}}}}</script>';
+  const eightCards = Array.from({ length: 8 }, (_, idx) => {
+    return `<script type="application/json">{"data":{"initialData":{"titleProps":{"content":"Result ${idx + 1}","dest_url":"https://docs.example.cn/r-${idx + 1}"},"summaryProps":{"content":"Summary ${idx + 1}"},"sourceProps":{"time":1767225600}}}}</script>`;
+  }).join('\n');
+  const emptyMark = '<div>暂无搜索结果</div>';
+
+  // 1) Every equivalent challenge config must fail regardless of coexistence or placement.
+  //    Final `action` is always "captcha" here, so none may be reported as success/empty.
+  const challengeConfigs = [
+    '<script>window._config_={action:"captcha"};</script>',
+    '<script>window._config_={}; Object.assign(window._config_,{action:"captcha"});</script>',
+    '<script>window._config_=Object.assign({},{action:"captcha"});</script>',
+    '<script>window._config_=Object.freeze({action:"captcha"});</script>',
+    '<script>let cfg=Object.freeze({action:"captcha"}); window._config_=cfg;</script>',
+    '<script>const base={}; const cfg=Object.assign(base,{action:"captcha"}); window._config_=cfg;</script>',
+    '<script>window._config_=Object.assign({action:"search"},{action:"captcha"});</script>',
+    '<script>window._config_=Object.seal({action:"punish"});</script>',
+  ];
+
+  for (const snippet of challengeConfigs) {
+    for (const html of [
+      `${snippet}${emptyMark}`,
+      `${emptyMark}${snippet}`,
+      `${snippet}${singleCard}`,
+      `${singleCard}${snippet}`,
+      `${snippet}${eightCards}`,
+      `${eightCards}${snippet}`,
+    ]) {
+      const res = await searchService.search(
+        quarkReq,
+        configFrom({}),
+        async () => new Response(`<html><body>${html}</body></html>`, { status: 200 }),
+      );
+      assert.equal(res.ok, false, `explicit challenge config must fail: ${snippet}`);
+      assert.equal(res.failures[0]?.kind, 'upstream_error');
+      assert.equal(res.providers.quark?.received, 0);
+    }
+  }
+
+  // 2) Under --provider all (only Quark 200, others 503) the same configs fail with empty list.
+  for (const body of [
+    '<script>window._config_=Object.assign({},{action:"captcha"});</script><div>暂无搜索结果</div>',
+    `${eightCards}<script>let cfg=Object.freeze({action:"captcha"}); window._config_=cfg;</script>`,
+  ]) {
+    const allRes = await searchService.search(allReq, configFrom({}), async (input) => {
+      if (String(input).includes('quark.sm.cn')) {
+        return new Response(`<html><body>${body}</body></html>`, { status: 200 });
+      }
+      return new Response('unavailable', { status: 503 });
+    });
+    assert.equal(allRes.ok, false);
+    assert.deepEqual(allRes.successful_providers, []);
+    assert.equal(allRes.failures.find((f) => f.provider === 'quark')?.kind, 'upstream_error');
+  }
+
+  // 3) Control: when the final value overrides to a normal "search" action it must succeed.
+  for (const snippet of [
+    '<script>window._config_=Object.assign({action:"captcha"},{action:"search"});</script>',
+    '<script>window._config_={action:"search"}; window._config_={action:"search"};</script>',
+  ]) {
+    const res = await searchService.search(
+      quarkReq,
+      configFrom({}),
+      async () =>
+        new Response(`<html><body>${snippet}${eightCards}</body></html>`, { status: 200 }),
+    );
+    assert.equal(res.ok, true, `final action=search must succeed: ${snippet}`);
+    assert.equal(res.providers.quark?.received, 8);
+  }
+});
+
+test('Opt1-Fix5 M1-1b: Quark resolves bindings by lexical scope and never merges unrelated blocks', async () => {
+  const quarkReq = makeRequest(
+    ['--provider', 'quark', '--search', 'captcha', '--limit', '10'],
+    configFrom({}),
+  );
+  const singleCard =
+    '<script type="application/json">{"data":{"initialData":{"titleProps":{"content":"Card","dest_url":"https://docs.example.cn/card"},"summaryProps":{"content":"Summary"},"sourceProps":{"time":1767225600}}}}</script>';
+  const eightCards = Array.from({ length: 8 }, (_, idx) => {
+    return `<script type="application/json">{"data":{"initialData":{"titleProps":{"content":"Result ${idx + 1}","dest_url":"https://docs.example.cn/r-${idx + 1}"},"summaryProps":{"content":"Summary ${idx + 1}"},"sourceProps":{"time":1767225600}}}}</script>`;
+  }).join('\n');
+  const emptyMark = '<div>暂无搜索结果</div>';
+
+  // The second block's action resolves to "search"; the query value "captcha" in the
+  // first block must never leak into the config decision, whether or not names collide.
+  const isolatedConfigs = [
+    '{ const q="captcha"; window.state={query:q} }\n{ const q="search"; window._config_={action:q} }',
+    '{ const q="captcha"; window.state={query:q} }\n{ const a="search"; window._config_={action:a} }',
+    '(()=>{ const t="captcha"; window.state={query:t}; })(); (()=>{ const t="search"; window._config_={action:t}; })();',
+    '(()=>{ const t="captcha"; window.state={query:t}; })(); (()=>{ const a="search"; window._config_={action:a}; })();',
+  ];
+
+  for (const script of isolatedConfigs) {
+    for (const html of [
+      `<script>${script}</script>${emptyMark}`,
+      `<script>${script}</script>${singleCard}`,
+      `<script>${script}</script>${eightCards}`,
+    ]) {
+      const res = await searchService.search(
+        quarkReq,
+        configFrom({}),
+        async () => new Response(`<html><body>${html}</body></html>`, { status: 200 }),
+      );
+      assert.equal(res.ok, true, `isolated search config must succeed: ${script}`);
+    }
+  }
+
+  const emptyRes = await searchService.search(
+    quarkReq,
+    configFrom({}),
+    async () =>
+      new Response(`<html><body><script>${isolatedConfigs[0]}</script>${emptyMark}</body></html>`, {
+        status: 200,
+      }),
+  );
+  assert.equal(emptyRes.ok, true);
+  assert.equal(emptyRes.results.length, 0);
+
+  const eightRes = await searchService.search(
+    quarkReq,
+    configFrom({}),
+    async () =>
+      new Response(
+        `<html><body><script>${isolatedConfigs[2]}</script>${eightCards}</body></html>`,
+        {
+          status: 200,
+        },
+      ),
+  );
+  assert.equal(eightRes.ok, true);
+  assert.equal(eightRes.providers.quark?.received, 8);
+  assert.equal(eightRes.results.length, 8);
+
+  // Positive control: within the same scope the config genuinely references "captcha" -> fail.
+  for (const script of [
+    '{ const q="captcha"; window._config_={action:q} }',
+    '{ const q="captcha"; window.state={query:q}; window._config_={action:q} }',
+    '{ let action="captcha"; window._config_={action}; }',
+  ]) {
+    for (const html of [
+      `<script>${script}</script>${emptyMark}`,
+      `<script>${script}</script>${eightCards}`,
+    ]) {
+      const res = await searchService.search(
+        quarkReq,
+        configFrom({}),
+        async () => new Response(`<html><body>${html}</body></html>`, { status: 200 }),
+      );
+      assert.equal(res.ok, false, `same-scope captcha config must fail: ${script}`);
+      assert.equal(res.failures[0]?.kind, 'upstream_error');
+    }
+  }
+});
+
+test('Opt1-Fix5 M1-1c: Quark treats query-field data expressions as echo, not as redirects', async () => {
+  const punishUrl = '//quark.sm.cn/s/_____tmd_____/punish?x5secdata=abc';
+  const quoted = JSON.stringify(punishUrl);
+  const quarkReq = makeRequest(
+    ['--provider', 'quark', '--search', punishUrl, '--limit', '10'],
+    configFrom({}),
+  );
+  const eightCards = Array.from({ length: 8 }, (_, idx) => {
+    return `<script type="application/json">{"data":{"initialData":{"titleProps":{"content":"Result ${idx + 1}","dest_url":"https://docs.example.cn/r-${idx + 1}"},"summaryProps":{"content":"Summary ${idx + 1}"},"sourceProps":{"time":1767225600}}}}</script>`;
+  }).join('\n');
+  const emptyMark = '<div>暂无搜索结果</div>';
+
+  // Same query string expressed as data: direct literal, .trim(), String(), || "" alternatives.
+  const queryExpressions = [
+    `query: ${quoted}`,
+    `query: ${quoted}.trim()`,
+    `query: String(${quoted})`,
+    `query: ${quoted} || ""`,
+    `query: (" " + ${quoted} + " ").trim()`,
+  ];
+
+  for (const expr of queryExpressions) {
+    for (const [label, tail] of [
+      ['empty', emptyMark],
+      ['eight', eightCards],
+    ] as const) {
+      const res = await searchService.search(
+        quarkReq,
+        configFrom({}),
+        async () =>
+          new Response(`<html><body><script>window.state={${expr}}</script>${tail}</body></html>`, {
+            status: 200,
+          }),
+      );
+      assert.equal(res.ok, true, `query echo expression must succeed (${label}): ${expr}`);
+      if (label === 'empty') assert.equal(res.results.length, 0);
+      else assert.equal(res.providers.quark?.received, 8);
+    }
+  }
+
+  // Control: the same URL used as an explicit navigation call still fails.
+  for (const snippet of [
+    '<script>location.replace("//quark.sm.cn/s/_____tmd_____/punish?x5secdata=abc");</script>',
+    `<script>location.href=${quoted};</script>`,
+    '<script>var url="//quark.sm.cn//s/_____tmd_____/punish?x5secdata=abc";</script>',
+  ]) {
+    const res = await searchService.search(
+      quarkReq,
+      configFrom({}),
+      async () =>
+        new Response(`<html><body>${snippet}${eightCards}</body></html>`, { status: 200 }),
+    );
+    assert.equal(res.ok, false, `explicit redirect must still fail: ${snippet}`);
+    assert.equal(res.failures[0]?.kind, 'upstream_error');
+  }
+});
+
+test('Opt1-Fix5 M1-4: Bing plain-text empty SERP excludes the echoed search term from challenge matching', async () => {
+  const allReq = makeRequest(['--provider', 'all', '--search', 'test', '--limit', '10']);
+  const queries = [
+    'typescript',
+    'verify you are human',
+    'are you a robot',
+    'please solve the challenge',
+  ];
+
+  const buildEmpty = (tag: 'div' | 'p' | 'h1', cls: string, term: string): string =>
+    `<html><body><${tag} class="${cls}"><h1>There are no results for <strong>${term}</strong></h1></${tag}></body></html>`;
+
+  // 1) Explicit empty sentence echoing a challenge-like term -> ok=true, 0 results (single + all).
+  for (const term of queries) {
+    for (const [tag, cls] of [
+      ['div', 'empty'],
+      ['p', 'b_empty'],
+      ['h1', ''],
+    ] as const) {
+      const req = makeRequest(['--provider', 'bing_web', '--search', term, '--limit', '10']);
+      const res = await searchService.search(
+        req,
+        configFrom({}),
+        async () => new Response(buildEmpty(tag, cls, term), { status: 200 }),
+      );
+      assert.equal(res.ok, true, `echoed empty term must succeed: ${term}`);
+      assert.equal(res.providers.bing_web?.received, 0);
+      assert.equal(res.results.length, 0);
+    }
+  }
+
+  // 2) Same under --provider all (only Bing 200) -> Bing succeeds with 0 results.
+  const allRes = await searchService.search(allReq, configFrom({}), async (input) => {
+    if (String(input).includes('bing.com')) {
+      return new Response(buildEmpty('div', 'empty', 'verify you are human'), { status: 200 });
+    }
+    return new Response('unavailable', { status: 503 });
+  });
+  assert.equal(allRes.ok, true);
+  assert.deepEqual(allRes.successful_providers, ['bing_web']);
+  assert.equal(allRes.providers.bing_web?.received, 0);
+
+  // 3) Generic empty sentence still succeeds.
+  for (const html of [
+    '<div class="empty"><h1>There are no results for your search</h1></div>',
+    '<li class="b_no">There are no results for verify you are human</li>',
+    '<p>There are no results for <strong>verify you are human</strong></p>',
+  ]) {
+    const res = await searchService.search(
+      makeRequest(['--provider', 'bing_web', '--search', 'verify you are human', '--limit', '10']),
+      configFrom({}),
+      async () => new Response(`<html><body>${html}</body></html>`, { status: 200 }),
+    );
+    assert.equal(res.ok, true, `generic empty must succeed: ${html}`);
+    assert.equal(res.results.length, 0);
+  }
+
+  // 4) Real challenge components still win over the empty sentence.
+  for (const widget of [
+    '<div class="cf-turnstile" data-sitekey="0x4AAAA"></div>',
+    '<form action="/turing/captcha/"></form>',
+    '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>',
+  ]) {
+    const html = `<html><body><div class="empty"><h1>There are no results for <strong>typescript</strong></h1></div>${widget}</body></html>`;
+    const res = await searchService.search(
+      makeRequest(['--provider', 'bing_web', '--search', 'typescript', '--limit', '10']),
+      configFrom({}),
+      async () => new Response(html, { status: 200 }),
+    );
+    assert.equal(res.ok, false, `real challenge must still fail: ${widget}`);
+    assert.equal(res.failures[0]?.kind, 'upstream_error');
+  }
+
+  // 5) A challenge hint that is NOT the echoed term still fails.
+  for (const html of [
+    '<div class="empty"><h1>There are no results for node</h1><p>Please solve the challenge</p></div>',
+    '<div class="empty"><h1>There are no results for node</h1></div><p>verify you are human</p>',
+  ]) {
+    const res = await searchService.search(
+      makeRequest(['--provider', 'bing_web', '--search', 'node', '--limit', '10']),
+      configFrom({}),
+      async () => new Response(`<html><body>${html}</body></html>`, { status: 200 }),
+    );
+    assert.equal(res.ok, false, `independent challenge hint must fail: ${html}`);
+    assert.equal(res.failures[0]?.kind, 'upstream_error');
+  }
+});
+
+test('Opt1-Fix6 M1-1: Bing scopes empty-sentence echo stripping to its own inline run and preserves outer challenges and header <strong>', async () => {
+  // 1) Outer wrapper div with independent <strong> challenge text + empty sentence must fail (single + all).
+  const leakCases = [
+    {
+      query: 'test',
+      html: '<div id="page"><p><strong>Please solve the challenge</strong></p><div class="empty"><h1>There are no results for your search</h1></div></div>',
+    },
+    {
+      query: 'typescript',
+      html: '<div id="page"><p><strong>verify you are human</strong></p><div class="empty"><h1>There are no results for <strong>typescript</strong></h1></div></div>',
+    },
+    {
+      query: 'verify you are human',
+      html: '<div id="page"><div class="empty"><h1>There are no results for <strong>verify you are human</strong></h1><p><strong>Please solve the challenge</strong></p></div></div>',
+    },
+  ];
+
+  for (const { query, html } of leakCases) {
+    const singleRes = await searchService.search(
+      makeRequest(['--provider', 'bing_web', '--search', query, '--limit', '10'], configFrom({})),
+      configFrom({}),
+      async () => new Response(`<html><body>${html}</body></html>`, { status: 200 }),
+    );
+    assert.equal(singleRes.ok, false, `outer challenge must fail in single mode: ${html}`);
+    assert.equal(singleRes.failures[0]?.kind, 'upstream_error');
+
+    const allRes = await searchService.search(
+      makeRequest(['--provider', 'all', '--search', query, '--limit', '10'], configFrom({})),
+      configFrom({}),
+      async (input) => {
+        if (String(input).includes('bing.com')) {
+          return new Response(`<html><body>${html}</body></html>`, { status: 200 });
+        }
+        return new Response('unavailable', { status: 503 });
+      },
+    );
+    assert.equal(allRes.ok, false, `outer challenge must fail in all mode: ${html}`);
+    assert.deepEqual(allRes.successful_providers, []);
+    assert.equal(allRes.failures.find((f) => f.provider === 'bing_web')?.kind, 'upstream_error');
+  }
+
+  // 2) Header <strong>, plain-text echo, <span> echo, and <main> wrapper must succeed as 0-result empty SERP.
+  const emptyCases = [
+    '<div id="b_content"><div id="b_header"><strong>Bing</strong></div><div class="empty"><h1>There are no results for <strong>verify you are human</strong></h1></div></div>',
+    '<div class="empty"><h1>There are no results for verify you are human</h1></div>',
+    '<div class="empty"><h1>There are no results for <span>verify you are human</span></h1></div>',
+    '<main><h1>There are no results for <strong>verify you are human</strong></h1></main>',
+  ];
+
+  for (const html of emptyCases) {
+    const singleRes = await searchService.search(
+      makeRequest(
+        ['--provider', 'bing_web', '--search', 'verify you are human', '--limit', '10'],
+        configFrom({}),
+      ),
+      configFrom({}),
+      async () => new Response(`<html><body>${html}</body></html>`, { status: 200 }),
+    );
+    assert.equal(singleRes.ok, true, `echoed empty SERP must succeed in single mode: ${html}`);
+    assert.equal(singleRes.providers.bing_web?.received, 0);
+    assert.equal(singleRes.results.length, 0);
+
+    const allRes = await searchService.search(
+      makeRequest(
+        ['--provider', 'all', '--search', 'verify you are human', '--limit', '10'],
+        configFrom({}),
+      ),
+      configFrom({}),
+      async (input) => {
+        if (String(input).includes('bing.com')) {
+          return new Response(`<html><body>${html}</body></html>`, { status: 200 });
+        }
+        return new Response('unavailable', { status: 503 });
+      },
+    );
+    assert.equal(allRes.ok, true, `echoed empty SERP must succeed in all mode: ${html}`);
+    assert.deepEqual(allRes.successful_providers, ['bing_web']);
+    assert.equal(allRes.providers.bing_web?.received, 0);
+  }
+});
+
+test('Opt1-Fix6 M1-2: Quark keeps .trim()/String()/.replace() transparent and never exempts non-query punish URLs', async () => {
+  const quarkReq = makeRequest(
+    ['--provider', 'quark', '--search', 'test', '--limit', '10'],
+    configFrom({}),
+  );
+  const allReq = makeRequest(
+    ['--provider', 'all', '--search', 'test', '--limit', '10'],
+    configFrom({}),
+  );
+  const singleCard =
+    '<script type="application/json">{"data":{"initialData":{"titleProps":{"content":"Card","dest_url":"https://docs.example.cn/card"},"summaryProps":{"content":"Summary"},"sourceProps":{"time":1767225600}}}}</script>';
+
+  const punishScripts = [
+    'const nextUrl="//quark.sm.cn/s/_____tmd_____/punish?x5secdata=abc";',
+    'const nextUrl="//quark.sm.cn/s/_____tmd_____/punish?x5secdata=abc".trim();',
+    'const nextUrl=String("//quark.sm.cn/s/_____tmd_____/punish?x5secdata=abc");',
+    'window.open("//quark.sm.cn/s/_____tmd_____/punish?x5secdata=abc".trim());',
+    'router.replace("//quark.sm.cn/s/_____tmd_____/punish?x5secdata=abc");',
+    'const nextUrl="//quark.sm.cn/s/_____tmd_____/punish?x5secdata=abc".replace("a","b");',
+  ];
+
+  for (const script of punishScripts) {
+    const html = `<html><body><script>${script}</script>${singleCard}</body></html>`;
+    const singleRes = await searchService.search(
+      quarkReq,
+      configFrom({}),
+      async () => new Response(html, { status: 200 }),
+    );
+    assert.equal(singleRes.ok, false, `non-query punish URL must fail in single mode: ${script}`);
+    assert.equal(singleRes.failures[0]?.kind, 'upstream_error');
+
+    const allRes = await searchService.search(allReq, configFrom({}), async (input) => {
+      if (String(input).includes('quark.sm.cn')) {
+        return new Response(html, { status: 200 });
+      }
+      return new Response('unavailable', { status: 503 });
+    });
+    assert.equal(allRes.ok, false, `non-query punish URL must fail in all mode: ${script}`);
+    assert.deepEqual(allRes.successful_providers, []);
+    assert.equal(allRes.failures.find((f) => f.provider === 'quark')?.kind, 'upstream_error');
+  }
+
+  // Control: query-field assignment wrapped in .trim()/String()/.replace() still succeeds.
+  for (const script of [
+    'window.state={query:"//quark.sm.cn/s/_____tmd_____/punish?x5secdata=abc".trim()};',
+    'window.state={query:String("//quark.sm.cn/s/_____tmd_____/punish?x5secdata=abc")};',
+    'window.state={query:"//quark.sm.cn/s/_____tmd_____/punish?x5secdata=abc".replace("a","b")};',
+  ]) {
+    const res = await searchService.search(
+      quarkReq,
+      configFrom({}),
+      async () =>
+        new Response(`<html><body><script>${script}</script>${singleCard}</body></html>`, {
+          status: 200,
+        }),
+    );
+    assert.equal(res.ok, true, `query-field wrapper must still succeed: ${script}`);
+    assert.equal(res.results.length, 1);
+  }
+});
+
+test('Opt1-Fix6 M1-3: Quark handles parameter shadowing, sequential reassignment, self-wrapping, and local Object.assign', async () => {
+  const quarkReq = makeRequest(
+    ['--provider', 'quark', '--search', 'captcha', '--limit', '10'],
+    configFrom({}),
+  );
+  const allReq = makeRequest(
+    ['--provider', 'all', '--search', 'captcha', '--limit', '10'],
+    configFrom({}),
+  );
+  const singleCard =
+    '<script type="application/json">{"data":{"initialData":{"titleProps":{"content":"Card","dest_url":"https://docs.example.cn/card"},"summaryProps":{"content":"Summary"},"sourceProps":{"time":1767225600}}}}</script>';
+
+  const safeScripts = [
+    'const q="captcha"; ((q)=>{ window._config_={action:q}; })("search");',
+    'const q="captcha"; (({q})=>{ window._config_={action:q}; })({q:"search"});',
+    'const q="captcha"; ((q="search")=>{ window._config_={action:q}; })();',
+    'const q="captcha"; try { throw new Error("x"); } catch (q) { window._config_={action:q}; }',
+    'let act="search"; window._config_={action:act}; act="captcha"; window.state={query:act};',
+    'const cfg={action:"captcha"}; Object.assign(cfg,{action:"search"}); window._config_=cfg;',
+  ];
+
+  for (const script of safeScripts) {
+    const html = `<html><body><script>${script}</script>${singleCard}</body></html>`;
+    const singleRes = await searchService.search(
+      quarkReq,
+      configFrom({}),
+      async () => new Response(html, { status: 200 }),
+    );
+    assert.equal(singleRes.ok, true, `safe scoped script must succeed in single mode: ${script}`);
+    assert.equal(singleRes.results.length, 1);
+
+    const allRes = await searchService.search(allReq, configFrom({}), async (input) => {
+      if (String(input).includes('quark.sm.cn')) {
+        return new Response(html, { status: 200 });
+      }
+      return new Response('unavailable', { status: 503 });
+    });
+    assert.equal(allRes.ok, true, `safe scoped script must succeed in all mode: ${script}`);
+    assert.deepEqual(allRes.successful_providers, ['quark']);
+    assert.equal(allRes.results.length, 1);
+  }
+
+  const punishScripts = [
+    'let act="captcha"; window._config_={action:act}; act="search";',
+    'let cfg={action:"captcha"}; cfg=Object.freeze(cfg); window._config_=cfg;',
+    'const cfg={}; Object.assign(cfg,{action:"captcha"}); window._config_=cfg;',
+    'let act="search"; { act="captcha"; } window._config_={action:act};',
+  ];
+
+  for (const script of punishScripts) {
+    const html = `<html><body><script>${script}</script>${singleCard}</body></html>`;
+    const singleRes = await searchService.search(
+      quarkReq,
+      configFrom({}),
+      async () => new Response(html, { status: 200 }),
+    );
+    assert.equal(singleRes.ok, false, `punish script must fail in single mode: ${script}`);
+    assert.equal(singleRes.failures[0]?.kind, 'upstream_error');
+
+    const allRes = await searchService.search(allReq, configFrom({}), async (input) => {
+      if (String(input).includes('quark.sm.cn')) {
+        return new Response(html, { status: 200 });
+      }
+      return new Response('unavailable', { status: 503 });
+    });
+    assert.equal(allRes.ok, false, `punish script must fail in all mode: ${script}`);
+    assert.deepEqual(allRes.successful_providers, []);
+    assert.equal(allRes.failures.find((f) => f.provider === 'quark')?.kind, 'upstream_error');
+  }
+});
+
+test('Opt1-Fix6 M1-4: Quark aligns Object.assign(_config_, ...) with return-value merging and evaluates conditional/logical branches as candidate sets', async () => {
+  const quarkReq = makeRequest(
+    ['--provider', 'quark', '--search', 'captcha', '--limit', '10'],
+    configFrom({}),
+  );
+  const allReq = makeRequest(
+    ['--provider', 'all', '--search', 'captcha', '--limit', '10'],
+    configFrom({}),
+  );
+  const singleCard =
+    '<script type="application/json">{"data":{"initialData":{"titleProps":{"content":"Card","dest_url":"https://docs.example.cn/card"},"summaryProps":{"content":"Summary"},"sourceProps":{"time":1767225600}}}}</script>';
+
+  // 1) Object.assign(window._config_, {action:"captcha"}, {action:"search"}) matches return-value assignment -> ok=true.
+  for (const script of [
+    'window._config_={}; Object.assign(window._config_,{action:"captcha"},{action:"search"});',
+    'window._config_=Object.assign({},{action:"captcha"},{action:"search"});',
+    'window._config_=flag ? {action:"search"} : {action:"normal"};',
+  ]) {
+    const html = `<html><body><script>${script}</script>${singleCard}</body></html>`;
+    const singleRes = await searchService.search(
+      quarkReq,
+      configFrom({}),
+      async () => new Response(html, { status: 200 }),
+    );
+    assert.equal(singleRes.ok, true, `safe merged/branch config must succeed: ${script}`);
+    assert.equal(singleRes.results.length, 1);
+
+    const allRes = await searchService.search(allReq, configFrom({}), async (input) => {
+      if (String(input).includes('quark.sm.cn')) {
+        return new Response(html, { status: 200 });
+      }
+      return new Response('unavailable', { status: 503 });
+    });
+    assert.equal(allRes.ok, true, `safe merged/branch config must succeed in all mode: ${script}`);
+    assert.deepEqual(allRes.successful_providers, ['quark']);
+  }
+
+  // 2) Final captcha override and any punish conditional/logical branch fail regardless of branch order.
+  const punishScripts = [
+    'window._config_={}; Object.assign(window._config_,{action:"search"},{action:"captcha"});',
+    'window._config_=flag ? {action:"captcha"} : {action:"search"};',
+    'window._config_=flag ? {action:"search"} : {action:"captcha"};',
+    'window._config_={action:"captcha"} || {action:"search"};',
+    'window._config_=maybeCfg || {action:"captcha"};',
+  ];
+
+  for (const script of punishScripts) {
+    const html = `<html><body><script>${script}</script>${singleCard}</body></html>`;
+    const singleRes = await searchService.search(
+      quarkReq,
+      configFrom({}),
+      async () => new Response(html, { status: 200 }),
+    );
+    assert.equal(singleRes.ok, false, `punish merged/branch config must fail: ${script}`);
+    assert.equal(singleRes.failures[0]?.kind, 'upstream_error');
+
+    const allRes = await searchService.search(allReq, configFrom({}), async (input) => {
+      if (String(input).includes('quark.sm.cn')) {
+        return new Response(html, { status: 200 });
+      }
+      return new Response('unavailable', { status: 503 });
+    });
+    assert.equal(allRes.ok, false, `punish merged/branch config must fail in all mode: ${script}`);
+    assert.deepEqual(allRes.successful_providers, []);
+    assert.equal(allRes.failures.find((f) => f.provider === 'quark')?.kind, 'upstream_error');
   }
 });

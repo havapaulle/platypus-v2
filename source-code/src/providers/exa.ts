@@ -124,12 +124,15 @@ export interface ExaParams extends JsonObject {
 export const exaDescriptor: WebProviderDescriptor<'exa', ExaExtra, ExaParams> = {
   name: 'exa',
   kind: 'web',
-  listOrder: 4,
+  tier: 'A',
+  listOrder: 0,
   fusionOrder: 0,
   requiredConfig: ['PLATYPUS_EXA_API_KEY'],
   options: OPTIONS,
   protectedPaths: PROTECTED_PATHS,
   summary: 'Exa Web Search (POST /search)',
+  platypusProviderDescription:
+    'A 档需 Key 高质量主力（默认 RRF 1.5，付费/需 PLATYPUS_EXA_API_KEY）。优势：语义与关键词混合检索精准，技术文档、报错排错、学术论文与长尾召回强，默认返回高信息密度 Markdown highlights，原生支持双边闭区间日期与单域下推。劣势：多域排除仅本地后筛，单家开启 deep/全文/摘要选项费用显著上升。',
   web: {
     capabilities: {
       coefficient: 1.5,

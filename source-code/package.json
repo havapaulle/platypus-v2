@@ -16,9 +16,11 @@
   "devDependencies": {
     "@biomejs/biome": "1.9.4",
     "@types/node": "24.12.4",
-    "entities": "7.0.0",
+    "acorn": "^8.19.2",
+    "entities": "^9.0.0",
     "esbuild": "0.28.2",
     "marked": "18.4.4",
+    "parse5": "^8.1.1",
     "tldts": "7.6.10",
     "typescript": "5.9.3"
   }

@@ -30,6 +30,7 @@ export function sanitizeSecretText(raw: string, secrets: readonly string[] = [])
   // 先执行结构化凭据/敏感字段脱敏（含内嵌 JSON 转义引号层），再替换已知配置值，
   // 避免短配置值先破坏字段名识别；替换已知配置值时保护已生成的 [REDACTED] / [REDACTED_KEY] 占位符。
   const structurallyRedacted = raw
+    .replace(/\b([a-z][a-z0-9+.-]*:\/\/)[^\s"'<>/?#@]+@/giu, '$1[REDACTED]@')
     .replace(/\b(?:Bearer|Basic)\s+[^\s"',;}\]\\]+/giu, (match) => {
       const scheme = match.split(/\s+/u)[0] ?? 'Bearer';
       return `${scheme} [REDACTED]`;

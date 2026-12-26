@@ -59,12 +59,15 @@ export const parallelDescriptor: WebProviderDescriptor<'parallel', ParallelExtra
   {
     name: 'parallel',
     kind: 'web',
-    listOrder: 7,
+    tier: 'A',
+    listOrder: 4,
     fusionOrder: 4,
     requiredConfig: ['PLATYPUS_PARALLEL_API_KEY'],
     options: OPTIONS,
     protectedPaths: PROTECTED_PATHS,
     summary: 'Parallel Search v1 (POST /v1/search)',
+    platypusProviderDescription:
+      'A 档需 Key 高质量主力（默认 RRF 1.5，付费/需 PLATYPUS_PARALLEL_API_KEY）。优势：中英文质量与长摘录均处第一梯队，原生支持多域包含/排除、站点路径前缀及日期下界（上界本地复核），速率上限远高于免 Key 版 parallel_free。劣势：默认锁定 fast 档控费，升级 basic/advanced 或超额按量扣费较高。',
     web: {
       capabilities: {
         coefficient: 1.5,

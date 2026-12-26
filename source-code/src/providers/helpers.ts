@@ -1,8 +1,15 @@
+import { type DefaultTreeAdapterTypes, parse, parseFragment } from 'parse5';
 import type { GetConfig } from '../config.js';
-import { ResponseError } from '../search/types.js';
+import { type ProviderTier, ResponseError } from '../search/types.js';
 import { safeRequestId } from './safe-http.js';
 
 export type Row = Readonly<Record<string, unknown>>;
+
+export const TIER_LABELS: Readonly<Record<ProviderTier, string>> = {
+  A: '需 Key 高质量',
+  B: '需 Key 高性价比',
+  C: '免费兜底免 Key',
+};
 
 export function asRecord(value: unknown): Row {
   return value && typeof value === 'object' && !Array.isArray(value) ? (value as Row) : {};
@@ -41,6 +48,9 @@ export function endpointUrl(
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
     throw new Error('上游服务根地址必须使用 http 或 https');
   }
+  if (parsed.username || parsed.password) {
+    throw new Error('上游服务根地址不允许包含内联凭据');
+  }
   return parsed.toString();
 }
 
@@ -70,4 +80,224 @@ export function extractResultsArray(
     });
   }
   return root.results;
+}
+
+export const HTML_NAMESPACE = 'http://www.w3.org/1999/xhtml';
+
+export type HtmlDocument = DefaultTreeAdapterTypes.Document;
+export type HtmlDocumentFragment = DefaultTreeAdapterTypes.DocumentFragment;
+export type HtmlElement = DefaultTreeAdapterTypes.Element;
+export type HtmlComment = DefaultTreeAdapterTypes.CommentNode;
+export type HtmlText = DefaultTreeAdapterTypes.TextNode;
+export type HtmlNode = DefaultTreeAdapterTypes.Node;
+export type HtmlParentNode = DefaultTreeAdapterTypes.ParentNode;
+
+const INLINE_TAG_NAMES = new Set([
+  'a',
+  'abbr',
+  'b',
+  'bdi',
+  'bdo',
+  'cite',
+  'code',
+  'data',
+  'del',
+  'dfn',
+  'em',
+  'font',
+  'i',
+  'ins',
+  'kbd',
+  'mark',
+  'q',
+  's',
+  'samp',
+  'small',
+  'span',
+  'strong',
+  'sub',
+  'sup',
+  'time',
+  'u',
+  'var',
+  'wbr',
+]);
+
+// Non-visible / inert / rawtext / RCDATA / form-input containers excluded from visible SERP copy.
+const NON_VISIBLE_HTML_TAGS = new Set([
+  'iframe',
+  'noembed',
+  'noframes',
+  'noscript',
+  'script',
+  'style',
+  'template',
+  'textarea',
+  'title',
+  'xmp',
+]);
+
+export function parseHtmlDocument(html: string): HtmlDocument {
+  return parse(html);
+}
+
+export function isHtmlElement(node: HtmlNode): node is HtmlElement {
+  return 'tagName' in node && node.namespaceURI === HTML_NAMESPACE;
+}
+
+export function isCommentNode(node: HtmlNode): node is HtmlComment {
+  return node.nodeName === '#comment';
+}
+
+export function isTextNode(node: HtmlNode): node is HtmlText {
+  return node.nodeName === '#text';
+}
+
+export function getElementAttr(el: HtmlElement, name: string): string | undefined {
+  const target = name.toLowerCase();
+  for (const attr of el.attrs) {
+    if (attr.name === target) return attr.value;
+  }
+  return undefined;
+}
+
+export function getElementTokens(el: HtmlElement, name: string): string[] {
+  const value = getElementAttr(el, name);
+  if (!value) return [];
+  return value
+    .trim()
+    .split(/[\t\n\f\r ]+/u)
+    .filter(Boolean)
+    .map((token) => token.toLowerCase());
+}
+
+export function hasElementClass(el: HtmlElement, expected: string): boolean {
+  const target = expected.toLowerCase();
+  return getElementTokens(el, 'class').includes(target);
+}
+
+export function getElementRawText(el: HtmlElement): string {
+  const parts: string[] = [];
+  for (const child of el.childNodes) {
+    if (isTextNode(child)) {
+      parts.push(child.value);
+    }
+  }
+  return parts.join('');
+}
+
+/**
+ * Depth-first traversal of active HTML elements and comments.
+ * Strictly ignores inert <template> content (template.content) and foreign namespaces (<svg>/<math>).
+ * Per WHATWG HTML5 parsing, <textarea>, <script>, <style>, <noscript>, <iframe>, <title>, <xmp>
+ * contain only text children, so their inner text never produces active elements or comments.
+ */
+export function* walkActiveNodes(root: HtmlParentNode): Generator<HtmlElement | HtmlComment> {
+  for (const child of root.childNodes) {
+    if (isCommentNode(child)) {
+      yield child;
+      continue;
+    }
+    if (isHtmlElement(child)) {
+      if (child.tagName === 'template') {
+        // <template> itself is inert; do not descend into template.content or childNodes.
+        continue;
+      }
+      yield child;
+      yield* walkActiveNodes(child);
+    }
+  }
+}
+
+export function* walkActiveElements(root: HtmlParentNode): Generator<HtmlElement> {
+  for (const node of walkActiveNodes(root)) {
+    if (isHtmlElement(node)) {
+      yield node;
+    }
+  }
+}
+
+export function findTopLevelActiveElements(
+  root: HtmlParentNode,
+  tagName: string,
+  predicate: (el: HtmlElement) => boolean,
+): HtmlElement[] {
+  const target = tagName.toLowerCase();
+  const matches: HtmlElement[] = [];
+
+  const visit = (parent: HtmlParentNode): void => {
+    for (const child of parent.childNodes) {
+      if (!isHtmlElement(child) || child.tagName === 'template') continue;
+      if (child.tagName === target && predicate(child)) {
+        matches.push(child);
+        continue;
+      }
+      visit(child);
+    }
+  };
+
+  visit(root);
+  return matches;
+}
+
+export function findFirstActiveElement(
+  root: HtmlParentNode,
+  tagName: string,
+  predicate?: (el: HtmlElement) => boolean,
+): HtmlElement | null {
+  const target = tagName.toLowerCase();
+  for (const el of walkActiveElements(root)) {
+    if (el.tagName === target && (!predicate || predicate(el))) {
+      return el;
+    }
+  }
+  return null;
+}
+
+export function normalizeHtmlText(text: string): string {
+  return text.normalize('NFC').replace(/\s+/gu, ' ').trim();
+}
+
+/**
+ * Extracts normalized visible text from an already-parsed WHATWG HTML node.
+ * Does NOT re-decode HTML entities (parse5 decodes entities once during parsing, preserving G1).
+ */
+export function extractVisibleText(
+  root: HtmlParentNode,
+  skipElement?: (el: HtmlElement) => boolean,
+): string {
+  const parts: string[] = [];
+
+  const visit = (parent: HtmlParentNode): void => {
+    for (const child of parent.childNodes) {
+      if (isTextNode(child)) {
+        parts.push(child.value);
+        continue;
+      }
+      if (!isHtmlElement(child)) {
+        if ('tagName' in child) {
+          parts.push(' ');
+        }
+        continue;
+      }
+      if (NON_VISIBLE_HTML_TAGS.has(child.tagName) || skipElement?.(child)) {
+        parts.push(' ');
+        continue;
+      }
+      if (INLINE_TAG_NAMES.has(child.tagName)) {
+        visit(child);
+      } else {
+        parts.push(' ');
+        visit(child);
+        parts.push(' ');
+      }
+    }
+  };
+
+  visit(root);
+  return normalizeHtmlText(parts.join(''));
+}
+
+export function stripHtmlTags(html: string): string {
+  return extractVisibleText(parseFragment(html));
 }

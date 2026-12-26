@@ -7,7 +7,7 @@ const sourceDirectory = dirname(fileURLToPath(import.meta.url));
 const scriptsDirectory = join(sourceDirectory, '..', 'scripts');
 const outputPath = join(scriptsDirectory, 'platypus.js');
 const licenses = await Promise.all(
-  ['entities', 'marked'].map(async (pkg) => {
+  ['acorn', 'entities', 'marked', 'parse5'].map(async (pkg) => {
     const license = await readFile(join(sourceDirectory, 'node_modules', pkg, 'LICENSE'), 'utf8');
     return `/* ${pkg}\n${license} */`;
   }),

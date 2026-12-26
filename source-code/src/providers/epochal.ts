@@ -84,12 +84,15 @@ export interface EpochalParams extends JsonObject {
 export const epochalDescriptor: WebProviderDescriptor<'epochal', EpochalExtra, EpochalParams> = {
   name: 'epochal',
   kind: 'web',
+  tier: 'A',
   listOrder: 3,
   fusionOrder: 3,
   requiredConfig: ['PLATYPUS_EPOCHAL_API_KEY'],
   options: OPTIONS,
   protectedPaths: PROTECTED_PATHS,
   summary: 'Epochal Live Search (POST /v1/search)',
+  platypusProviderDescription:
+    'A 档需 Key 高质量主力（默认 RRF 1.5，付费/需 PLATYPUS_EPOCHAL_API_KEY）。优势：一手权威来源、中文政策与 7 类垂直筛选能力强，原生支持多域包含/排除与双边秒级日期，默认 include_text=false 控费。劣势：付费额度较紧，开启全文抓取会显著增加成本。',
   web: {
     capabilities: {
       coefficient: 1.5,

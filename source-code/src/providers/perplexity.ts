@@ -112,12 +112,15 @@ export const perplexityDescriptor: WebProviderDescriptor<
 > = {
   name: 'perplexity',
   kind: 'web',
-  listOrder: 8,
+  tier: 'A',
+  listOrder: 2,
   fusionOrder: 2,
   requiredConfig: ['PLATYPUS_PERPLEXITY_API_KEY'],
   options: OPTIONS,
   protectedPaths: PROTECTED_PATHS,
   summary: 'Perplexity Search API (POST /search)',
+  platypusProviderDescription:
+    'A 档需 Key 高质量主力（默认 RRF 1.5，付费/需 PLATYPUS_PERPLEXITY_API_KEY）。优势：中英文政策、实时新闻与权威事实核验表现突出，原生支持多域包含、双边日期以及国家/语言过滤。劣势：排除域名走本地后筛，按次计费成本偏高。',
   web: {
     capabilities: {
       coefficient: 1.5,

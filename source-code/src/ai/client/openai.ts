@@ -28,6 +28,9 @@ function openAIBaseURL(configuredURL: string): string {
   if (url.protocol !== 'http:' && url.protocol !== 'https:') {
     throw new AIFailureError('ai_config_error', 'PLATYPUS_AI_BASE_URL 必须使用 http 或 https');
   }
+  if (url.username || url.password) {
+    throw new AIFailureError('ai_config_error', 'PLATYPUS_AI_BASE_URL 不允许包含内联凭据');
+  }
   const segments = url.pathname.split('/').filter(Boolean);
   segments.pop();
   url.pathname = `/${[...segments, 'v1'].join('/')}`;

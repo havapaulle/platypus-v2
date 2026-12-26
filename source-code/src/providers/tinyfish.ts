@@ -91,12 +91,15 @@ export const tinyfishDescriptor: WebProviderDescriptor<'tinyfish', TinyFishExtra
   {
     name: 'tinyfish',
     kind: 'web',
-    listOrder: 10,
+    tier: 'B',
+    listOrder: 9,
     fusionOrder: 9,
     requiredConfig: ['PLATYPUS_TINYFISH_API_KEY'],
     options: OPTIONS,
     protectedPaths: PROTECTED_PATHS,
     summary: 'TinyFish TinySearch (GET /)',
+    platypusProviderDescription:
+      'B 档需 Key 高性价比备选（默认 RRF 0.5，需 PLATYPUS_TINYFISH_API_KEY）。优势：额度尚可，原生支持双边日期与 CSV 域名包含/排除。劣势：质量约 70 分档，摘要偏短、延迟偏高，无原生条数参数（本地截断），条款含竞品用途限制。',
     web: {
       capabilities: {
         coefficient: 0.5,

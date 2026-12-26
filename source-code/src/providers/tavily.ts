@@ -102,12 +102,15 @@ export interface TavilyParams extends JsonObject {
 export const tavilyDescriptor: WebProviderDescriptor<'tavily', TavilyExtra, TavilyParams> = {
   name: 'tavily',
   kind: 'web',
-  listOrder: 9,
+  tier: 'B',
+  listOrder: 6,
   fusionOrder: 6,
   requiredConfig: ['PLATYPUS_TAVILY_API_KEY'],
   options: OPTIONS,
   protectedPaths: PROTECTED_PATHS,
   summary: 'Tavily Search API (POST /search)',
+  platypusProviderDescription:
+    'B 档需 Key 高性价比兜底（默认 RRF 1.0，需 PLATYPUS_TAVILY_API_KEY，月度免费/低价额度友好）。优势：面向 AI 优化的结构化摘要稳定，默认 search_depth=basic，原生支持多域包含与双边日期筛选。劣势：质量略逊 A 档主力，advanced 模式消耗双倍额度，排除域名仅本地后筛。',
   web: {
     capabilities: {
       coefficient: 1.0,

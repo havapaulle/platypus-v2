@@ -1,19 +1,29 @@
 import { CLI_COMMAND } from './command.js';
 import { loadConfig } from './config.js';
+import { TIER_LABELS } from './providers/helpers.js';
 import {
-  ALL_PROVIDERS,
   WEB_PROVIDER_IDS,
+  formatProviderList,
   getWebProvider,
+  getWebProvidersByTier,
   isWebProvider,
 } from './providers/registry.js';
 import { parseSearchRequest } from './search/options.js';
 import { searchService } from './search/run.js';
 import { formatProviderHelp } from './search/schema.js';
-import type { AIRequestDTO, WebId } from './search/types.js';
+import type { AIRequestDTO, ProviderTier, WebId } from './search/types.js';
+
+function formatTierSummary(tier: ProviderTier): string {
+  const ids = getWebProvidersByTier(tier).map((desc) => desc.name);
+  return `  ${tier} 档（${TIER_LABELS[tier]}）: ${ids.length ? ids.join(', ') : '(无)'}`;
+}
 
 const HELP_TEXT = `用法: ${CLI_COMMAND} [全局选项] --provider <渠道|渠道1,渠道2|all> --search <关键词> [--limit 5]
-统一网页渠道 (11 家): ${WEB_PROVIDER_IDS.join(', ')}
-  --provider 必填：单渠道 (--provider exa)、多渠道逗号 (--provider exa,you) 或全渠道 (--provider all)。
+统一网页渠道 (${WEB_PROVIDER_IDS.length} 家，分 A/B/C 三档):
+${formatTierSummary('A')}
+${formatTierSummary('B')}
+${formatTierSummary('C')}
+  --provider 必填：单渠道 (--provider exa)、多渠道逗号 (--provider exa,you) 或全渠道 (--provider all，含 A+B+C 全部渠道)。
   渠道专属参数仅限单渠道；名字即上游字段路径，如 --type neural --contents.text true。
   多渠道（逗号 / all）只接受公共交集与全局控制，不接受任何专属参数；违规整批预检失败。
   查看单渠道专属参数: ${CLI_COMMAND} --provider <渠道> --help
@@ -25,7 +35,8 @@ const HELP_TEXT = `用法: ${CLI_COMMAND} [全局选项] --provider <渠道|渠�
 全局选项: --env <路径> --sanitized_by_ai --prompt <文本> --ai-timeout <秒> --provider-timeout <秒>
 单渠道 JSON 逃生通道 (与专属参数互斥，禁止覆盖公共字段):
   --extra-json '<对象>' | --extra-json-file <本地文件>
-列出已配置渠道: ${CLI_COMMAND} [--env <路径>] list（仅检查配置非空，不检查上游连通性）`;
+列出全部渠道与配置状态（结构化 JSON，含 tier / configured / platypus_provider_description）:
+  ${CLI_COMMAND} [--env <路径>] list（仅检查配置非空，免 Key 渠道默认可用，不检查上游连通性）`;
 
 interface WrapperOptions {
   sanitizedByAI: boolean;
@@ -150,10 +161,8 @@ async function main(): Promise<void> {
   const getConfig = await loadConfig(options.envPaths);
 
   if (options.command === 'list') {
-    const configuredProviders = ALL_PROVIDERS.filter((desc) =>
-      desc.requiredConfig.every((envVar) => Boolean(getConfig(envVar)?.trim())),
-    ).map((desc) => desc.name);
-    process.stdout.write(`${JSON.stringify(configuredProviders)}\n`);
+    const providerList = formatProviderList(getConfig);
+    process.stdout.write(`${JSON.stringify(providerList)}\n`);
     return;
   }
 

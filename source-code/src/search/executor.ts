@@ -57,13 +57,15 @@ function safeErrorCode(value: unknown): string | undefined {
   return record.cause ? safeErrorCode(record.cause) : undefined;
 }
 
-function safeNetworkReason(error: unknown, secrets: readonly string[]): string {
+function safeNetworkReason(error: unknown): string {
   const code = safeErrorCode(error);
   if (code) return `network_error: ${code}`;
-  if (error instanceof Error) {
-    const message = sanitizeReason(error.message, secrets);
-    if (message) return `network_error: ${message}`;
-    if (error.name) return `network_error: ${error.name}`;
+  if (
+    error instanceof Error &&
+    /^[A-Za-z][A-Za-z0-9_]{0,39}$/u.test(error.name) &&
+    error.name !== 'Error'
+  ) {
+    return `network_error: ${error.name}`;
   }
   return 'network_error';
 }
@@ -114,7 +116,7 @@ function createReadySearch<Name extends WebId, E, P extends JsonObject>(
         response = await ctx.fetch(url, { ...init, redirect: 'manual' });
       } catch (error) {
         if (ctx.signal.aborted) return makeFailure('timeout', `timeout (${timeoutMs}ms)`);
-        return makeFailure('network_error', safeNetworkReason(error, secrets));
+        return makeFailure('network_error', safeNetworkReason(error));
       }
 
       stats.http_status = response.status;
@@ -133,24 +135,84 @@ function createReadySearch<Name extends WebId, E, P extends JsonObject>(
         );
       }
 
-      let body: unknown;
-      try {
-        body = await response.json();
-      } catch {
-        if (ctx.signal.aborted) return makeFailure('timeout', `timeout (${timeoutMs}ms)`);
+      const failFromResponseError = (error: ResponseError): ExecutedVO => {
+        const reqId = sanitizeRequestId(error.requestId, secrets) ?? headerRequestId;
+        const reqIdText = alwaysIncludeReqId ? (reqId ?? 'unknown') : reqId;
+        if (error.kind === 'upstream_error') {
+          const codePart = error.code !== undefined ? ` (code=${error.code})` : '';
+          const base = `upstream_error${codePart}`;
+          return makeFailure(
+            'upstream_error',
+            reqIdText ? `${base}; request_id=${reqIdText}` : base,
+          );
+        }
+        const detail = error.detail ? sanitizeReason(error.detail, secrets) : undefined;
+        const base = detail ? `invalid_response: ${detail}` : 'invalid_response';
         return makeFailure(
-          'invalid_json',
-          alwaysIncludeReqId
-            ? `invalid_json; request_id=${headerRequestId ?? 'unknown'}`
-            : headerRequestId
-              ? `invalid_json; request_id=${headerRequestId}`
-              : 'invalid_json',
+          'invalid_response',
+          reqIdText ? `${base}; request_id=${reqIdText}` : base,
         );
+      };
+
+      let body: unknown;
+      const responseFormat = adapter.capabilities.responseFormat ?? 'json';
+      if (adapter.readResponse) {
+        try {
+          body = await adapter.readResponse(
+            response,
+            { signal: ctx.signal, safeRequestId: headerRequestId },
+            plan,
+          );
+        } catch (error) {
+          if (ctx.signal.aborted) return makeFailure('timeout', `timeout (${timeoutMs}ms)`);
+          if (error instanceof ResponseError) return failFromResponseError(error);
+          return makeFailure(
+            'invalid_response',
+            alwaysIncludeReqId
+              ? `invalid_response; request_id=${headerRequestId ?? 'unknown'}`
+              : headerRequestId
+                ? `invalid_response; request_id=${headerRequestId}`
+                : 'invalid_response',
+          );
+        }
+      } else if (responseFormat === 'text') {
+        try {
+          body = await response.text();
+        } catch {
+          if (ctx.signal.aborted) return makeFailure('timeout', `timeout (${timeoutMs}ms)`);
+          return makeFailure(
+            'invalid_response',
+            alwaysIncludeReqId
+              ? `invalid_response; request_id=${headerRequestId ?? 'unknown'}`
+              : headerRequestId
+                ? `invalid_response; request_id=${headerRequestId}`
+                : 'invalid_response',
+          );
+        }
+      } else {
+        try {
+          body = await response.json();
+        } catch {
+          if (ctx.signal.aborted) return makeFailure('timeout', `timeout (${timeoutMs}ms)`);
+          return makeFailure(
+            'invalid_json',
+            alwaysIncludeReqId
+              ? `invalid_json; request_id=${headerRequestId ?? 'unknown'}`
+              : headerRequestId
+                ? `invalid_json; request_id=${headerRequestId}`
+                : 'invalid_json',
+          );
+        }
       }
 
       try {
         const list = adapter.extractRows(
-          { status: response.status, safeRequestId: headerRequestId, body },
+          {
+            status: response.status,
+            safeRequestId: headerRequestId,
+            contentType: response.headers.get('content-type') ?? undefined,
+            body,
+          },
           plan,
         );
         stats.received = list.length;
@@ -205,22 +267,7 @@ function createReadySearch<Name extends WebId, E, P extends JsonObject>(
         };
       } catch (error) {
         if (error instanceof ResponseError) {
-          const reqId = sanitizeRequestId(error.requestId, secrets) ?? headerRequestId;
-          const reqIdText = alwaysIncludeReqId ? (reqId ?? 'unknown') : reqId;
-          if (error.kind === 'upstream_error') {
-            const codePart = error.code !== undefined ? ` (code=${error.code})` : '';
-            const base = `upstream_error${codePart}`;
-            return makeFailure(
-              'upstream_error',
-              reqIdText ? `${base}; request_id=${reqIdText}` : base,
-            );
-          }
-          const detail = error.detail ? sanitizeReason(error.detail, secrets) : undefined;
-          const base = detail ? `invalid_response: ${detail}` : 'invalid_response';
-          return makeFailure(
-            'invalid_response',
-            reqIdText ? `${base}; request_id=${reqIdText}` : base,
-          );
+          return failFromResponseError(error);
         }
         return makeFailure('invalid_response', 'invalid_response');
       }
@@ -331,6 +378,12 @@ function prepareForWebId(
       return prepareProvider(getWebProvider('tinyfish'), req, getConfig, secrets);
     case 'linkup':
       return prepareProvider(getWebProvider('linkup'), req, getConfig, secrets);
+    case 'parallel_free':
+      return prepareProvider(getWebProvider('parallel_free'), req, getConfig, secrets);
+    case 'bing_web':
+      return prepareProvider(getWebProvider('bing_web'), req, getConfig, secrets);
+    case 'quark':
+      return prepareProvider(getWebProvider('quark'), req, getConfig, secrets);
     default: {
       const exhaustive: never = name;
       throw new Error(`未知网页渠道: ${String(exhaustive)}`);

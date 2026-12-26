@@ -104,12 +104,15 @@ export interface BraveParams extends JsonObject {
 export const braveDescriptor: WebProviderDescriptor<'brave', BraveExtra, BraveParams> = {
   name: 'brave',
   kind: 'web',
-  listOrder: 1,
+  tier: 'B',
+  listOrder: 5,
   fusionOrder: 5,
   requiredConfig: ['PLATYPUS_BRAVE_API_KEY'],
   options: OPTIONS,
   protectedPaths: PROTECTED_PATHS,
   summary: 'Brave Web Search (GET /res/v1/web/search)',
+  platypusProviderDescription:
+    'B 档需 Key 高性价比兜底（默认 RRF 1.0，需 PLATYPUS_BRAVE_API_KEY，性价比高/带免费或低价配额）。优势：独立爬虫索引、延迟低，通用网页与英文新闻线索强（单家可切 --result_filter news），支持 freshness 日期区间与 site: 域名下推。劣势：摘要较短，域名排除走本地后筛，单边日期受 1970-01-01/今天哨兵约束。',
   web: {
     capabilities: {
       coefficient: 1.0,

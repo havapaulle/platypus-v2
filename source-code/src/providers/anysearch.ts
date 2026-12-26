@@ -71,12 +71,15 @@ export const anysearchDescriptor: WebProviderDescriptor<
 > = {
   name: 'anysearch',
   kind: 'web',
-  listOrder: 0,
+  tier: 'B',
+  listOrder: 8,
   fusionOrder: 7,
   requiredConfig: ['PLATYPUS_ANYSEARCH_API_KEY'],
   options: OPTIONS,
   protectedPaths: PROTECTED_PATHS,
   summary: 'AnySearch Web Search (POST /v1/search)',
+  platypusProviderDescription:
+    'B 档需 Key 高性价比补充源（默认 RRF 0.5，需 PLATYPUS_ANYSEARCH_API_KEY）。优势：低成本通用与垂直搜索网关，适合多渠道融合时低权重补充长尾链接，默认 format=markdown。劣势：域名与日期均无原生下推，全部依赖本地后筛，单家精度较弱。',
   web: {
     capabilities: {
       coefficient: 0.5,

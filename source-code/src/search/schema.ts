@@ -1,4 +1,5 @@
 import { CLI_COMMAND } from '../command.js';
+import { TIER_LABELS } from '../providers/helpers.js';
 import { validDay } from './date.js';
 import type { PatchMergeOptions } from './patch.js';
 import { applyPatch } from './patch.js';
@@ -332,11 +333,16 @@ export function validateProviderOptions(
 }
 
 export function formatProviderHelp(descriptor: AnyWebProviderDescriptor): string {
+  const envLine = descriptor.requiredConfig.length
+    ? descriptor.requiredConfig.join(', ')
+    : '(免 Key，无需环境变量)';
   const lines: string[] = [
     `渠道: ${descriptor.name} (${descriptor.summary})`,
+    `分档: ${descriptor.tier} 档（${TIER_LABELS[descriptor.tier]}）`,
+    `简介: ${descriptor.platypusProviderDescription}`,
     `用法: ${CLI_COMMAND} --provider ${descriptor.name} --search <关键词> [--limit 5] [公共交集选项] [专属选项]`,
-    `环境变量: ${descriptor.requiredConfig.join(', ')}`,
-    `默认 RRF 系数: ${descriptor.web.capabilities.coefficient} | 传输: ${descriptor.web.capabilities.transport}`,
+    `环境变量: ${envLine}`,
+    `默认 RRF 系数: ${descriptor.web.capabilities.coefficient} | 传输: ${descriptor.web.capabilities.transport} | 日期支持: ${descriptor.web.capabilities.dates}`,
     '',
     '专属选项（单渠道专用，自动从 schema 生成）:',
   ];

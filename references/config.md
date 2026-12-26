@@ -19,26 +19,29 @@ CLI 只从两个位置取配置，顺序固定：
 PLATYPUS_RRF_COEFFICIENTS='{"exa":1.5,"tavily":1.2}'
 ```
 
-- 仅在多渠道（`fusion`）模式下读取并校验。空串或空白使用默认系数：主力档（`exa`/`keenable`/`perplexity`/`epochal`/`parallel`）为 **1.5**，兜底档 `brave`/`tavily` 为 **1.0**、`you` 为 **0.8**，低权/备选档 `anysearch`/`tinyfish`/`linkup` 为 **0.5**。
-- 键必须是 11 家统一网页渠道的小写名称之一，值为正有限数；非法配置在请求前预检报错。
+- 仅在多渠道（`fusion`）模式下读取并校验。空串或空白使用默认系数：A 档主力（`exa`/`keenable`/`perplexity`/`epochal`/`parallel`）为 **1.5**，B 档高性价比（`brave`/`tavily` 为 **1.0**、`you` 为 **0.8**、`anysearch`/`tinyfish`/`linkup` 为 **0.5**），C 档免 Key 兜底（`parallel_free` 为 **0.8**、`bing_web`/`quark` 为 **0.5**）。
+- 键必须是 14 家统一网页渠道的小写名称之一，值为正有限数；非法配置在请求前预检报错。
 
-## 搜索提供商变量（11 家网页渠道）
+## 搜索提供商变量（14 家网页渠道，分 A/B/C 三档）
 
-`list` 仅检查必需变量是否非空，不检测上游连通性。
+`list` 返回全部 14 家渠道的结构化 JSON 数组（含 `tier`、`free`、`configured`、`platypus_provider_description` 等），仅检查必需变量是否非空（C 档免 Key 渠道默认 `configured: true`），不检测上游连通性。
 
-| Provider | 类别 | 必需变量 | 可选 BASE_URL 变量 | 默认请求目标 |
+| Provider | 分档 / 默认系数 | 必需变量 | 可选 BASE_URL 变量 | 默认请求目标 |
 | --- | --- | --- | --- | --- |
-| `anysearch` | 网页 (0.5) | `PLATYPUS_ANYSEARCH_API_KEY` | 无 | `POST https://api.anysearch.com/v1/search` |
-| `brave` | 网页 (1.0) | `PLATYPUS_BRAVE_API_KEY` | `PLATYPUS_BRAVE_BASE_URL` | `GET {base}/res/v1/web/search` |
-| `epochal` | 网页 (1.5) | `PLATYPUS_EPOCHAL_API_KEY` | 无 | `POST https://api.epochal.com/v1/search` |
-| `exa` | 网页 (1.5) | `PLATYPUS_EXA_API_KEY` | `PLATYPUS_EXA_BASE_URL` | `POST {base}/search` |
-| `keenable` | 网页 (1.5) | `PLATYPUS_KEENABLE_API_KEY` | 无 | `POST https://api.keenable.ai/v1/search` |
-| `linkup` | 网页 (0.5) | `PLATYPUS_LINKUP_API_KEY` | 无 | `POST https://api.linkup.so/v1/search` |
-| `parallel` | 网页 (1.5) | `PLATYPUS_PARALLEL_API_KEY` | 无 | `POST https://api.parallel.ai/v1/search` |
-| `perplexity` | 网页 (1.5) | `PLATYPUS_PERPLEXITY_API_KEY` | 无 | `POST https://api.perplexity.ai/search` |
-| `tavily` | 网页 (1.0) | `PLATYPUS_TAVILY_API_KEY` | `PLATYPUS_TAVILY_BASE_URL` | `POST {base}/search` |
-| `tinyfish` | 网页 (0.5) | `PLATYPUS_TINYFISH_API_KEY` | 无 | `GET https://api.search.tinyfish.ai/` |
-| `you` | 网页 (0.8) | `PLATYPUS_YOU_API_KEY` | 无 | `POST https://ydc-index.io/v1/search` |
+| `exa` | A 档 (1.5) | `PLATYPUS_EXA_API_KEY` | `PLATYPUS_EXA_BASE_URL` | `POST {base}/search` |
+| `keenable` | A 档 (1.5) | `PLATYPUS_KEENABLE_API_KEY` | 无 | `POST https://api.keenable.ai/v1/search` |
+| `perplexity` | A 档 (1.5) | `PLATYPUS_PERPLEXITY_API_KEY` | 无 | `POST https://api.perplexity.ai/search` |
+| `epochal` | A 档 (1.5) | `PLATYPUS_EPOCHAL_API_KEY` | 无 | `POST https://api.epochal.com/v1/search` |
+| `parallel` | A 档 (1.5) | `PLATYPUS_PARALLEL_API_KEY` | 无 | `POST https://api.parallel.ai/v1/search` |
+| `brave` | B 档 (1.0) | `PLATYPUS_BRAVE_API_KEY` | `PLATYPUS_BRAVE_BASE_URL` | `GET {base}/res/v1/web/search` |
+| `tavily` | B 档 (1.0) | `PLATYPUS_TAVILY_API_KEY` | `PLATYPUS_TAVILY_BASE_URL` | `POST {base}/search` |
+| `you` | B 档 (0.8) | `PLATYPUS_YOU_API_KEY` | 无 | `POST https://ydc-index.io/v1/search` |
+| `anysearch` | B 档 (0.5) | `PLATYPUS_ANYSEARCH_API_KEY` | 无 | `POST https://api.anysearch.com/v1/search` |
+| `tinyfish` | B 档 (0.5) | `PLATYPUS_TINYFISH_API_KEY` | 无 | `GET https://api.search.tinyfish.ai/` |
+| `linkup` | B 档 (0.5) | `PLATYPUS_LINKUP_API_KEY` | 无 | `POST https://api.linkup.so/v1/search` |
+| `parallel_free` | C 档免 Key (0.8) | 无 | `PLATYPUS_PARALLEL_FREE_BASE_URL` | `POST {base}/mcp` |
+| `bing_web` | C 档免 Key (0.5) | 无 | `PLATYPUS_BING_WEB_BASE_URL` | `GET {base}/search` |
+| `quark` | C 档免 Key (0.5) | 无 | `PLATYPUS_QUARK_BASE_URL` | `GET {base}/s` |
 
 - `exa`、`tavily` 的可选 BASE_URL 写服务根地址，自动追加 `/search`；`brave` 追加 `/res/v1/web/search`。
 - 统一网页搜索每家至多请求一次（不重试），非 200 响应体直接丢弃不读取，错误摘要严格脱敏。`--provider-timeout <秒>` 默认 30 秒。
