@@ -38,7 +38,20 @@ export function endpointUrl(
   fallback: string,
   suffix = '/search',
 ): string {
-  const raw = `${(baseUrl?.trim() || fallback).replace(/\/+$/u, '')}${suffix}`;
+  const base = baseUrl?.trim() || fallback;
+  let parsedBase: URL;
+  try {
+    parsedBase = new URL(base);
+  } catch {
+    throw new Error('上游服务根地址不是有效 URL');
+  }
+  if (parsedBase.protocol !== 'http:' && parsedBase.protocol !== 'https:') {
+    throw new Error('上游服务根地址必须使用 http 或 https');
+  }
+  if (parsedBase.username || parsedBase.password) {
+    throw new Error('上游服务根地址不允许包含内联凭据');
+  }
+  const raw = `${base.replace(/\/+$/u, '')}${suffix}`;
   let parsed: URL;
   try {
     parsed = new URL(raw);

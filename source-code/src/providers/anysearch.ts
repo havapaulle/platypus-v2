@@ -8,7 +8,14 @@ import {
   ResponseError,
   type WebProviderDescriptor,
 } from '../search/types.js';
-import { asRecord, asText, assertObjectBody, buildHeaders, requireApiKey } from './helpers.js';
+import {
+  asRecord,
+  asText,
+  assertObjectBody,
+  buildHeaders,
+  endpointUrl,
+  requireApiKey,
+} from './helpers.js';
 import { safeRequestId } from './safe-http.js';
 
 const OPTIONS: readonly OptionSpec[] = [
@@ -136,7 +143,11 @@ export const anysearchDescriptor: WebProviderDescriptor<
         'PLATYPUS_ANYSEARCH_API_KEY',
       );
       return [
-        'https://api.anysearch.com/v1/search',
+        endpointUrl(
+          ctx.getConfig('PLATYPUS_ANYSEARCH_BASE_URL'),
+          'https://api.anysearch.com',
+          '/v1/search',
+        ),
         {
           method: 'POST',
           headers,

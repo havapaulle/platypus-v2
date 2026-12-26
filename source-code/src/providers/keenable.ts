@@ -8,7 +8,13 @@ import {
   type ProviderExtra,
   type WebProviderDescriptor,
 } from '../search/types.js';
-import { asText, buildHeaders, extractResultsArray, requireApiKey } from './helpers.js';
+import {
+  asText,
+  buildHeaders,
+  endpointUrl,
+  extractResultsArray,
+  requireApiKey,
+} from './helpers.js';
 
 const OPTIONS: readonly OptionSpec[] = [
   {
@@ -201,7 +207,11 @@ export const keenableDescriptor: WebProviderDescriptor<'keenable', KeenableExtra
           'PLATYPUS_KEENABLE_API_KEY',
         );
         return [
-          'https://api.keenable.ai/v1/search',
+          endpointUrl(
+            ctx.getConfig('PLATYPUS_KEENABLE_BASE_URL'),
+            'https://api.keenable.ai',
+            '/v1/search',
+          ),
           {
             method: 'POST',
             headers,

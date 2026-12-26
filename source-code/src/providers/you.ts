@@ -9,7 +9,14 @@ import {
   ResponseError,
   type WebProviderDescriptor,
 } from '../search/types.js';
-import { asRecord, asText, assertObjectBody, buildHeaders, requireApiKey } from './helpers.js';
+import {
+  asRecord,
+  asText,
+  assertObjectBody,
+  buildHeaders,
+  endpointUrl,
+  requireApiKey,
+} from './helpers.js';
 import { safeRequestId } from './safe-http.js';
 
 const OPTIONS: readonly OptionSpec[] = [
@@ -159,7 +166,7 @@ export const youDescriptor: WebProviderDescriptor<'you', YouExtra, YouParams> = 
         'PLATYPUS_YOU_API_KEY',
       );
       return [
-        'https://ydc-index.io/v1/search',
+        endpointUrl(ctx.getConfig('PLATYPUS_YOU_BASE_URL'), 'https://ydc-index.io', '/v1/search'),
         {
           method: 'POST',
           headers,

@@ -8,7 +8,13 @@ import {
   type ProviderExtra,
   type WebProviderDescriptor,
 } from '../search/types.js';
-import { asText, buildHeaders, extractResultsArray, requireApiKey } from './helpers.js';
+import {
+  asText,
+  buildHeaders,
+  endpointUrl,
+  extractResultsArray,
+  requireApiKey,
+} from './helpers.js';
 
 const OPTIONS: readonly OptionSpec[] = [
   {
@@ -173,7 +179,13 @@ export const tinyfishDescriptor: WebProviderDescriptor<'tinyfish', TinyFishExtra
           { Accept: 'application/json', 'X-API-Key': apiKey },
           'PLATYPUS_TINYFISH_API_KEY',
         );
-        const url = new URL('https://api.search.tinyfish.ai/');
+        const url = new URL(
+          endpointUrl(
+            ctx.getConfig('PLATYPUS_TINYFISH_BASE_URL'),
+            'https://api.search.tinyfish.ai',
+            '/',
+          ),
+        );
         for (const [name, value] of Object.entries(plan.params)) {
           if (value !== undefined && value !== null) {
             url.searchParams.set(

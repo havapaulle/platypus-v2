@@ -1,6 +1,6 @@
 # Platypus 架构与决策金标准（v2）
 
-**最后更新：2026-12-26（优化 2：按查询语言切分 RRF 权重 + 优化 5：强制轻量化不可见 Unicode 清洗）**
+**最后更新：2026-12-26（优化 2：按查询语言切分 RRF 权重 + 优化 5：强制轻量化不可见 Unicode 清洗 + 优化 7：全渠道可配置 `PLATYPUS_<PROVIDER>_BASE_URL`）**
 
 本文档是 Platypus 项目的架构金标准与代码结构说明，与 `source-code/src/` 及构建产物 `scripts/platypus.js` 严格同步。
 
@@ -25,6 +25,7 @@
 - **B 档（需 Key 高性价比，6 家）**：成本友好/额度充裕的商业搜索 API，默认 RRF 系数 `1.0` / `0.8` / `0.5`。
 - **C 档（免费兜底免 Key，3 家）**：无需配置 API Key 即可开箱使用；`--provider all` 包含 A+B+C 全部 14 家（`parallel` 与 `parallel_free` 为独立渠道分别计票）。遇反爬/验证码如实报 `failure`（`upstream_error`），不做绕过。
 - `list` 命令输出全部 14 家的结构化 JSON 数组，每项含 `name`、`tier`、`tier_label`、`free`、`configured`、`required_config`、`default_rrf_coefficient`、`dates_support`、`summary`、`platypus_provider_description`（介绍优劣、性价比、是否免费，辅助 AI 选渠道）。
+- **全渠道可配置上游根地址（优化 7）**：全部 14 家网页渠道（A/B/C 三档）均取消硬编码上游地址，统一采用可选 `PLATYPUS_<PROVIDER>_BASE_URL`（前缀语义，去尾斜杠后拼接每家固定后缀；默认官方地址），程序内保持完全无状态不做多 Key 调度（多 Key/限流/熔断由外部网关承担）。统一经 `endpointUrl()` 校验：仅允许 `http`/`https`、拒绝含 `user:pass` 内联凭据的 URL、非法 URL 在发包前报 `request_error` 且不回显输入值。每家固定后缀：`exa`/`perplexity`/`bing_web`/`tavily` 为 `/search`，`keenable`/`epochal`/`parallel`/`you`/`anysearch`/`linkup` 为 `/v1/search`，`brave` 为 `/res/v1/web/search`，`tinyfish` 为 `/`，`parallel_free` 为 `/mcp`，`quark` 为 `/s`。
 
 | 渠道 | 分档 | 需 Key | 默认 RRF 系数 | 传输 / 响应 | 日期策略 | 域名下推 |
 |---|---|---|---|---|---|---|

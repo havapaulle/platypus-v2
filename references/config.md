@@ -36,24 +36,28 @@ PLATYPUS_RRF_COEFFICIENTS='{"exa":1.5,"tavily":1.2}'
 
 `list` 返回全部 14 家渠道的结构化 JSON 数组（含 `tier`、`free`、`configured`、`platypus_provider_description` 等），仅检查必需变量是否非空（C 档免 Key 渠道默认 `configured: true`），不检测上游连通性。
 
-| Provider | 分档 / 默认系数 | 必需变量 | 可选 BASE_URL 变量 | 默认请求目标 |
-| --- | --- | --- | --- | --- |
-| `exa` | A 档 (1.5) | `PLATYPUS_EXA_API_KEY` | `PLATYPUS_EXA_BASE_URL` | `POST {base}/search` |
-| `keenable` | A 档 (1.5) | `PLATYPUS_KEENABLE_API_KEY` | 无 | `POST https://api.keenable.ai/v1/search` |
-| `perplexity` | A 档 (1.5) | `PLATYPUS_PERPLEXITY_API_KEY` | 无 | `POST https://api.perplexity.ai/search` |
-| `epochal` | A 档 (1.5) | `PLATYPUS_EPOCHAL_API_KEY` | 无 | `POST https://api.epochal.com/v1/search` |
-| `parallel` | A 档 (1.5) | `PLATYPUS_PARALLEL_API_KEY` | 无 | `POST https://api.parallel.ai/v1/search` |
-| `brave` | B 档 (1.0) | `PLATYPUS_BRAVE_API_KEY` | `PLATYPUS_BRAVE_BASE_URL` | `GET {base}/res/v1/web/search` |
-| `tavily` | B 档 (1.0) | `PLATYPUS_TAVILY_API_KEY` | `PLATYPUS_TAVILY_BASE_URL` | `POST {base}/search` |
-| `you` | B 档 (0.8) | `PLATYPUS_YOU_API_KEY` | 无 | `POST https://ydc-index.io/v1/search` |
-| `anysearch` | B 档 (0.5) | `PLATYPUS_ANYSEARCH_API_KEY` | 无 | `POST https://api.anysearch.com/v1/search` |
-| `tinyfish` | B 档 (0.5) | `PLATYPUS_TINYFISH_API_KEY` | 无 | `GET https://api.search.tinyfish.ai/` |
-| `linkup` | B 档 (0.5) | `PLATYPUS_LINKUP_API_KEY` | 无 | `POST https://api.linkup.so/v1/search` |
-| `parallel_free` | C 档免 Key (0.8) | 无 | `PLATYPUS_PARALLEL_FREE_BASE_URL` | `POST {base}/mcp` |
-| `bing_web` | C 档免 Key (0.5) | 无 | `PLATYPUS_BING_WEB_BASE_URL` | `GET {base}/search` |
-| `quark` | C 档免 Key (0.5) | 无 | `PLATYPUS_QUARK_BASE_URL` | `GET {base}/s` |
+| Provider | 分档 / 默认系数 | 必需变量 | 可选 BASE_URL 变量 | 默认根地址 | 固定拼接后缀 | 默认请求目标 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `exa` | A 档 (1.5) | `PLATYPUS_EXA_API_KEY` | `PLATYPUS_EXA_BASE_URL` | `https://api.exa.ai` | `/search` | `POST {base}/search` |
+| `keenable` | A 档 (1.5) | `PLATYPUS_KEENABLE_API_KEY` | `PLATYPUS_KEENABLE_BASE_URL` | `https://api.keenable.ai` | `/v1/search` | `POST {base}/v1/search` |
+| `perplexity` | A 档 (1.5) | `PLATYPUS_PERPLEXITY_API_KEY` | `PLATYPUS_PERPLEXITY_BASE_URL` | `https://api.perplexity.ai` | `/search` | `POST {base}/search` |
+| `epochal` | A 档 (1.5) | `PLATYPUS_EPOCHAL_API_KEY` | `PLATYPUS_EPOCHAL_BASE_URL` | `https://api.epochal.com` | `/v1/search` | `POST {base}/v1/search` |
+| `parallel` | A 档 (1.5) | `PLATYPUS_PARALLEL_API_KEY` | `PLATYPUS_PARALLEL_BASE_URL` | `https://api.parallel.ai` | `/v1/search` | `POST {base}/v1/search` |
+| `brave` | B 档 (1.0) | `PLATYPUS_BRAVE_API_KEY` | `PLATYPUS_BRAVE_BASE_URL` | `https://api.search.brave.com` | `/res/v1/web/search` | `GET {base}/res/v1/web/search` |
+| `tavily` | B 档 (1.0) | `PLATYPUS_TAVILY_API_KEY` | `PLATYPUS_TAVILY_BASE_URL` | `https://api.tavily.com` | `/search` | `POST {base}/search` |
+| `you` | B 档 (0.8) | `PLATYPUS_YOU_API_KEY` | `PLATYPUS_YOU_BASE_URL` | `https://ydc-index.io` | `/v1/search` | `POST {base}/v1/search` |
+| `anysearch` | B 档 (0.5) | `PLATYPUS_ANYSEARCH_API_KEY` | `PLATYPUS_ANYSEARCH_BASE_URL` | `https://api.anysearch.com` | `/v1/search` | `POST {base}/v1/search` |
+| `tinyfish` | B 档 (0.5) | `PLATYPUS_TINYFISH_API_KEY` | `PLATYPUS_TINYFISH_BASE_URL` | `https://api.search.tinyfish.ai` | `/` | `GET {base}/` |
+| `linkup` | B 档 (0.5) | `PLATYPUS_LINKUP_API_KEY` | `PLATYPUS_LINKUP_BASE_URL` | `https://api.linkup.so` | `/v1/search` | `POST {base}/v1/search` |
+| `parallel_free` | C 档免 Key (0.8) | 无 | `PLATYPUS_PARALLEL_FREE_BASE_URL` | `https://mcp.parallel.ai` | `/mcp` | `POST {base}/mcp` |
+| `bing_web` | C 档免 Key (0.5) | 无 | `PLATYPUS_BING_WEB_BASE_URL` | `https://www.bing.com` | `/search` | `GET {base}/search` |
+| `quark` | C 档免 Key (0.5) | 无 | `PLATYPUS_QUARK_BASE_URL` | `https://quark.sm.cn` | `/s` | `GET {base}/s` |
 
-- `exa`、`tavily` 的可选 BASE_URL 写服务根地址，自动追加 `/search`；`brave` 追加 `/res/v1/web/search`。
+- **全渠道 `PLATYPUS_<PROVIDER>_BASE_URL` 统一规范**（无状态多 Key / 限流 / 熔断请通过外部网关转发，程序内不做多 Key 状态管理）：
+  - 语义为**服务根地址（前缀）**：程序自动去除末尾斜杠 `/` 后追加上表对应的固定路径后缀（例如 `PLATYPUS_KEENABLE_BASE_URL=https://gw.example.com/keenable` → `https://gw.example.com/keenable/v1/search`；`PLATYPUS_TINYFISH_BASE_URL=https://gw.example.com/tinyfish` → `https://gw.example.com/tinyfish/?query=...`）。切勿重复写固定后缀，否则会拼出重复路径（如 `/v1/v1/search`）。
+  - 留空或未设置时回退到对应官方默认根地址。
+  - **严格校验**：仅允许 `http://` 或 `https://` 协议；**拒绝**包含内联凭据（`user:pass@host`）的 URL；非法 URL 在发包前报错（`request_error`，零请求，不回显原始输入值）。
+  - 仅由环境变量或 `--env` 注入，不接受 CLI 参数或 `--extra-json` 覆写。
 - 统一网页搜索每家至多请求一次（不重试），非 200 响应体直接丢弃不读取，错误摘要严格脱敏。`--provider-timeout <秒>` 默认 30 秒。
 
 ## AI 清洗变量

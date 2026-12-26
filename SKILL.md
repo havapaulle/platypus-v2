@@ -15,7 +15,7 @@ Platypus 的源码位于 `{skill_path}/source-code/`，运行时只需单文件 
 node {skill_path}/scripts/platypus.js --env {skill_path}/.env list
 ```
 
-即使未配置任何商业 API Key，C 档 3 家免 Key 渠道（`parallel_free`、`bing_web`、`quark`）也会显示 `free: true, configured: true` 并可直接调用。需要补充 A/B 档商业渠道配置时阅读 `{skill_path}/references/config.md` 指导用户配置；已有配置不要重复配置。
+即使未配置任何商业 API Key，C 档 3 家免 Key 渠道（`parallel_free`、`bing_web`、`quark`）也会显示 `free: true, configured: true` 并可直接调用。需要补充 A/B 档商业渠道配置或自定义代理网关（全部 14 家均支持可选 `PLATYPUS_<PROVIDER>_BASE_URL` 前缀覆写，官方上游为默认值；拒绝含 `user:pass` 内联凭据或非法 URL，报错不回显输入值）时阅读 `{skill_path}/references/config.md` 指导用户配置；已有配置不要重复配置。
 
 CLI 不自动读取 `.env`。只有显式传入 `--env <文件>` 才读取该文件，文件键优先，缺键才回退系统环境变量，空值会遮蔽系统环境变量。没有配置文件时省略 `--env`，使用系统环境变量；显式指定的文件不存在会报错，不会自动回退。
 

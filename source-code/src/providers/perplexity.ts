@@ -9,7 +9,13 @@ import {
   type ProviderExtra,
   type WebProviderDescriptor,
 } from '../search/types.js';
-import { asText, buildHeaders, extractResultsArray, requireApiKey } from './helpers.js';
+import {
+  asText,
+  buildHeaders,
+  endpointUrl,
+  extractResultsArray,
+  requireApiKey,
+} from './helpers.js';
 
 const OPTIONS: readonly OptionSpec[] = [
   {
@@ -208,7 +214,11 @@ export const perplexityDescriptor: WebProviderDescriptor<
         'PLATYPUS_PERPLEXITY_API_KEY',
       );
       return [
-        'https://api.perplexity.ai/search',
+        endpointUrl(
+          ctx.getConfig('PLATYPUS_PERPLEXITY_BASE_URL'),
+          'https://api.perplexity.ai',
+          '/search',
+        ),
         {
           method: 'POST',
           headers,

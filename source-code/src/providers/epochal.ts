@@ -12,7 +12,13 @@ import type {
   ProviderExtra,
   WebProviderDescriptor,
 } from '../search/types.js';
-import { asText, buildHeaders, extractResultsArray, requireApiKey } from './helpers.js';
+import {
+  asText,
+  buildHeaders,
+  endpointUrl,
+  extractResultsArray,
+  requireApiKey,
+} from './helpers.js';
 
 const OPTIONS: readonly OptionSpec[] = [
   {
@@ -172,7 +178,11 @@ export const epochalDescriptor: WebProviderDescriptor<'epochal', EpochalExtra, E
         'PLATYPUS_EPOCHAL_API_KEY',
       );
       return [
-        'https://api.epochal.com/v1/search',
+        endpointUrl(
+          ctx.getConfig('PLATYPUS_EPOCHAL_BASE_URL'),
+          'https://api.epochal.com',
+          '/v1/search',
+        ),
         {
           method: 'POST',
           headers,

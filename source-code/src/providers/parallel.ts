@@ -9,7 +9,7 @@ import {
   ResponseError,
   type WebProviderDescriptor,
 } from '../search/types.js';
-import { asText, assertObjectBody, buildHeaders, requireApiKey } from './helpers.js';
+import { asText, assertObjectBody, buildHeaders, endpointUrl, requireApiKey } from './helpers.js';
 import { safeRequestId } from './safe-http.js';
 
 const OPTIONS: readonly OptionSpec[] = [
@@ -153,7 +153,11 @@ export const parallelDescriptor: WebProviderDescriptor<'parallel', ParallelExtra
           'PLATYPUS_PARALLEL_API_KEY',
         );
         return [
-          'https://api.parallel.ai/v1/search',
+          endpointUrl(
+            ctx.getConfig('PLATYPUS_PARALLEL_BASE_URL'),
+            'https://api.parallel.ai',
+            '/v1/search',
+          ),
           {
             method: 'POST',
             headers,

@@ -6475,3 +6475,195 @@ test('Opt5: mandatory sanitization runs before truncation, title_contains matchi
     server.close();
   }
 });
+
+test('Opt7: all 8 newly configurable providers honor PLATYPUS_<PROVIDER>_BASE_URL defaults, suffixes, and strict validation', async () => {
+  interface Opt7Case {
+    provider: WebId;
+    envKey: string;
+    defaultOrigin: string;
+    suffix: string;
+    makeBody: () => unknown;
+  }
+
+  const cases: Opt7Case[] = [
+    {
+      provider: 'anysearch',
+      envKey: 'PLATYPUS_ANYSEARCH_BASE_URL',
+      defaultOrigin: 'https://api.anysearch.com',
+      suffix: '/v1/search',
+      makeBody: () => ({
+        code: 0,
+        data: { results: [{ url: 'https://example.com/a', title: 'A', snippet: 'S' }] },
+      }),
+    },
+    {
+      provider: 'epochal',
+      envKey: 'PLATYPUS_EPOCHAL_BASE_URL',
+      defaultOrigin: 'https://api.epochal.com',
+      suffix: '/v1/search',
+      makeBody: () => ({ results: [{ url: 'https://example.com/e', title: 'E', snippet: 'S' }] }),
+    },
+    {
+      provider: 'keenable',
+      envKey: 'PLATYPUS_KEENABLE_BASE_URL',
+      defaultOrigin: 'https://api.keenable.ai',
+      suffix: '/v1/search',
+      makeBody: () => ({ results: [{ url: 'https://example.com/k', title: 'K', snippet: 'S' }] }),
+    },
+    {
+      provider: 'linkup',
+      envKey: 'PLATYPUS_LINKUP_BASE_URL',
+      defaultOrigin: 'https://api.linkup.so',
+      suffix: '/v1/search',
+      makeBody: () => ({
+        results: [{ url: 'https://example.com/l', name: 'L', content: 'S' }],
+      }),
+    },
+    {
+      provider: 'parallel',
+      envKey: 'PLATYPUS_PARALLEL_BASE_URL',
+      defaultOrigin: 'https://api.parallel.ai',
+      suffix: '/v1/search',
+      makeBody: () => ({
+        results: [{ url: 'https://example.com/p', title: 'P', excerpts: ['S'] }],
+      }),
+    },
+    {
+      provider: 'perplexity',
+      envKey: 'PLATYPUS_PERPLEXITY_BASE_URL',
+      defaultOrigin: 'https://api.perplexity.ai',
+      suffix: '/search',
+      makeBody: () => ({ results: [{ url: 'https://example.com/x', title: 'X', snippet: 'S' }] }),
+    },
+    {
+      provider: 'tinyfish',
+      envKey: 'PLATYPUS_TINYFISH_BASE_URL',
+      defaultOrigin: 'https://api.search.tinyfish.ai',
+      suffix: '/',
+      makeBody: () => ({ results: [{ url: 'https://example.com/t', title: 'T', snippet: 'S' }] }),
+    },
+    {
+      provider: 'you',
+      envKey: 'PLATYPUS_YOU_BASE_URL',
+      defaultOrigin: 'https://ydc-index.io',
+      suffix: '/v1/search',
+      makeBody: () => ({
+        results: { web: [{ url: 'https://example.com/y', title: 'Y', description: 'S' }] },
+      }),
+    },
+  ];
+
+  // 1. Default official URL (unset and whitespace-only) + custom BASE_URL (origin, path prefix, trailing slashes)
+  for (const item of cases) {
+    // 1a. Unset / whitespace-only falls back to official default
+    for (const baseVal of [undefined, '   ']) {
+      const cfg = allKeysConfig(baseVal === undefined ? {} : { [item.envKey]: baseVal });
+      const req = makeRequest(['--provider', item.provider, '--search', 'opt7'], cfg);
+      const seen: string[] = [];
+      const res = await searchService.search(req, cfg, async (input) => {
+        seen.push(String(input));
+        return jsonResponse(item.makeBody());
+      });
+      assert.equal(res.ok, true, `${item.provider} default should succeed`);
+      assert.equal(seen.length, 1);
+      const parsed = new URL(seen[0] as string);
+      assert.equal(`${parsed.origin}${parsed.pathname}`, `${item.defaultOrigin}${item.suffix}`);
+      if (item.provider === 'tinyfish') {
+        assert.equal(parsed.searchParams.get('query'), 'opt7');
+      }
+    }
+
+    // 1b. Custom BASE_URL with path prefix and trailing slashes
+    for (const customBase of [
+      'https://gw.example.internal/proxy',
+      'https://gw.example.internal/proxy///',
+    ]) {
+      const cfg = allKeysConfig({ [item.envKey]: customBase });
+      const req = makeRequest(['--provider', item.provider, '--search', 'opt7'], cfg);
+      const seen: string[] = [];
+      const res = await searchService.search(req, cfg, async (input) => {
+        seen.push(String(input));
+        return jsonResponse(item.makeBody());
+      });
+      assert.equal(res.ok, true, `${item.provider} custom BASE_URL should succeed`);
+      assert.equal(seen.length, 1);
+      const parsed = new URL(seen[0] as string);
+      assert.equal(
+        `${parsed.origin}${parsed.pathname}`,
+        `https://gw.example.internal/proxy${item.suffix}`,
+      );
+      if (item.provider === 'tinyfish') {
+        assert.equal(parsed.searchParams.get('query'), 'opt7');
+      }
+    }
+
+    // 2. Reject inline user:pass credentials (B1), invalid URLs, and non-http/https without echoing input
+    const badInputs = [
+      { value: 'https://alice:SECRET_PASS_7788@gw.example.internal', leak: 'SECRET_PASS_7788' },
+      { value: 'https://onlyuser@gw.example.internal', leak: 'onlyuser' },
+      { value: 'not-a-valid-url-TOKEN_9911', leak: 'TOKEN_9911' },
+      { value: 'http://', leak: 'http://' },
+      { value: 'ftp://bad-proto-TOKEN_2233.example.com', leak: 'TOKEN_2233' },
+    ];
+    for (const bad of badInputs) {
+      let fetchCount = 0;
+      const cfg = allKeysConfig({ [item.envKey]: bad.value });
+      const req = makeRequest(['--provider', item.provider, '--search', 'opt7'], cfg);
+      const res = await searchService.search(req, cfg, async () => {
+        fetchCount++;
+        return jsonResponse(item.makeBody());
+      });
+      assert.equal(fetchCount, 0, `${item.provider} must not fetch on bad BASE_URL: ${bad.value}`);
+      assert.equal(res.ok, false);
+      assert.equal(res.failures.length, 1);
+      assert.equal(res.failures[0]?.kind, 'request_error');
+      assert.equal(res.failures[0]?.http_status, null);
+      const serialized = JSON.stringify(res);
+      assert.equal(
+        serialized.includes(bad.leak),
+        false,
+        `${item.provider} must not echo invalid BASE_URL input (${bad.leak})`,
+      );
+    }
+  }
+
+  // 3. Fusion mode: invalid BASE_URL on one provider does not block valid custom BASE_URL on another
+  const mixedCfg = allKeysConfig({
+    PLATYPUS_KEENABLE_BASE_URL: 'https://user:LEAK_ME_NOT@gw.example.internal',
+    PLATYPUS_PERPLEXITY_BASE_URL: 'https://proxy.example.internal/pplx/',
+  });
+  const mixedReq = makeRequest(['--provider', 'keenable,perplexity', '--search', 'mix'], mixedCfg);
+  const fetched: string[] = [];
+  const mixedRes = await searchService.search(mixedReq, mixedCfg, async (input) => {
+    fetched.push(String(input));
+    return jsonResponse({
+      results: [{ url: 'https://example.com/p1', title: 'P1', snippet: 'OK' }],
+    });
+  });
+  assert.deepEqual(fetched, ['https://proxy.example.internal/pplx/search']);
+  assert.equal(mixedRes.ok, true);
+  assert.deepEqual(mixedRes.successful_providers, ['perplexity']);
+  assert.equal(mixedRes.failures.length, 1);
+  assert.equal(mixedRes.failures[0]?.provider, 'keenable');
+  assert.equal(mixedRes.failures[0]?.kind, 'request_error');
+  assert.equal(JSON.stringify(mixedRes).includes('LEAK_ME_NOT'), false);
+
+  // 4. C-tier consistency: bare "http://" is also rejected as invalid URL with zero fetches
+  for (const [provider, envKey] of [
+    ['parallel_free', 'PLATYPUS_PARALLEL_FREE_BASE_URL'],
+    ['bing_web', 'PLATYPUS_BING_WEB_BASE_URL'],
+    ['quark', 'PLATYPUS_QUARK_BASE_URL'],
+  ] as const) {
+    let fetchCount = 0;
+    const cfg = configFrom({ [envKey]: 'http://' });
+    const req = makeRequest(['--provider', provider, '--search', 'c-tier'], cfg);
+    const res = await searchService.search(req, cfg, async () => {
+      fetchCount++;
+      return jsonResponse({});
+    });
+    assert.equal(fetchCount, 0);
+    assert.equal(res.ok, false);
+    assert.equal(res.failures[0]?.kind, 'request_error');
+    assert.equal(JSON.stringify(res).includes('http://'), false);
+  }
+});

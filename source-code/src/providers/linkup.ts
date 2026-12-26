@@ -8,7 +8,13 @@ import type {
   ProviderExtra,
   WebProviderDescriptor,
 } from '../search/types.js';
-import { asText, buildHeaders, extractResultsArray, requireApiKey } from './helpers.js';
+import {
+  asText,
+  buildHeaders,
+  endpointUrl,
+  extractResultsArray,
+  requireApiKey,
+} from './helpers.js';
 
 const OPTIONS: readonly OptionSpec[] = [
   {
@@ -149,7 +155,11 @@ export const linkupDescriptor: WebProviderDescriptor<'linkup', LinkupExtra, Link
         'PLATYPUS_LINKUP_API_KEY',
       );
       return [
-        'https://api.linkup.so/v1/search',
+        endpointUrl(
+          ctx.getConfig('PLATYPUS_LINKUP_BASE_URL'),
+          'https://api.linkup.so',
+          '/v1/search',
+        ),
         {
           method: 'POST',
           headers,
