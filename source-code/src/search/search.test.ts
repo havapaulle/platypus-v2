@@ -26,8 +26,8 @@ import {
 } from '../providers/registry.js';
 import { sanitizeSecretText } from '../providers/safe-http.js';
 import { prepareBatch } from './executor.js';
-import { canonicalUrl } from './filter.js';
-import { parseSearchRequest } from './options.js';
+import { canonicalUrl, stripUnsafeInvisible, truncateSnippet } from './filter.js';
+import { detectQueryLanguage, parseSearchRequest } from './options.js';
 import { applyPatch, parsePatchText } from './patch.js';
 import { searchService } from './run.js';
 import { formatProviderHelp, mergeProviderParams } from './schema.js';
@@ -6182,4 +6182,296 @@ test('tier selectors alevel/blevel/clevel expand to tier fusion and reject mixin
   const c = makeRequest(['--provider', 'clevel', '--search', 'x']);
   assert.deepEqual([...c.selection.names].sort(), ['bing_web', 'parallel_free', 'quark']);
   assert.throws(() => makeRequest(['--provider', 'alevel,exa', '--search', 'x']));
+});
+
+test('Opt2: detectQueryLanguage counts non-whitespace Unicode code points with exact 51% threshold', () => {
+  // Pure Chinese / English
+  assert.equal(detectQueryLanguage('人工智能大模型'), 'zh');
+  assert.equal(detectQueryLanguage('Node.js fetch API'), 'en');
+  assert.equal(detectQueryLanguage('  2026 人工智能 发展  '), 'zh'); // 6 Han / 10 non-ws = 60%
+
+  // Mixed Chinese-English technical queries
+  assert.equal(detectQueryLanguage('PostgreSQL MVCC 事务隔离级别'), 'en'); // 14 En / 20 = 70%
+  assert.equal(detectQueryLanguage('AI 人工智能大模型推理优化实战'), 'zh'); // 12 Han / 14 = 85.7%
+  assert.equal(detectQueryLanguage('React 18 新特性'), 'other'); // 5 En (50%), 3 Han (30%), 2 digits (20%)
+
+  // Pure digits, punctuation, whitespace, and non-zh/en scripts
+  assert.equal(detectQueryLanguage('123456'), 'other');
+  assert.equal(detectQueryLanguage('2026-12-26'), 'other');
+  assert.equal(detectQueryLanguage('---!!!'), 'other');
+  assert.equal(detectQueryLanguage('   \t\n  '), 'other');
+  assert.equal(detectQueryLanguage('日本語のテスト'), 'other'); // 3 Han / 7 = 42.9%
+  assert.equal(detectQueryLanguage('안녕하세요'), 'other');
+
+  // Surrogate-pair code points (CJK Extension B & Emoji) count as 1 code point each
+  assert.equal(detectQueryLanguage('𠀀𠀁a'), 'zh'); // 2 Han / 3 = 66.7%
+  assert.equal(detectQueryLanguage('😀a'), 'other'); // 1 En / 2 = 50%
+
+  // Exact 51% boundary
+  assert.equal(detectQueryLanguage(`${'中'.repeat(51)}${'1'.repeat(49)}`), 'zh'); // 51/100 = 51%
+  assert.equal(detectQueryLanguage(`${'中'.repeat(50)}${'1'.repeat(50)}`), 'other'); // 50/100 = 50%
+  assert.equal(detectQueryLanguage(`${'中'.repeat(51)}${'1'.repeat(50)}`), 'other'); // 51/101 = 50.495%
+  assert.equal(detectQueryLanguage(`${'中'.repeat(52)}${'1'.repeat(49)}`), 'zh'); // 52/101 = 51.485%
+
+  assert.equal(detectQueryLanguage(`${'a'.repeat(51)}${'1'.repeat(49)}`), 'en'); // 51/100 = 51%
+  assert.equal(detectQueryLanguage(`${'a'.repeat(50)}${'1'.repeat(50)}`), 'other'); // 50/100 = 50%
+  assert.equal(detectQueryLanguage(`${'a'.repeat(51)}${'1'.repeat(50)}`), 'other'); // 51/101 = 50.495%
+  assert.equal(detectQueryLanguage(`${'a'.repeat(52)}${'1'.repeat(49)}`), 'en'); // 52/101 = 51.485%
+});
+
+test('Opt2: language-split RRF coefficients priority, fallback, validation, and fusion ranking', async () => {
+  const cfg = allKeysConfig({
+    PLATYPUS_RRF_COEFFICIENTS_ZH: '{"exa":2.2}',
+    PLATYPUS_RRF_COEFFICIENTS_EN: '{"tavily":2.4}',
+    PLATYPUS_RRF_COEFFICIENTS: '{"exa":1.1,"tavily":1.3}',
+  });
+
+  // 1) ZH uses _ZH over generic; unlisted providers fall back to defaults
+  const zhReq = makeRequest(['--provider', 'exa,tavily', '--search', '中文检索测试'], cfg);
+  assert.equal(zhReq.selection.mode, 'fusion');
+  if (zhReq.selection.mode === 'fusion') {
+    assert.equal(zhReq.selection.coefficients.get('exa'), 2.2);
+    assert.equal(zhReq.selection.coefficients.get('tavily'), DEFAULT_RRF_COEFFICIENTS.tavily);
+  }
+
+  // 2) EN uses _EN over generic
+  const enReq = makeRequest(['--provider', 'exa,tavily', '--search', 'English search query'], cfg);
+  if (enReq.selection.mode === 'fusion') {
+    assert.equal(enReq.selection.coefficients.get('tavily'), 2.4);
+    assert.equal(enReq.selection.coefficients.get('exa'), DEFAULT_RRF_COEFFICIENTS.exa);
+  }
+
+  // 3) Other language (pure digits / balanced mixed) falls back to generic PLATYPUS_RRF_COEFFICIENTS
+  const otherReq = makeRequest(['--provider', 'exa,tavily', '--search', '123456'], cfg);
+  if (otherReq.selection.mode === 'fusion') {
+    assert.equal(otherReq.selection.coefficients.get('exa'), 1.1);
+    assert.equal(otherReq.selection.coefficients.get('tavily'), 1.3);
+  }
+
+  // 4) Missing or blank _ZH/_EN falls back to generic, and blank generic falls back to defaults
+  const fallbackCfg = allKeysConfig({
+    PLATYPUS_RRF_COEFFICIENTS_ZH: '   ',
+    PLATYPUS_RRF_COEFFICIENTS: '{"exa":1.9}',
+  });
+  const zhFallback = makeRequest(['--provider', 'exa,tavily', '--search', '人工智能'], fallbackCfg);
+  if (zhFallback.selection.mode === 'fusion') {
+    assert.equal(zhFallback.selection.coefficients.get('exa'), 1.9);
+  }
+  const enFallback = makeRequest(
+    ['--provider', 'exa,tavily', '--search', 'hello world'],
+    fallbackCfg,
+  );
+  if (enFallback.selection.mode === 'fusion') {
+    assert.equal(enFallback.selection.coefficients.get('exa'), 1.9);
+  }
+  const allBlank = makeRequest(
+    ['--provider', 'exa,tavily', '--search', '人工智能'],
+    allKeysConfig({
+      PLATYPUS_RRF_COEFFICIENTS_ZH: '',
+      PLATYPUS_RRF_COEFFICIENTS_EN: '',
+      PLATYPUS_RRF_COEFFICIENTS: '  ',
+    }),
+  );
+  if (allBlank.selection.mode === 'fusion') {
+    assert.equal(allBlank.selection.coefficients.get('exa'), DEFAULT_RRF_COEFFICIENTS.exa);
+    assert.equal(allBlank.selection.coefficients.get('tavily'), DEFAULT_RRF_COEFFICIENTS.tavily);
+  }
+
+  // 5) Validation rejects unknown provider / non-positive / malformed JSON in fusion, ignored in single
+  for (const bad of ['{"unknown":1}', '{"exa":0}', '{"exa":-2}', '[]', 'not-json']) {
+    const badZh = allKeysConfig({ PLATYPUS_RRF_COEFFICIENTS_ZH: bad });
+    assert.throws(
+      () => makeRequest(['--provider', 'exa,tavily', '--search', '中文查询'], badZh),
+      /PLATYPUS_RRF_COEFFICIENTS_ZH/u,
+    );
+    assert.doesNotThrow(() => makeRequest(['--provider', 'exa', '--search', '中文查询'], badZh));
+
+    const badEn = allKeysConfig({ PLATYPUS_RRF_COEFFICIENTS_EN: bad });
+    assert.throws(
+      () => makeRequest(['--provider', 'all', '--search', 'english query'], badEn),
+      /PLATYPUS_RRF_COEFFICIENTS_EN/u,
+    );
+    assert.doesNotThrow(() =>
+      makeRequest(['--provider', 'exa', '--search', 'english query'], badEn),
+    );
+  }
+
+  // 6) End-to-end fusion ranking flips between ZH and EN queries
+  const mockFetch: typeof fetch = async (input) => {
+    const url = String(input);
+    if (url.includes('api.exa.ai')) {
+      return new Response(
+        JSON.stringify({
+          results: [{ url: 'https://exa.example.com/1', title: 'Exa Hit', text: 'exa snippet' }],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+    return new Response(
+      JSON.stringify({
+        results: [
+          { url: 'https://tavily.example.com/1', title: 'Tavily Hit', content: 'tavily snippet' },
+        ],
+      }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } },
+    );
+  };
+  const zhRes = await searchService.search(zhReq, cfg, mockFetch);
+  assert.equal(zhRes.ok, true);
+  assert.equal(zhRes.results[0]?.url, 'https://exa.example.com/1');
+  assert.equal(zhRes.providers.exa?.coefficient, 2.2);
+  assert.equal(zhRes.providers.tavily?.coefficient, DEFAULT_RRF_COEFFICIENTS.tavily);
+
+  const enRes = await searchService.search(enReq, cfg, mockFetch);
+  assert.equal(enRes.ok, true);
+  assert.equal(enRes.results[0]?.url, 'https://tavily.example.com/1');
+  assert.equal(enRes.providers.tavily?.coefficient, 2.4);
+  assert.equal(enRes.providers.exa?.coefficient, DEFAULT_RRF_COEFFICIENTS.exa);
+});
+
+test('Opt5: stripUnsafeInvisible removes unsafe controls/invisible chars while preserving ZWJ, ZWNJ, LRM/RLM, VS16, and whitespace', () => {
+  // Bidi embedding/override (U+202A–U+202E)
+  assert.equal(stripUnsafeInvisible('a\u202Ab\u202Bc\u202Cd\u202De\u202Ef'), 'abcdef');
+  // Bidi isolate controls (U+2066–U+2069)
+  assert.equal(stripUnsafeInvisible('a\u2066b\u2067c\u2068d\u2069e'), 'abcde');
+  // Unicode Tags (U+E0000–U+E007F)
+  const tagSmuggling = `normal${String.fromCodePoint(0xe0000, 0xe0001, 0xe0041, 0xe007f)}text`;
+  assert.equal(stripUnsafeInvisible(tagSmuggling), 'normaltext');
+  // ZWSP (U+200B), WJ (U+2060), BOM (U+FEFF), SHY (U+00AD)
+  assert.equal(stripUnsafeInvisible('\uFEFFcon\u00ADnec\u200Btion\u2060!'), 'connection!');
+  // C0 controls (except \t \n \r), DEL (U+007F), and C1 controls (U+0080–U+009F)
+  assert.equal(
+    stripUnsafeInvisible(
+      'ok\u0000\u0007\u0008\u000B\u000C\u000E\u001F\u007F\u0080\u0085\u009F\t\n\rend',
+    ),
+    'ok\t\n\rend',
+  );
+
+  // Preserved: Emoji ZWJ (U+200D) and VS16 (U+FE0F)
+  const emoji = '👨‍👩‍👧‍👦 😮‍💨 🙂‍↔️ 🛠️ ⚠️';
+  assert.equal(stripUnsafeInvisible(emoji), emoji);
+  assert.ok(stripUnsafeInvisible(emoji).includes('\u200D'));
+  assert.ok(stripUnsafeInvisible(emoji).includes('\uFE0F'));
+
+  // Preserved: Persian ZWNJ (U+200C)
+  const persian = 'می‌خواهم کتاب‌ها را بخوانم';
+  assert.equal(stripUnsafeInvisible(persian), persian);
+  assert.ok(stripUnsafeInvisible(persian).includes('\u200C'));
+
+  // Preserved: LRM (U+200E) and RLM (U+200F)
+  const directional = 'مرحبا\u200E123\u200F!';
+  assert.equal(stripUnsafeInvisible(directional), directional);
+});
+
+test('Opt5: mandatory sanitization runs before truncation, title_contains matching, and AI length validation', async () => {
+  // 1) truncateSnippet strips unsafe invisible chars BEFORE counting snippet_max_chars
+  const trunc = truncateSnippet('abc\u200B\u200B\u200Bdef', 6);
+  assert.deepEqual(trunc, { snippet: 'abcdef', truncated: false });
+  assert.deepEqual(truncateSnippet('\u200B\u202E\uFEFF', 10), { snippet: null, truncated: false });
+
+  // 2) End-to-end title & snippet cleaning (without AI) + title_contains across JSON (exa) and HTML (bing_web)
+  const exaReq = makeRequest([
+    '--provider',
+    'exa',
+    '--search',
+    'security',
+    '--title_contains',
+    'TrojanSource',
+    '--snippet_max_chars',
+    '26',
+  ]);
+  const exaRes = await searchService.search(
+    exaReq,
+    allKeysConfig(),
+    async () =>
+      new Response(
+        JSON.stringify({
+          results: [
+            {
+              url: 'https://docs.example.com/a',
+              title: 'Trojan\u202E&#x200B;Source Guide 🛠️',
+              text: `\uFEFFhello\u200B\u00AD\u0007${String.fromCodePoint(0xe0041)} world 👨‍👩‍👧‍👦 می‌خواهم`,
+            },
+          ],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      ),
+  );
+  assert.equal(exaRes.ok, true);
+  assert.equal(exaRes.results.length, 1);
+  assert.equal(exaRes.results[0]?.title, 'TrojanSource Guide 🛠️');
+  assert.equal(exaRes.results[0]?.snippet, 'hello world 👨‍👩‍👧‍👦 می\u200Cخوا');
+  assert.equal(exaRes.results[0]?.truncated, true);
+
+  // HTML provider (bing_web) title does not go through display(), verified via sanitizeHitFields after mapHit
+  const bingReq = makeRequest(
+    ['--provider', 'bing_web', '--search', 'security', '--title_contains', 'VisibleTitle'],
+    configFrom({}),
+  );
+  const bingHtml =
+    '<html><body><ol id="b_results"><li class="b_algo"><h2><a href="https://example.org/post">Visible\u200B\u2066Title</a></h2><div class="b_caption"><p>clean\u200B\u202E snippet 👨‍👩‍👧‍👦</p></div></li></ol></body></html>';
+  const bingRes = await searchService.search(
+    bingReq,
+    configFrom({}),
+    async () => new Response(bingHtml, { status: 200, headers: { 'Content-Type': 'text/html' } }),
+  );
+  assert.equal(bingRes.ok, true);
+  assert.equal(bingRes.results.length, 1);
+  assert.equal(bingRes.results[0]?.title, 'VisibleTitle');
+  assert.equal(bingRes.results[0]?.snippet, 'clean snippet 👨‍👩‍👧‍👦');
+
+  // 3) AI length validation uses the post-stripped snippet as baseline (rejects 6 chars when stripped len is 5)
+  const server = createServer((req, res) => {
+    let body = '';
+    req.on('data', (chunk) => {
+      body += chunk;
+    });
+    req.on('end', () => {
+      const parsed = JSON.parse(body) as { messages: Array<{ role: string; content: string }> };
+      const userMsg = parsed.messages.find((m) => m.role === 'user')?.content ?? '';
+      assert.equal(userMsg, JSON.stringify(['hello']));
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(
+        JSON.stringify({
+          choices: [{ message: { role: 'assistant', content: JSON.stringify(['hello!']) } }],
+        }),
+      );
+    });
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address() as AddressInfo;
+  try {
+    const aiCfg = allKeysConfig({
+      PLATYPUS_AI_FORMAT: 'openai',
+      PLATYPUS_AI_API_KEY: 'ai-test-key',
+      PLATYPUS_AI_MODEL: 'gpt-test',
+      PLATYPUS_AI_BASE_URL: `http://127.0.0.1:${port}/v1`,
+    });
+    const aiReq = makeRequest(['--provider', 'exa', '--search', 'hello'], aiCfg, {
+      aiEnabled: true,
+    });
+    const aiRes = await searchService.search(
+      aiReq,
+      aiCfg,
+      async () =>
+        new Response(
+          JSON.stringify({
+            results: [
+              {
+                url: 'https://docs.example.com/ai',
+                title: 'AI Baseline',
+                text: 'hello\u200B\u200B\u200B',
+              },
+            ],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+    );
+    assert.equal(aiRes.ok, true);
+    assert.equal(aiRes.results[0]?.snippet, 'hello');
+    assert.equal(aiRes.ai.status, 'failed');
+    assert.equal(aiRes.ai.reason, 'ai_invalid_output');
+  } finally {
+    server.close();
+  }
 });

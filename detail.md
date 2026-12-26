@@ -1,6 +1,6 @@
 # Platypus 架构与决策金标准（v2）
 
-**最后更新：2026-12-26（优化 1：A/B/C 三档分类 + 结构化 `list` + 3 家 C 档免 Key 渠道）**
+**最后更新：2026-12-26（优化 2：按查询语言切分 RRF 权重 + 优化 5：强制轻量化不可见 Unicode 清洗）**
 
 本文档是 Platypus 项目的架构金标准与代码结构说明，与 `source-code/src/` 及构建产物 `scripts/platypus.js` 严格同步。
 
@@ -15,7 +15,7 @@
 | **D3** | 彻底清理不留兼容 | 14 家网页渠道（A/B/C 三档）全部统一归口 `--provider`，移除旧 `search <web_provider>` 原生命令；`zhihu`、`doubao` 已移出主程序并拆至独立工具目录独立交付，不随主 skill 发布，也不进 `list` 与 `all`（不引入 Z 档回流主程序）。 |
 | **D4** | 专属参数 CLI→JSON 融合层 | 统一入口单渠道使用 `--<field>[.<leaf>]` 语法（去掉渠道前缀，字段名即上游路径），按渠道 `OptionSpec` schema 严格类型解码（不从字符串猜类型，纯数字文本保字符串），支持嵌套叶子合并与重复数组传参。禁止覆盖公共交集生成的受保护路径；旧 `--<provider>.<field>` 前缀不再接受。逗号多渠道与 `all` 只收公共交集与全局控制，携带任何专属参数整批预检失败。单渠道另有 JSON 补丁 `--extra-json` / `--extra-json-file` 作非常规逃生通道。`--provider <渠道> --help` 由 schema 自动生成。 |
 | **D5** | 统一响应 JSON v2（三态） | `schema_version: 2`，字段含 `mode`、`ok`、`successful_providers`、`failures[]`、`skipped[]`、`providers`、`limit`、`unique_candidates`、`results[]`、`shortfall`、`shortfall_reason`、`ai`、`ai_error_log`。移除 `used_provider` 与 `not_needed`。所有统一渠道非 200 响应体直接丢弃不读，错误摘要严格脱敏。 |
-| **D6** | RRF 后 AI 清洗 + 错误日志 | AI 清洗在 RRF 之后，用户消息仅向模型发送最终非空 `results[].snippet` JSON 字符串数组（不发搜索词、`rank`、分数或渠道），靠数组顺序在本地一一对应；严格校验条数一致、纯字符串（拒绝对象/多余字段）、非空、长度不超原文且不新增或篡改链接目标，不改变排序、不覆盖原 `snippet`，成功附加 `cleaned_snippet`（`ai.status="ok"`, `ai_error_log=null`）。失败回退原结果（搜索成功仍退出 0），将脱敏错误写入 `$TMPDIR/platypus/ai-errors-log-<uuid>.txt`（目录不存在则创建；I/O 不可写时返回 `ai_error_log=null` 且不丢失搜索结果），每条格式 `时间戳 : 渠道 : 脱敏后的上游原始错误内容`（渠道填 `ai-clean(<model>)` 或 `ai-clean`）。 |
+| **D6** | 强制轻量清洗 + RRF 后 AI 清洗与错误日志 | **强制轻量化不可见 Unicode 清洗**（始终启用，发生在 AI 清洗之前）：在 `mapHit` 后、`truncateSnippet` 与 `--title_contains` 匹配前对 `title` 和 `snippet` 强制清除 `U+202A–U+202E`、`U+2066–U+2069`、`U+E0000–U+E007F`、`U+200B`、`U+2060`、`U+FEFF`、`U+00AD` 及 C0/C1 控制符（保留 `\t`/`\n`/`\r`）；明确保留 `U+200C`（ZWNJ）、`U+200D`（ZWJ）、`U+200E`/`U+200F`（LRM/RLM）与 `U+FE0F`（VS16），确保 AI 清洗长度校验以清洗后 `snippet` 为一致基准。**AI 清洗**在 RRF 之后，用户消息仅向模型发送最终非空 `results[].snippet` JSON 字符串数组（不发搜索词、`rank`、分数或渠道），靠数组顺序在本地一一对应；严格校验条数一致、纯字符串（拒绝对象/多余字段）、非空、长度不超原文且不新增或篡改链接目标，不改变排序、不覆盖原 `snippet`，成功附加 `cleaned_snippet`（`ai.status="ok"`, `ai_error_log=null`）。失败回退原结果（搜索成功仍退出 0），将脱敏错误写入 `$TMPDIR/platypus/ai-errors-log-<uuid>.txt`（目录不存在则创建；I/O 不可写时返回 `ai_error_log=null` 且不丢失搜索结果），每条格式 `时间戳 : 渠道 : 脱敏后的上游原始错误内容`（渠道填 `ai-clean(<model>)` 或 `ai-clean`）。 |
 
 ---
 
@@ -65,10 +65,10 @@ flowchart LR
 - `config.ts`：显式 `--env`（多文件后覆盖前，空值遮蔽环境）与 `process.env` 配置加载。
 - `search/types.ts`：全量 DTO/VO 与 Java 式接口契约（`SearchRequestDTO`、`CommonDTO`、`DateWindowVO`、`DomainFilterVO`、`OptionSpec`、`Capabilities`、`ProviderPlan`、`WebAdapter`、`WebProviderDescriptor`、`ReadySearch`、`SearchService`、`UnifiedResponseDTO`）。
 - `search/date.ts`：闭区间日期解析与 UTC 日历运算（`parseDateWindow`、`shiftDay`、`utcDay`、`calendarDay`）。
-- `search/filter.ts`：域名规范化、站点路径、保守规范化 URL（`canonicalUrl`）、逐行后筛（`rejectRow`）、统计守恒工具。
+- `search/filter.ts`：强制轻量化不可见 Unicode 清洗（`stripUnsafeInvisible`、`sanitizeHitFields`，整合进 `display` 与 `truncateSnippet`）、域名规范化、站点路径、保守规范化 URL（`canonicalUrl`）、逐行后筛（`rejectRow`）、统计守恒工具。
 - `search/schema.ts`：专属参数 `--<field>[.<leaf>]` 严格类型解码、受保护路径冲突拦截、叶子级合并及 schema 帮助生成。
 - `search/patch.ts`：单渠道 JSON 补丁 `--extra-json` / `--extra-json-file` 的严格解析、字段安全、受保护路径与 GET 标量限制。
-- `search/options.ts`：统一搜索 CLI 解析为 `SearchRequestDTO`（强制 `--provider`、公共参数、专属 token 分组）。
+- `search/options.ts`：统一搜索 CLI 解析为 `SearchRequestDTO`（强制 `--provider`、公共参数、专属 token 分组、按非空白 Unicode 码点 `≥51%` 阈值判定查询语言并解析 `PLATYPUS_RRF_COEFFICIENTS_ZH` / `PLATYPUS_RRF_COEFFICIENTS_EN` → `PLATYPUS_RRF_COEFFICIENTS` → 默认系数）。
 - `search/executor.ts`：批次预检与 `ReadySearch` 工厂（本地构包异常捕获 `request_error`、独立超时、禁止重定向、支持 `json`/`text` 响应读取以承载 MCP SSE 与网页 HTML 渠道、全渠道非 200 错误体丢弃、脱敏）。
 - `search/fuse.ts`：规范化 URL 聚票、单家原序 / 多家 RRF 计分、全局 `max_per_host` 限额及统计扣减。
 - `search/run.ts`：`UnifiedSearchService` 编排并发执行、三态归并、RRF 融合与 AI 清洗，产出 `UnifiedResponseDTO`。

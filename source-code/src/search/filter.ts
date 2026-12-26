@@ -10,8 +10,28 @@ import {
   type Stats,
 } from './types.js';
 
+// 仅清除可安全强制删除的不可见/格式与控制字符（保留 \t、\n、\r 以及 U+200C/U+200D/U+200E/U+200F/U+FE0F）。
+const UNSAFE_INVISIBLE_RE =
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: strip unsafe invisible and C0/C1 control characters
+  /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u00AD\u200B\u202A-\u202E\u2060\u2066-\u2069\uFEFF\u{E0000}-\u{E007F}]/gu;
+
+export function stripUnsafeInvisible(text: string): string {
+  return text.replace(UNSAFE_INVISIBLE_RE, '');
+}
+
+export function sanitizeHitFields(hit: HitFields): HitFields {
+  const title = hit.title !== null ? stripUnsafeInvisible(hit.title).trim() || null : null;
+  const snippet = hit.snippet !== null ? stripUnsafeInvisible(hit.snippet) || null : null;
+  return {
+    title,
+    snippet,
+    truncated: snippet === null ? false : hit.truncated,
+    published_at: hit.published_at,
+  };
+}
+
 export function display(text: string): string {
-  return decodeHTML(text).normalize('NFC').replace(/\s+/gu, ' ').trim();
+  return stripUnsafeInvisible(decodeHTML(text)).normalize('NFC').replace(/\s+/gu, ' ').trim();
 }
 
 export function normalizeDomain(value: string): string {
@@ -71,7 +91,8 @@ export function truncateSnippet(
   raw: string,
   maxChars: number,
 ): { snippet: string | null; truncated: boolean } {
-  const points = Array.from(raw);
+  const cleaned = stripUnsafeInvisible(raw);
+  const points = Array.from(cleaned);
   return {
     snippet: points.slice(0, maxChars).join('') || null,
     truncated: points.length > maxChars,

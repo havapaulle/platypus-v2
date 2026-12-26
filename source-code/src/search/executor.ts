@@ -8,7 +8,14 @@ import {
   sanitizeRequestId,
   sanitizeSecretText,
 } from '../providers/safe-http.js';
-import { canonicalUrl, createEmptyStats, dropStat, freezeStats, rejectRow } from './filter.js';
+import {
+  canonicalUrl,
+  createEmptyStats,
+  dropStat,
+  freezeStats,
+  rejectRow,
+  sanitizeHitFields,
+} from './filter.js';
 import {
   type ExecutedVO,
   type FailureKind,
@@ -231,7 +238,7 @@ function createReadySearch<Name extends WebId, E, P extends JsonObject>(
             continue;
           }
           const host = url.hostname.replace(/\.$/u, '');
-          const hitFields = adapter.mapHit(row, plan.filters.snippetMaxChars);
+          const hitFields = sanitizeHitFields(adapter.mapHit(row, plan.filters.snippetMaxChars));
           const reason = rejectRow(plan.filters, plan.dateCheck, url, host, hitFields);
           if (reason) {
             dropStat(stats, reason);

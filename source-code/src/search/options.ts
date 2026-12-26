@@ -33,32 +33,86 @@ function parsePositiveInt(raw: string, flag: string, max = Number.MAX_SAFE_INTEG
   return value;
 }
 
-function parseCoefficients(config: GetConfig): Map<WebId, number> {
+export type QueryLanguage = 'zh' | 'en' | 'other';
+
+/**
+ * 按非空白 Unicode 码点统计查询语言：
+ * - 中文汉字（`\p{Script=Han}`）占非空白码点 >= 51% 判为 `'zh'`；
+ * - ASCII 英文字母（`[A-Za-z]`）占非空白码点 >= 51% 判为 `'en'`；
+ * - 其余（含空串、纯数字/标点、中英混写均未达 51%、其他语种）判为 `'other'`。
+ */
+export function detectQueryLanguage(query: string): QueryLanguage {
+  let total = 0;
+  let han = 0;
+  let latin = 0;
+  for (const ch of query) {
+    if (/\s/u.test(ch)) continue;
+    total++;
+    if (/\p{Script=Han}/u.test(ch)) {
+      han++;
+    } else if (/^[A-Za-z]$/u.test(ch)) {
+      latin++;
+    }
+  }
+  if (total === 0) return 'other';
+  if (han * 100 >= total * 51) return 'zh';
+  if (latin * 100 >= total * 51) return 'en';
+  return 'other';
+}
+
+function resolveCoefficientsConfig(
+  config: GetConfig,
+  queryLang: QueryLanguage,
+): { envName: string; raw: string } | undefined {
+  if (queryLang === 'zh') {
+    const zhRaw = config('PLATYPUS_RRF_COEFFICIENTS_ZH');
+    if (zhRaw?.trim()) {
+      return { envName: 'PLATYPUS_RRF_COEFFICIENTS_ZH', raw: zhRaw };
+    }
+  } else if (queryLang === 'en') {
+    const enRaw = config('PLATYPUS_RRF_COEFFICIENTS_EN');
+    if (enRaw?.trim()) {
+      return { envName: 'PLATYPUS_RRF_COEFFICIENTS_EN', raw: enRaw };
+    }
+  }
+  const fallbackRaw = config('PLATYPUS_RRF_COEFFICIENTS');
+  if (fallbackRaw?.trim()) {
+    return { envName: 'PLATYPUS_RRF_COEFFICIENTS', raw: fallbackRaw };
+  }
+  return undefined;
+}
+
+function parseCoefficients(config: GetConfig, queryLang: QueryLanguage): Map<WebId, number> {
   const map = new Map<WebId, number>();
   for (const id of WEB_PROVIDER_IDS) {
     map.set(id, DEFAULT_RRF_COEFFICIENTS[id]);
   }
-  const raw = config('PLATYPUS_RRF_COEFFICIENTS');
-  if (raw === undefined || !raw.trim()) return map;
+  const resolved = resolveCoefficientsConfig(config, queryLang);
+  if (!resolved) return map;
+  const { envName, raw } = resolved;
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
   } catch {
-    throw new PreflightError('PLATYPUS_RRF_COEFFICIENTS 必须为支持的渠道名到正数的 JSON 对象');
+    throw new PreflightError(`${envName} 必须为支持的渠道名到正数的 JSON 对象`);
   }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    throw new PreflightError('PLATYPUS_RRF_COEFFICIENTS 必须为支持的渠道名到正数的 JSON 对象');
+    throw new PreflightError(`${envName} 必须为支持的渠道名到正数的 JSON 对象`);
   }
   for (const [key, value] of Object.entries(parsed)) {
     if (!isWebProvider(key) || typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
-      throw new PreflightError('PLATYPUS_RRF_COEFFICIENTS 必须为支持的渠道名到正数的 JSON 对象');
+      throw new PreflightError(`${envName} 必须为支持的渠道名到正数的 JSON 对象`);
     }
     map.set(key, value);
   }
   return map;
 }
 
-function parseProviderSelection(raw: string | undefined, config: GetConfig): Selection {
+type RawProviderSelection =
+  | Readonly<{ mode: 'single'; names: readonly [WebId] }>
+  | Readonly<{ mode: 'fusion'; names: readonly WebId[] }>;
+
+function parseProviderSelection(raw: string | undefined): RawProviderSelection {
   if (raw === undefined || !raw.trim()) {
     throw new PreflightError(
       [
@@ -76,7 +130,6 @@ function parseProviderSelection(raw: string | undefined, config: GetConfig): Sel
     return {
       mode: 'fusion',
       names: [...WEB_PROVIDER_IDS],
-      coefficients: parseCoefficients(config),
     };
   }
   const tierSelectors: Record<string, ProviderTier> = {
@@ -89,7 +142,6 @@ function parseProviderSelection(raw: string | undefined, config: GetConfig): Sel
     return {
       mode: 'fusion',
       names: getWebProvidersByTier(tier).map((desc) => desc.name),
-      coefficients: parseCoefficients(config),
     };
   }
   const parts = trimmed.split(',');
@@ -120,7 +172,6 @@ function parseProviderSelection(raw: string | undefined, config: GetConfig): Sel
   return {
     mode: 'fusion',
     names,
-    coefficients: parseCoefficients(config),
   };
 }
 
@@ -224,12 +275,21 @@ export function parseSearchRequest(
     }
   }
 
-  const selection = parseProviderSelection(scalars.get('provider'), config);
+  const rawSelection = parseProviderSelection(scalars.get('provider'));
 
   const query = scalars.get('search');
   if (!query || !query.trim()) {
     throw new PreflightError('缺少搜索词: --search <文本>');
   }
+
+  const selection: Selection =
+    rawSelection.mode === 'fusion'
+      ? {
+          mode: 'fusion',
+          names: rawSelection.names,
+          coefficients: parseCoefficients(config, detectQueryLanguage(query)),
+        }
+      : rawSelection;
 
   if (patchInline !== undefined && patchFile !== undefined) {
     throw new PreflightError('--extra-json 与 --extra-json-file 不能同时使用');
