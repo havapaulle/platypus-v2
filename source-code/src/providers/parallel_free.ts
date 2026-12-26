@@ -256,7 +256,6 @@ export const parallelFreeDescriptor: WebProviderDescriptor<
   name: 'parallel_free',
   kind: 'web',
   tier: 'C',
-  listOrder: 11,
   fusionOrder: 11,
   requiredConfig: [],
   options: OPTIONS,

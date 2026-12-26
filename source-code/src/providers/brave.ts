@@ -105,7 +105,6 @@ export const braveDescriptor: WebProviderDescriptor<'brave', BraveExtra, BravePa
   name: 'brave',
   kind: 'web',
   tier: 'B',
-  listOrder: 5,
   fusionOrder: 5,
   requiredConfig: ['PLATYPUS_BRAVE_API_KEY'],
   options: OPTIONS,

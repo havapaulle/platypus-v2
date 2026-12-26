@@ -103,7 +103,6 @@ export const tavilyDescriptor: WebProviderDescriptor<'tavily', TavilyExtra, Tavi
   name: 'tavily',
   kind: 'web',
   tier: 'B',
-  listOrder: 6,
   fusionOrder: 6,
   requiredConfig: ['PLATYPUS_TAVILY_API_KEY'],
   options: OPTIONS,

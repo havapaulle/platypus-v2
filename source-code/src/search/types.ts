@@ -324,7 +324,6 @@ export interface WebProviderDescriptor<
   readonly name: Name;
   readonly kind: 'web';
   readonly tier: ProviderTier;
-  readonly listOrder: number;
   readonly fusionOrder: number;
   readonly requiredConfig: readonly string[];
   readonly options: readonly OptionSpec[];

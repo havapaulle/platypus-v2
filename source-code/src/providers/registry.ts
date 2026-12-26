@@ -44,13 +44,10 @@ export const WEB_DESCRIPTORS = [
 
 function validateRegistry(): void {
   const names = new Set<string>();
-  const listOrders = new Set<number>();
   const fusionOrders = new Set<number>();
   for (const desc of WEB_DESCRIPTORS) {
     if (names.has(desc.name)) throw new Error(`重复注册渠道: ${desc.name}`);
     names.add(desc.name);
-    if (listOrders.has(desc.listOrder)) throw new Error(`重复 listOrder: ${desc.listOrder}`);
-    listOrders.add(desc.listOrder);
     if (desc.tier !== 'A' && desc.tier !== 'B' && desc.tier !== 'C') {
       throw new Error(`渠道分档非法: ${desc.name}`);
     }
@@ -85,7 +82,7 @@ export const WEB_PROVIDERS: readonly AnyWebProviderDescriptor[] = [...WEB_DESCRI
 );
 
 export const ALL_PROVIDERS: readonly AnyWebProviderDescriptor[] = [...WEB_DESCRIPTORS].sort(
-  (a, b) => a.listOrder - b.listOrder,
+  (a, b) => a.tier.localeCompare(b.tier) || a.name.localeCompare(b.name),
 );
 
 export const WEB_PROVIDER_IDS: readonly WebId[] = WEB_PROVIDERS.map((d) => d.name);

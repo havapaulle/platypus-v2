@@ -85,7 +85,6 @@ export const epochalDescriptor: WebProviderDescriptor<'epochal', EpochalExtra, E
   name: 'epochal',
   kind: 'web',
   tier: 'A',
-  listOrder: 3,
   fusionOrder: 3,
   requiredConfig: ['PLATYPUS_EPOCHAL_API_KEY'],
   options: OPTIONS,

@@ -94,15 +94,15 @@ test('registry exposes 14 A/B/C web providers only, excludes ollama, jina, zhihu
   assert.equal(ALL_PROVIDERS.length, 14);
   assert.deepEqual(
     getWebProvidersByTier('A').map((d) => d.name),
-    ['exa', 'keenable', 'perplexity', 'epochal', 'parallel'],
+    ['epochal', 'exa', 'keenable', 'parallel', 'perplexity'],
   );
   assert.deepEqual(
     getWebProvidersByTier('B').map((d) => d.name),
-    ['brave', 'tavily', 'you', 'anysearch', 'tinyfish', 'linkup'],
+    ['anysearch', 'brave', 'linkup', 'tavily', 'tinyfish', 'you'],
   );
   assert.deepEqual(
     getWebProvidersByTier('C').map((d) => d.name),
-    ['parallel_free', 'bing_web', 'quark'],
+    ['bing_web', 'parallel_free', 'quark'],
   );
   assert.equal(REGISTERED_PROVIDER_IDS.includes('ollama' as never), false);
   assert.equal(REGISTERED_PROVIDER_IDS.includes('jina' as never), false);

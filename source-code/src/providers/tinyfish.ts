@@ -92,7 +92,6 @@ export const tinyfishDescriptor: WebProviderDescriptor<'tinyfish', TinyFishExtra
     name: 'tinyfish',
     kind: 'web',
     tier: 'B',
-    listOrder: 9,
     fusionOrder: 9,
     requiredConfig: ['PLATYPUS_TINYFISH_API_KEY'],
     options: OPTIONS,

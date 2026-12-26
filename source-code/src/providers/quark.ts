@@ -1152,7 +1152,6 @@ export const quarkDescriptor: WebProviderDescriptor<'quark', QuarkExtra, QuarkPa
   name: 'quark',
   kind: 'web',
   tier: 'C',
-  listOrder: 13,
   fusionOrder: 13,
   requiredConfig: [],
   options: OPTIONS,

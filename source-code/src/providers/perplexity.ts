@@ -113,7 +113,6 @@ export const perplexityDescriptor: WebProviderDescriptor<
   name: 'perplexity',
   kind: 'web',
   tier: 'A',
-  listOrder: 2,
   fusionOrder: 2,
   requiredConfig: ['PLATYPUS_PERPLEXITY_API_KEY'],
   options: OPTIONS,

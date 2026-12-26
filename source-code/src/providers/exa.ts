@@ -125,7 +125,6 @@ export const exaDescriptor: WebProviderDescriptor<'exa', ExaExtra, ExaParams> = 
   name: 'exa',
   kind: 'web',
   tier: 'A',
-  listOrder: 0,
   fusionOrder: 0,
   requiredConfig: ['PLATYPUS_EXA_API_KEY'],
   options: OPTIONS,

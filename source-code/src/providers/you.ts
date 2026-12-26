@@ -78,7 +78,6 @@ export const youDescriptor: WebProviderDescriptor<'you', YouExtra, YouParams> = 
   name: 'you',
   kind: 'web',
   tier: 'B',
-  listOrder: 7,
   fusionOrder: 8,
   requiredConfig: ['PLATYPUS_YOU_API_KEY'],
   options: OPTIONS,

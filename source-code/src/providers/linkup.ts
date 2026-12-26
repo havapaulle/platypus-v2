@@ -61,7 +61,6 @@ export const linkupDescriptor: WebProviderDescriptor<'linkup', LinkupExtra, Link
   name: 'linkup',
   kind: 'web',
   tier: 'B',
-  listOrder: 10,
   fusionOrder: 10,
   requiredConfig: ['PLATYPUS_LINKUP_API_KEY'],
   options: OPTIONS,

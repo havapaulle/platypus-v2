@@ -72,7 +72,6 @@ export const anysearchDescriptor: WebProviderDescriptor<
   name: 'anysearch',
   kind: 'web',
   tier: 'B',
-  listOrder: 8,
   fusionOrder: 7,
   requiredConfig: ['PLATYPUS_ANYSEARCH_API_KEY'],
   options: OPTIONS,

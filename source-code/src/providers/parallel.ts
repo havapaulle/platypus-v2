@@ -60,7 +60,6 @@ export const parallelDescriptor: WebProviderDescriptor<'parallel', ParallelExtra
     name: 'parallel',
     kind: 'web',
     tier: 'A',
-    listOrder: 4,
     fusionOrder: 4,
     requiredConfig: ['PLATYPUS_PARALLEL_API_KEY'],
     options: OPTIONS,

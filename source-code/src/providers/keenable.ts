@@ -113,7 +113,6 @@ export const keenableDescriptor: WebProviderDescriptor<'keenable', KeenableExtra
     name: 'keenable',
     kind: 'web',
     tier: 'A',
-    listOrder: 1,
     fusionOrder: 1,
     requiredConfig: ['PLATYPUS_KEENABLE_API_KEY'],
     options: OPTIONS,
