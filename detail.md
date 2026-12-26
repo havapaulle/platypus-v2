@@ -66,7 +66,7 @@ flowchart LR
 - `config.ts`：显式 `--env`（多文件后覆盖前，空值遮蔽环境）与 `process.env` 配置加载。
 - `search/types.ts`：全量 DTO/VO 与 Java 式接口契约（`SearchRequestDTO`、`CommonDTO`、`DateWindowVO`、`DomainFilterVO`、`OptionSpec`、`Capabilities`、`ProviderPlan`、`WebAdapter`、`WebProviderDescriptor`、`ReadySearch`、`SearchService`、`UnifiedResponseDTO`）。
 - `search/date.ts`：闭区间日期解析与 UTC 日历运算（`parseDateWindow`、`shiftDay`、`utcDay`、`calendarDay`）。
-- `search/filter.ts`：强制轻量化不可见 Unicode 清洗（`stripUnsafeInvisible`、`sanitizeHitFields`，整合进 `display` 与 `truncateSnippet`）、域名规范化、站点路径、保守规范化 URL（`canonicalUrl`）、逐行后筛（`rejectRow`）、统计守恒工具。
+- `search/filter.ts`：强制轻量化不可见 Unicode 清洗（`stripUnsafeInvisible`、`sanitizeHitFields`，整合进 `display` 与 `truncateSnippet`）、域名规范化、站点路径、规范化去重 Key（`canonicalUrl`，去协议头与尾斜杠、不折 `www.` 与子域、保留非默认端口与路径大小写、非签名链接剥离扩展跟踪参数黑名单并按参数名稳定排序、签名链接豁免、去普通锚点留 `#/`/`#!`）与无协议头展示 URL（`formatDisplayUrl`）、逐行后筛（`rejectRow`）、统计守恒工具。
 - `search/schema.ts`：专属参数 `--<field>[.<leaf>]` 严格类型解码、受保护路径冲突拦截、叶子级合并及 schema 帮助生成。
 - `search/patch.ts`：单渠道 JSON 补丁 `--extra-json` / `--extra-json-file` 的严格解析、字段安全、受保护路径与 GET 标量限制。
 - `search/options.ts`：统一搜索 CLI 解析为 `SearchRequestDTO`（强制 `--provider`、公共参数、专属 token 分组、按非空白 Unicode 码点 `≥51%` 阈值判定查询语言并解析 `PLATYPUS_RRF_COEFFICIENTS_ZH` / `PLATYPUS_RRF_COEFFICIENTS_EN` → `PLATYPUS_RRF_COEFFICIENTS` → 默认系数）。

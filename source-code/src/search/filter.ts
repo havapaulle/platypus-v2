@@ -66,25 +66,42 @@ export function parseSitePath(raw: string): Readonly<{ host: string; path: strin
   return { host, path };
 }
 
+const SIGNATURE_PARAM_RE = /signature|^(?:sig|token|policy|expires|auth|x-amz-.+|x-goog-.+)$/iu;
+
+// 明确无歧义的专用追踪参数黑名单（大小写不敏感；严禁纳入 v/id/p/q/s/t/seq/type/list/page/before/hl/gl/lang/from/ref/source 等业务参数）。
+const TRACKING_PARAM_RE =
+  /^(?:utm_.*|gclid|fbclid|spm|spm_id_from|from_spmid|vd_source|msclkid|twclid|ttclid|yclid|li_fat_id|igshid|gclsrc|dclid|wbraid|gbraid|mc_cid|mc_eid|mkt_tok|srsltid|ef_id|s_kwcid|ref_src|ref_url|hsCtaTracking|__hsfp|__hssc|__hstc|_ga|_gl)$/iu;
+
+export function formatDisplayUrl(url: URL): string {
+  return url.href.replace(/^https?:\/\//iu, '');
+}
+
 export function canonicalUrl(url: URL): string {
-  const key = new URL(url);
-  key.hostname = key.hostname.replace(/\.$/u, '');
-  if (!/^#[!/]/u.test(key.hash)) key.hash = '';
-  // 保留已签名链接的参数顺序与原始编码，仅在无疑似签名时移除追踪参数。
-  const keys = Array.from(key.searchParams.keys());
-  if (
-    !keys.some((k) => /signature|^(?:sig|token|policy|expires|auth|x-amz-.+|x-goog-.+)$/iu.test(k))
-  ) {
-    key.search = key.search
-      .slice(1)
-      .split('&')
-      .filter((pair) => {
-        const name = new URLSearchParams(pair).keys().next().value ?? '';
-        return !/^(?:utm_.*|gclid|fbclid)$/iu.test(name);
-      })
-      .join('&');
+  const host = url.hostname.replace(/\.$/u, '');
+  const port = url.port ? `:${url.port}` : '';
+  const pathname = url.pathname.replace(/\/+$/u, '');
+  const hash = /^#[!/]/u.test(url.hash) ? url.hash : '';
+
+  // 保留已签名链接的参数顺序与原始编码，仅在无疑似签名时移除追踪参数并按参数名稳定排序。
+  let search = '';
+  const keys = Array.from(url.searchParams.keys());
+  if (keys.some((k) => SIGNATURE_PARAM_RE.test(k))) {
+    search = url.search;
+  } else if (url.search.length > 1) {
+    const kept: { name: string; pair: string }[] = [];
+    for (const pair of url.search.slice(1).split('&')) {
+      if (!pair) continue;
+      const name = new URLSearchParams(pair).keys().next().value ?? '';
+      if (TRACKING_PARAM_RE.test(name)) continue;
+      kept.push({ name, pair });
+    }
+    kept.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+    if (kept.length > 0) {
+      search = `?${kept.map((item) => item.pair).join('&')}`;
+    }
   }
-  return key.href;
+
+  return `${host}${port}${pathname}${search}${hash}`;
 }
 
 export function truncateSnippet(

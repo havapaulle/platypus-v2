@@ -28,7 +28,8 @@ ${formatTierSummary('C')}
   多渠道（逗号 / all）只接受公共交集与全局控制，不接受任何专属参数；违规整批预检失败。
   查看单渠道专属参数: ${CLI_COMMAND} --provider <渠道> --help
 交集选项:
-  --limit <1-50> (默认 5)  --snippet_max_chars <正整数> (默认 1000)  --max_per_host <正整数>
+  --limit <1-50> (默认 5)  --snippet_max_chars <正整数> (默认 1000)
+  --max_per_host <正整数> (按主机限额：适用于防止单站刷屏，但可能裁掉同站多篇高相关文档)
   --include_domains / --exclude_domains (可重复传参或传 JSON 数组)
   --after <YYYY-MM-DD>  --before <YYYY-MM-DD>  --between <YYYY-MM-DD,YYYY-MM-DD> (全部闭区间，含当天/首尾)
   --title_contains <文本>  --url_contains <文本>  --site_path <主机/路径>

@@ -26,7 +26,7 @@ import {
 } from '../providers/registry.js';
 import { sanitizeSecretText } from '../providers/safe-http.js';
 import { prepareBatch } from './executor.js';
-import { canonicalUrl, stripUnsafeInvisible, truncateSnippet } from './filter.js';
+import { canonicalUrl, formatDisplayUrl, stripUnsafeInvisible, truncateSnippet } from './filter.js';
 import { detectQueryLanguage, parseSearchRequest } from './options.js';
 import { applyPatch, parsePatchText } from './patch.js';
 import { searchService } from './run.js';
@@ -1510,7 +1510,7 @@ test('RRF fusion, canonical URL dedup, and max_per_host accounting conservation'
   // /a has votes from exa (rank 1, coef 1.5 -> 1.5/61) + tavily (rank 2, coef 1.0 -> 1.0/62)
   // /b has vote from tavily (rank 1, coef 1.0 -> 1.0/61), blocked by max_per_host=1
   assert.equal(res.results.length, 1);
-  assert.equal(res.results[0]?.url, 'https://example.com/a?utm_source=x');
+  assert.equal(res.results[0]?.url, 'example.com/a?utm_source=x');
   assert.deepEqual(res.results[0]?.providers, ['exa', 'tavily']);
   assert.deepEqual(res.results[0]?.source_ranks, { exa: 1, tavily: 2 });
   const expectedScore = 1.5 / 61 + 1.0 / 62;
@@ -1525,14 +1525,14 @@ test('RRF fusion, canonical URL dedup, and max_per_host accounting conservation'
     assert.equal(st.filtered, sumDropped);
   }
 
-  // Canonical URL preserves signed queries and hash routes
+  // Canonical URL strips scheme, preserves signed queries and hash routes
   assert.equal(
     canonicalUrl(new URL('https://cdn.example.com/f?utm_source=a&sig=xyz&b=1#/route')),
-    'https://cdn.example.com/f?utm_source=a&sig=xyz&b=1#/route',
+    'cdn.example.com/f?utm_source=a&sig=xyz&b=1#/route',
   );
   assert.equal(
     canonicalUrl(new URL('https://example.com/p?utm_medium=cpc&id=42#top')),
-    'https://example.com/p?id=42',
+    'example.com/p?id=42',
   );
 });
 
@@ -3599,7 +3599,7 @@ test('Opt1: parallel_free parses SSE/JSON MCP, filters local dates, and votes in
   assert.equal(res.ok, true);
   assert.deepEqual(res.successful_providers, ['parallel_free']);
   assert.equal(res.results.length, 1);
-  assert.equal(res.results[0]?.url, 'https://nodejs.org/api/http.html');
+  assert.equal(res.results[0]?.url, 'nodejs.org/api/http.html');
   assert.equal(res.results[0]?.snippet, 'Line 1\n\nLine 2');
   assert.equal(res.providers.parallel_free?.dropped_by_reason.outside_dates, 1);
   assert.equal(res.providers.parallel_free?.dropped_by_reason.include_domains, 1);
@@ -3726,11 +3726,11 @@ test('Opt1: bing_web decodes /ck/a URLs, parses nested b_algo HTML, handles date
   });
   assert.equal(res.ok, true);
   assert.equal(res.results.length, 2);
-  assert.equal(res.results[0]?.url, 'https://nodejs.org/en/download');
+  assert.equal(res.results[0]?.url, 'nodejs.org/en/download');
   assert.equal(res.results[0]?.title, 'Download Node.js®');
   assert.equal(res.results[0]?.snippet, 'Node.js runtime description.');
   assert.equal(res.results[0]?.published_at, '2026-05-19');
-  assert.equal(res.results[1]?.url, 'https://developer.mozilla.org/en-US/');
+  assert.equal(res.results[1]?.url, 'developer.mozilla.org/en-US/');
 
   // Explicit empty result page returns ok=true with 0 results
   const emptyRes = await searchService.search(req, configFrom({}), async () => {
@@ -3773,7 +3773,7 @@ test('Opt1: quark extracts hydrate JSON cards, filters local dates, and reports 
   });
   assert.equal(res.ok, true);
   assert.equal(res.results.length, 1);
-  assert.equal(res.results[0]?.url, 'https://example.cn/pg-mvcc');
+  assert.equal(res.results[0]?.url, 'example.cn/pg-mvcc');
   assert.equal(res.results[0]?.title, 'PostgreSQL MVCC 原理');
   assert.equal(res.results[0]?.snippet, 'MVCC 通过事务快照实现读写互不阻塞。');
   assert.equal(res.results[0]?.published_at, '2026-07-17T04:00:57.000Z');
@@ -4026,7 +4026,7 @@ test('Opt1-Fix M2: Bing /ck/a validates decoded targets strictly, supports relat
   );
   assert.equal(exclRes.ok, true);
   assert.equal(exclRes.results.length, 1);
-  assert.equal(exclRes.results[0]?.url, 'https://keep.example.net/v2/api');
+  assert.equal(exclRes.results[0]?.url, 'keep.example.net/v2/api');
   assert.equal(exclRes.providers.bing_web?.dropped_by_reason.invalid_url, 1);
   assert.equal(exclRes.providers.bing_web?.dropped_by_reason.exclude_domains, 1);
 
@@ -4040,7 +4040,7 @@ test('Opt1-Fix M2: Bing /ck/a validates decoded targets strictly, supports relat
   );
   assert.equal(sitePathRes.ok, true);
   assert.equal(sitePathRes.results.length, 1);
-  assert.equal(sitePathRes.results[0]?.url, 'https://docs.example.org/guide/intro');
+  assert.equal(sitePathRes.results[0]?.url, 'docs.example.org/guide/intro');
   assert.equal(sitePathRes.providers.bing_web?.dropped_by_reason.invalid_url, 1);
   assert.equal(sitePathRes.providers.bing_web?.dropped_by_reason.site_path, 1);
 
@@ -4193,7 +4193,7 @@ test('Opt1-Fix M3: parallel_free streams SSE incrementally without waiting for E
     );
     const elapsed = performance.now() - t0;
     assert.equal(fastRes.ok, true);
-    assert.equal(fastRes.results[0]?.url, 'https://example.org/fast-sse');
+    assert.equal(fastRes.results[0]?.url, 'example.org/fast-sse');
     assert.ok(elapsed < 550, `Expected incremental SSE return before timeout, took ${elapsed}ms`);
 
     // 2) Skips notifications & id:2, reassembles chunked multiline CRLF id:1
@@ -4204,7 +4204,7 @@ test('Opt1-Fix M3: parallel_free streams SSE incrementally without waiting for E
     );
     assert.equal(rightRes.ok, true);
     assert.equal(rightRes.results.length, 1);
-    assert.equal(rightRes.results[0]?.url, 'https://right-id.example/good');
+    assert.equal(rightRes.results[0]?.url, 'right-id.example/good');
 
     // 3) Only unrelated events before EOF -> invalid_response
     mode = 'unrelated_only_eof';
@@ -4382,7 +4382,7 @@ test('Opt1-Fix G1 + G2: single HTML entity decode on titles and Quark historical
   );
   assert.equal(q1999.ok, true);
   assert.equal(q1999.results.length, 1);
-  assert.equal(q1999.results[0]?.url, 'https://hist.example/1999');
+  assert.equal(q1999.results[0]?.url, 'hist.example/1999');
   assert.equal(q1999.results[0]?.published_at, '1999-12-31T23:59:59.000Z');
   assert.equal(q1999.providers.quark?.dropped_by_reason.unknown_date, 3); // 0, -1, 4102444801
   assert.equal(q1999.providers.quark?.dropped_by_reason.outside_dates, 3); // 2000, 1970, 2100
@@ -4393,13 +4393,13 @@ test('Opt1-Fix G1 + G2: single HTML entity decode on titles and Quark historical
     async () => new Response(quarkDatesHtml, { status: 200 }),
   );
   const byUrl = new Map(qUnfiltered.results.map((r) => [r.url, r.published_at]));
-  assert.equal(byUrl.get('https://hist.example/1999'), '1999-12-31T23:59:59.000Z');
-  assert.equal(byUrl.get('https://hist.example/2000'), '2000-01-01T00:00:00.000Z');
-  assert.equal(byUrl.get('https://hist.example/1970'), '1970-01-01T00:00:01.000Z');
-  assert.equal(byUrl.get('https://hist.example/2100'), '2100-01-01T00:00:00.000Z');
-  assert.equal(byUrl.get('https://hist.example/zero'), null);
-  assert.equal(byUrl.get('https://hist.example/neg'), null);
-  assert.equal(byUrl.get('https://hist.example/ms'), null);
+  assert.equal(byUrl.get('hist.example/1999'), '1999-12-31T23:59:59.000Z');
+  assert.equal(byUrl.get('hist.example/2000'), '2000-01-01T00:00:00.000Z');
+  assert.equal(byUrl.get('hist.example/1970'), '1970-01-01T00:00:01.000Z');
+  assert.equal(byUrl.get('hist.example/2100'), '2100-01-01T00:00:00.000Z');
+  assert.equal(byUrl.get('hist.example/zero'), null);
+  assert.equal(byUrl.get('hist.example/neg'), null);
+  assert.equal(byUrl.get('hist.example/ms'), null);
 });
 
 test('Opt1-Fix Regression: all 14 providers merge same URL with default and overridden RRF coefficients', async () => {
@@ -4687,7 +4687,7 @@ test('Opt1-Fix2 M2: Bing /ck/a rejects truncated UTF-8 and malformed Base64URL p
   );
   assert.equal(mixedRes.ok, true);
   assert.equal(mixedRes.results.length, 1);
-  assert.equal(mixedRes.results[0]?.url, 'https://docs.example.org/guide/test%E4%B8%AD');
+  assert.equal(mixedRes.results[0]?.url, 'docs.example.org/guide/test%E4%B8%AD');
   assert.equal(mixedRes.providers.bing_web?.dropped_by_reason.invalid_url, 2);
 });
 
@@ -4804,7 +4804,7 @@ test('Opt1-Fix2 M3: parallel_free dispatches CR-only SSE events immediately whil
     );
     const elapsed = performance.now() - t0;
     assert.equal(crRes.ok, true);
-    assert.equal(crRes.results[0]?.url, 'https://example.org/cr-only');
+    assert.equal(crRes.results[0]?.url, 'example.org/cr-only');
     assert.ok(elapsed < 550, `Expected CR-only SSE to return before timeout, took ${elapsed}ms`);
     await new Promise((r) => setTimeout(r, 30));
     assert.equal(observedEarlyClose, true);
@@ -4817,7 +4817,7 @@ test('Opt1-Fix2 M3: parallel_free dispatches CR-only SSE events immediately whil
       cfg,
     );
     assert.equal(crSplitRes.ok, true);
-    assert.equal(crSplitRes.results[0]?.url, 'https://example.org/cr-split');
+    assert.equal(crSplitRes.results[0]?.url, 'example.org/cr-split');
     assert.ok(performance.now() - t1 < 550);
 
     // 3) Split CRLF at blank-line boundary doesn't corrupt subsequent matching id:1 event
@@ -4829,7 +4829,7 @@ test('Opt1-Fix2 M3: parallel_free dispatches CR-only SSE events immediately whil
       cfg,
     );
     assert.equal(crlfRes.ok, true);
-    assert.equal(crlfRes.results[0]?.url, 'https://example.org/right-after-crlf-split');
+    assert.equal(crlfRes.results[0]?.url, 'example.org/right-after-crlf-split');
 
     // 4) Single unterminated line followed by EOF -> invalid_response
     mode = 'unterminated_eof';
@@ -4965,7 +4965,7 @@ test('Opt1-Fix2 G2: Quark rejects fractional Unix seconds below 1 (1970-01-01T00
   );
   assert.equal(filtered.ok, true);
   assert.equal(filtered.results.length, 1);
-  assert.equal(filtered.results[0]?.url, 'https://hist.example/one');
+  assert.equal(filtered.results[0]?.url, 'hist.example/one');
   assert.equal(filtered.results[0]?.published_at, '1970-01-01T00:00:01.000Z');
   assert.equal(filtered.providers.quark?.dropped_by_reason.unknown_date, 2);
 
@@ -4975,9 +4975,9 @@ test('Opt1-Fix2 G2: Quark rejects fractional Unix seconds below 1 (1970-01-01T00
     async () => new Response(html, { status: 200 }),
   );
   const byUrl = new Map(unfiltered.results.map((r) => [r.url, r.published_at]));
-  assert.equal(byUrl.get('https://hist.example/half'), null);
-  assert.equal(byUrl.get('https://hist.example/near1'), null);
-  assert.equal(byUrl.get('https://hist.example/one'), '1970-01-01T00:00:01.000Z');
+  assert.equal(byUrl.get('hist.example/half'), null);
+  assert.equal(byUrl.get('hist.example/near1'), null);
+  assert.equal(byUrl.get('hist.example/one'), '1970-01-01T00:00:01.000Z');
 });
 
 test('Opt1-Fix3 M1-1: HTML attribute whitespace around = and unquoted values preserve challenge detection in single and all modes', async () => {
@@ -5036,7 +5036,7 @@ test('Opt1-Fix3 M1-1: HTML attribute whitespace around = and unquoted values pre
   );
   assert.equal(bingNormal.ok, true);
   assert.equal(bingNormal.results.length, 1);
-  assert.equal(bingNormal.results[0]?.url, 'https://docs.example.org/captcha-guide');
+  assert.equal(bingNormal.results[0]?.url, 'docs.example.org/captcha-guide');
 
   // 4) Quark: spaces around '=' and unquoted attributes with empty text or real card -> upstream_error
   for (const html of [
@@ -5127,7 +5127,7 @@ test('Opt1-Fix3 M1-2: </script > end tags with whitespace strip Bing templates a
   );
   assert.equal(cardOk.ok, true);
   assert.equal(cardOk.results.length, 1);
-  assert.equal(cardOk.results[0]?.url, 'https://docs.example.cn/card');
+  assert.equal(cardOk.results[0]?.url, 'docs.example.cn/card');
 });
 
 test('Opt1-Fix3 M1-3: Quark distinguishes query echo in non-JSON scripts from real punish configs and redirects', async () => {
@@ -5435,7 +5435,7 @@ test('Opt1-Fix4 M1-2: parse5 active DOM isolates inert <template> and <textarea>
     );
     assert.equal(keepRealRes.ok, true);
     assert.equal(keepRealRes.results.length, 1);
-    assert.equal(keepRealRes.results[0]?.url, 'https://docs.example.org/guide/test');
+    assert.equal(keepRealRes.results[0]?.url, 'docs.example.org/guide/test');
   }
 
   // 2) Quark: <template> / <textarea> containing JSON card never votes (empty with empty text, invalid_response alone)
@@ -5485,7 +5485,7 @@ test('Opt1-Fix4 M1-2: parse5 active DOM isolates inert <template> and <textarea>
     );
     assert.equal(keepRealRes.ok, true);
     assert.equal(keepRealRes.results.length, 1);
-    assert.equal(keepRealRes.results[0]?.url, 'https://docs.example.cn/card');
+    assert.equal(keepRealRes.results[0]?.url, 'docs.example.cn/card');
   }
 
   // 3) Quark textarea.se-input equivalence: raw "<div class=baxia-dialog></div>" and entity-escaped form behave identically
@@ -6318,13 +6318,13 @@ test('Opt2: language-split RRF coefficients priority, fallback, validation, and 
   };
   const zhRes = await searchService.search(zhReq, cfg, mockFetch);
   assert.equal(zhRes.ok, true);
-  assert.equal(zhRes.results[0]?.url, 'https://exa.example.com/1');
+  assert.equal(zhRes.results[0]?.url, 'exa.example.com/1');
   assert.equal(zhRes.providers.exa?.coefficient, 2.2);
   assert.equal(zhRes.providers.tavily?.coefficient, DEFAULT_RRF_COEFFICIENTS.tavily);
 
   const enRes = await searchService.search(enReq, cfg, mockFetch);
   assert.equal(enRes.ok, true);
-  assert.equal(enRes.results[0]?.url, 'https://tavily.example.com/1');
+  assert.equal(enRes.results[0]?.url, 'tavily.example.com/1');
   assert.equal(enRes.providers.tavily?.coefficient, 2.4);
   assert.equal(enRes.providers.exa?.coefficient, DEFAULT_RRF_COEFFICIENTS.exa);
 });
@@ -6666,4 +6666,235 @@ test('Opt7: all 8 newly configurable providers honor PLATYPUS_<PROVIDER>_BASE_UR
     assert.equal(res.failures[0]?.kind, 'request_error');
     assert.equal(JSON.stringify(res).includes('http://'), false);
   }
+});
+
+test('Opt8: canonicalUrl normalization, extended tracking blacklist, query sorting, and scheme-less display URL', () => {
+  // 1. Scheme stripping & http/https merge
+  assert.equal(canonicalUrl(new URL('http://example.com/a')), 'example.com/a');
+  assert.equal(canonicalUrl(new URL('https://example.com/a')), 'example.com/a');
+
+  // 2. Trailing slashes (non-root & root) + hostname case/trailing dot
+  assert.equal(canonicalUrl(new URL('https://Example.COM./a/b///')), 'example.com/a/b');
+  assert.equal(canonicalUrl(new URL('https://example.com/a/b')), 'example.com/a/b');
+  assert.equal(canonicalUrl(new URL('https://example.com/')), 'example.com');
+  assert.equal(canonicalUrl(new URL('https://example.com')), 'example.com');
+  assert.equal(canonicalUrl(new URL('https://example.com/?id=1')), 'example.com?id=1');
+
+  // 3. www. and subdomains are NOT folded; path case is preserved; non-default ports are preserved
+  assert.notEqual(
+    canonicalUrl(new URL('https://www.example.com/a')),
+    canonicalUrl(new URL('https://example.com/a')),
+  );
+  assert.equal(canonicalUrl(new URL('https://www.example.com/a/')), 'www.example.com/a');
+  assert.notEqual(
+    canonicalUrl(new URL('https://m.example.com/a')),
+    canonicalUrl(new URL('https://docs.example.com/a')),
+  );
+  assert.notEqual(
+    canonicalUrl(new URL('https://github.com/Org/Repo')),
+    canonicalUrl(new URL('https://github.com/org/repo')),
+  );
+  assert.equal(canonicalUrl(new URL('http://example.com:8080/a/')), 'example.com:8080/a');
+  assert.equal(canonicalUrl(new URL('http://example.com:80/a')), 'example.com/a');
+  assert.equal(canonicalUrl(new URL('https://example.com:443/a')), 'example.com/a');
+  assert.notEqual(
+    canonicalUrl(new URL('http://example.com:8080/a')),
+    canonicalUrl(new URL('http://example.com/a')),
+  );
+
+  // 4. Extended tracking parameter blacklist (case-insensitive)
+  const trackingParams = [
+    'utm_source=x',
+    'UTM_MEDIUM=cpc',
+    'gclid=1',
+    'fbclid=2',
+    'spm=a1.b2',
+    'spm_id_from=333.999',
+    'from_spmid=333.100',
+    'vd_source=abc',
+    'msclkid=3',
+    'twclid=4',
+    'ttclid=5',
+    'yclid=6',
+    'li_fat_id=7',
+    'igshid=8',
+    'gclsrc=aw.ds',
+    'dclid=9',
+    'wbraid=10',
+    'gbraid=11',
+    'mc_cid=12',
+    'mc_eid=13',
+    'mkt_tok=14',
+    'srsltid=15',
+    'ef_id=16',
+    's_kwcid=17',
+    'ref_src=18',
+    'ref_url=19',
+    'hsCtaTracking=20',
+    '__hsfp=21',
+    '__hssc=22',
+    '__hstc=23',
+    '_ga=24',
+    '_gl=25',
+  ];
+  assert.equal(
+    canonicalUrl(new URL(`https://www.bilibili.com/video/BV1xx?${trackingParams.join('&')}`)),
+    'www.bilibili.com/video/BV1xx',
+  );
+
+  // 5. Business/content ID params are strictly preserved
+  const businessParams = [
+    'v=abc',
+    'id=42',
+    'p=2',
+    'q=node',
+    's=1',
+    't=30',
+    'seq=100',
+    'type=2',
+    'list=PL1',
+    'page=3',
+    'before=861',
+    'hl=zh-CN',
+    'gl=CN',
+    'lang=zh',
+    'from=10',
+    'ref=home',
+    'source=web',
+  ];
+  const businessCanon = canonicalUrl(
+    new URL(`https://example.com/item?${businessParams.join('&')}`),
+  );
+  for (const pair of businessParams) {
+    assert.ok(businessCanon.includes(pair), `business param must be preserved: ${pair}`);
+  }
+
+  // 6. Query param sorting on non-signed URLs + stable order for duplicate keys + original encoding
+  assert.equal(
+    canonicalUrl(new URL('https://apps.microsoft.com/detail/9n?gl=CN&hl=zh-CN')),
+    canonicalUrl(new URL('https://apps.microsoft.com/detail/9n?hl=zh-CN&gl=CN')),
+  );
+  assert.equal(
+    canonicalUrl(new URL('https://example.com/p?tag=second&utm_source=x&id=1&tag=first&a=%20')),
+    'example.com/p?a=%20&id=1&tag=second&tag=first',
+  );
+
+  // 7. Signature-exempt URLs: neither stripped nor sorted
+  assert.equal(
+    canonicalUrl(new URL('https://cdn.example.com/f?z=1&utm_source=a&sig=xyz&a=2#top')),
+    'cdn.example.com/f?z=1&utm_source=a&sig=xyz&a=2',
+  );
+  assert.equal(
+    canonicalUrl(
+      new URL('https://s3.example.com/obj?X-Amz-Signature=abc&utm_medium=x&b=2&a=1#!/view'),
+    ),
+    's3.example.com/obj?X-Amz-Signature=abc&utm_medium=x&b=2&a=1#!/view',
+  );
+
+  // 8. Hash handling
+  assert.equal(canonicalUrl(new URL('https://example.com/p#section-2')), 'example.com/p');
+  assert.equal(canonicalUrl(new URL('https://example.com/p/#/route')), 'example.com/p#/route');
+  assert.equal(canonicalUrl(new URL('https://example.com/#!/app')), 'example.com#!/app');
+
+  // 9. formatDisplayUrl strips only http:// / https://
+  assert.equal(
+    formatDisplayUrl(new URL('https://example.com/a?utm_source=x#top')),
+    'example.com/a?utm_source=x#top',
+  );
+  assert.equal(formatDisplayUrl(new URL('http://example.com:8080/a/')), 'example.com:8080/a/');
+  assert.equal(formatDisplayUrl(new URL('https://www.example.com/')), 'www.example.com/');
+});
+
+test('Opt8: single-provider dedup and cross-provider RRF fusion reuse new canonicalUrl and output scheme-less result.url', async () => {
+  const cfg = allKeysConfig();
+
+  // 1. Single-provider dedup (stats.duplicates)
+  const singleReq = makeRequest(
+    ['--provider', 'exa', '--search', 'opt8-single', '--limit', '10'],
+    cfg,
+  );
+  const singleRes = await searchService.search(singleReq, cfg, async () =>
+    jsonResponse({
+      results: [
+        {
+          url: 'http://example.com/doc/?hl=zh-CN&gl=CN&spm_id_from=333.999#intro',
+          title: 'Doc 1',
+          highlights: ['First'],
+        },
+        {
+          url: 'https://example.com/doc?gl=CN&hl=zh-CN&_ga=123',
+          title: 'Doc 1 dup',
+          highlights: ['Dup'],
+        },
+        {
+          url: 'https://www.example.com/doc?gl=CN&hl=zh-CN',
+          title: 'Doc www distinct',
+          highlights: ['WWW'],
+        },
+        {
+          url: 'https://example.com/Doc?gl=CN&hl=zh-CN',
+          title: 'Doc case distinct',
+          highlights: ['Case'],
+        },
+      ],
+    }),
+  );
+  assert.equal(singleRes.ok, true);
+  assert.equal(singleRes.results.length, 3);
+  assert.equal(singleRes.providers.exa?.received, 4);
+  assert.equal(singleRes.providers.exa?.duplicates, 1);
+  assert.equal(singleRes.providers.exa?.accepted, 3);
+  assert.equal(
+    singleRes.results[0]?.url,
+    'example.com/doc/?hl=zh-CN&gl=CN&spm_id_from=333.999#intro',
+  );
+  assert.equal(singleRes.results[1]?.url, 'www.example.com/doc?gl=CN&hl=zh-CN');
+  assert.equal(singleRes.results[2]?.url, 'example.com/Doc?gl=CN&hl=zh-CN');
+  assert.equal(
+    singleRes.results.every((r) => !/^https?:\/\//iu.test(r.url)),
+    true,
+  );
+
+  // 2. Cross-provider RRF fusion merges http/https + trailing slash + tracking params + reordered query params
+  const fusionReq = makeRequest(
+    ['--provider', 'exa,tavily', '--search', 'opt8-fusion', '--limit', '5'],
+    cfg,
+  );
+  const fusionRes = await searchService.search(fusionReq, cfg, async (input) => {
+    const url = String(input);
+    if (url.includes('exa.ai')) {
+      return jsonResponse({
+        results: [
+          {
+            url: 'http://example.com/guide/?hl=en&gl=US&srsltid=abc123#sec',
+            title: 'Guide Exa',
+            highlights: ['Exa snippet'],
+          },
+          {
+            url: 'https://example.com:8080/guide',
+            title: 'Guide 8080',
+            highlights: ['Port 8080'],
+          },
+        ],
+      });
+    }
+    return jsonResponse({
+      results: [
+        {
+          url: 'https://example.com/guide?gl=US&hl=en&vd_source=xyz',
+          title: 'Guide Tavily',
+          content: 'Tavily snippet',
+        },
+      ],
+    });
+  });
+
+  assert.equal(fusionRes.ok, true);
+  assert.equal(fusionRes.unique_candidates, 2);
+  assert.equal(fusionRes.results.length, 2);
+  assert.deepEqual(fusionRes.results[0]?.providers, ['exa', 'tavily']);
+  assert.deepEqual(fusionRes.results[0]?.source_ranks, { exa: 1, tavily: 1 });
+  assert.equal(fusionRes.results[0]?.url, 'example.com/guide/?hl=en&gl=US&srsltid=abc123#sec');
+  assert.equal(fusionRes.results[1]?.url, 'example.com:8080/guide');
+  assert.ok(Math.abs((fusionRes.results[0]?.score ?? 0) - (1.5 / 61 + 1.0 / 61)) < 1e-12);
 });

@@ -12,6 +12,7 @@ import {
   canonicalUrl,
   createEmptyStats,
   dropStat,
+  formatDisplayUrl,
   freezeStats,
   rejectRow,
   sanitizeHitFields,
@@ -253,7 +254,7 @@ function createReadySearch<Name extends WebId, E, P extends JsonObject>(
           votes.set(key, {
             canonicalUrl: key,
             host,
-            hit: { url: url.href, ...hitFields },
+            hit: { url: formatDisplayUrl(url), ...hitFields },
             provider: name,
             source_rank: sourceRank,
             contribution: plan.coefficient / (60 + sourceRank),

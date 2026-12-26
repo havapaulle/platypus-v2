@@ -43,7 +43,7 @@ node scripts/platypus.js --env .env --provider all --search "Python tutorial" --
 | `--title_contains` | 非空连续字面串，解 HTML 实体、NFC、合并空白、忽略大小写；缺标题不匹配。 |
 | `--url_contains` | 在规范化前的有效 HTTP(S) URL 序列化值上区分大小写匹配。 |
 | `--site_path` | 如 `docs.python.org/3`，精确主机 + 路径前缀匹配，拒绝查询、片段、通配符和点段。 |
-| `--max_per_host` | 正整数，最终合榜按完整主机限额（子域分开计）。 |
+| `--max_per_host` | 正整数，最终合榜按完整主机限额（子域分开计）：适用于防止单站刷屏，但可能裁掉同站多篇高相关文档（如官方文档/GitHub）。 |
 
 ## 闭区间日期映射（D2）
 
@@ -68,7 +68,7 @@ node scripts/platypus.js --env .env --provider all --search "Python tutorial" --
 
 ## 排名、统一响应 v2 与 AI 清洗（D5 / D6）
 
-- **去重与 RRF**：按保守规范化 URL 去重（去 `utm_*`/`gclid`/`fbclid` 与普通 `#anchor`，保留 `#/`、`#!` 与疑似签名查询）。融合计分 `score = Σ(coefficient / (60 + source_rank))`；单家 `score = null`。多渠道融合支持按查询语言（非空白 Unicode 码点中汉字 ≥51% 为 `zh`、ASCII 英文字母 ≥51% 为 `en`，其余走兜底）分别通过 `PLATYPUS_RRF_COEFFICIENTS_ZH` / `PLATYPUS_RRF_COEFFICIENTS_EN` 覆盖权重，未命中或未设置时回退 `PLATYPUS_RRF_COEFFICIENTS` 及默认系数（详见 `references/config.md`）。
+- **去重、展示 URL 与 RRF**：单渠道内去重与跨渠道 RRF 融合共用规范化 URL Key（`host[:port][pathname][?search][#hash]`）：去除 `http://`/`https://` 协议头、去主机末点且保留 `www.` 及所有子域与非默认端口、保留路径大小写并去尾斜杠（含根路径 `/` → 空串）、保留 `#/`/`#!` 并去普通 `#anchor`；非签名链接剥离明确无歧义的跟踪参数黑名单（`utm_*`、`gclid`、`fbclid`、`spm`/`spm_id_from`/`from_spmid`/`vd_source`、`msclkid`/`twclid`/`ttclid`/`yclid`/`li_fat_id`/`igshid`/`gclsrc`/`dclid`/`wbraid`/`gbraid`、`mc_cid`/`mc_eid`/`mkt_tok`/`srsltid`/`ef_id`/`s_kwcid`/`ref_src`/`ref_url`/`hsCtaTracking`/`__hsfp`/`__hssc`/`__hstc`/`_ga`/`_gl`）后按参数名稳定排序（同名多值保序，严禁剥离 `v`/`id`/`seq`/`hl`/`gl`/`page`/`from`/`ref`/`source` 等业务参数）；疑似签名链接（含 `signature`/`sig`/`token`/`policy`/`expires`/`auth`/`x-amz-*`/`x-goog-*`）整段查询原样保留不清洗不排序。最终输出的 `results[].url` 同样不带 `http://`/`https://` 协议头（`hostname/path` 形式，保留原有路径/查询/锚点与非默认端口，靠自动跳转）。融合计分 `score = Σ(coefficient / (60 + source_rank))`；单家 `score = null`。多渠道融合支持按查询语言（非空白 Unicode 码点中汉字 ≥51% 为 `zh`、ASCII 英文字母 ≥51% 为 `en`，其余走兜底）分别通过 `PLATYPUS_RRF_COEFFICIENTS_ZH` / `PLATYPUS_RRF_COEFFICIENTS_EN` 覆盖权重，未命中或未设置时回退 `PLATYPUS_RRF_COEFFICIENTS` 及默认系数（详见 `references/config.md`）。
 - **强制轻量化不可见 Unicode 清洗（AI 清洗之前）**：无论是否启用 `--sanitized_by_ai`，在 `mapHit` 后、`--snippet_max_chars` 截断与 `--title_contains` 匹配之前，强制对 `title` 和 `snippet` 清除 `U+202A–U+202E`、`U+2066–U+2069`、`U+E0000–U+E007F`、`U+200B`、`U+2060`、`U+FEFF`、`U+00AD` 及 C0/C1 控制符（保留 `\t`、`\n`、`\r`）；不删除 `U+200C`（ZWNJ）、`U+200D`（ZWJ）、`U+200E`/`U+200F`（LRM/RLM）与 `U+FE0F`（VS16），同时保证后续 AI 清洗长度校验以清洗后 `snippet` 为一致基准。
 - **响应 JSON v2**：
   - `schema_version`: 固定 `2`
@@ -78,7 +78,7 @@ node scripts/platypus.js --env .env --provider all --search "Python tutorial" --
   - `failures[]`: 失败渠道明细（`provider`, `kind`, `http_status`, `reason`；所有非 200 错误体丢弃不读，严格脱敏）
   - `skipped[]`: 跳过渠道明细（`provider`, `reason`：`not_configured` / `brave_date_range` / `linkup_date_range` / `date_range_unrepresentable` / `date_not_supported` / `plan_failed`）
   - `providers`: 各渠道统计快照（`status`, `reason`, `http_status`, `elapsed_ms`, `time`, `coefficient`, `requested`, `received`, `filtered`, `dropped_by_reason`, `duplicates`, `accepted`）
-  - `results[]`: 最终榜单（`rank`, `score`, `url`, `title`, `snippet`, `truncated`, `published_at`, `providers`, `source_ranks`，AI 清洗成功时附 `cleaned_snippet`）
+  - `results[]`: 最终榜单（`rank`, `score`, `url`［不带 `http://`/`https://` 协议头的 `hostname/path` 形式］, `title`, `snippet`, `truncated`, `published_at`, `providers`, `source_ranks`，AI 清洗成功时附 `cleaned_snippet`）
   - `limit`, `unique_candidates`, `shortfall`, `shortfall_reason`
   - `ai`: `{ status: "disabled" | "skipped" | "ok" | "failed", reason: string | null }`
   - `ai_error_log`: AI 清洗失败时为错误日志文件路径（`$TMPDIR/platypus/ai-errors-log-<uuid>.txt`），否则 `null`
