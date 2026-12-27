@@ -1,5 +1,6 @@
 .env
 .env.*
 source-code/node_modules/
+rust/target/
 *.log
 *.tgz

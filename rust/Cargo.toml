@@ -1,0 +1,38 @@
+[package]
+name = "platypus"
+version = "2.0.0"
+edition = "2021"
+description = "Platypus unified multi-provider web search CLI (Rust LTS)"
+
+[[bin]]
+name = "platypus"
+path = "src/main.rs"
+
+[lib]
+name = "platypus"
+path = "src/lib.rs"
+
+[dependencies]
+async-trait = "0.1"
+base64 = "0.22"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+futures-util = "0.3"
+html-escape = "0.2"
+http = "1"
+pulldown-cmark = { version = "0.12", default-features = false }
+rand = "0.8"
+regex = "1"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "stream", "gzip", "brotli", "deflate"] }
+scraper = "0.22"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "fs", "net", "sync", "io-util"] }
+unicode-normalization = "0.1"
+url = "2"
+uuid = { version = "1", features = ["v4"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = "z"
+strip = true
