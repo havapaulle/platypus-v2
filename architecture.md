@@ -9,7 +9,7 @@
 | **CLI 入口与配置层** | `src/index.ts`, `src/command.ts`, `src/config.ts` | 解析顶层包装参数、路由 `help`/`provider-help`/`list`/统一搜索、加载 `--env` 文件与环境变量、格式化输出与设置退出码 |
 | **参数解析与预检层** | `src/search/options.ts`, `src/search/flags.ts`, `src/search/date.ts`, `src/search/schema.ts`, `src/search/patch.ts` | 解析 `--provider` 选择模式、查询语言检测与 RRF 系数解析、公共交集参数与域名/日期校验、专属参数解码与 `--extra-json` 安全补丁 |
 | **注册表与渠道适配层** | `src/providers/registry.ts`, `src/providers/helpers.ts`, `src/providers/safe-http.ts`, `src/providers/*.ts` (14 家) | 启动期注册校验、A/B/C 分档管理、凭据收集与脱敏、14 家适配器（JSON API / HTML / SSE MCP）的 `decode`/`plan`/`buildRequest`/`readResponse`/`extractRows`/`mapHit` |
-| **执行编排与过滤融合层** | `src/search/run.ts`, `src/search/executor.ts`, `src/search/filter.ts`, `src/search/fuse.ts`, `src/search/types.ts` | 批量预检与跳过判定、并发执行与单渠道超时、HTTP/反爬错误处理、不可见字符清洗、交集后筛、单渠道 URL 标准化去重、多渠道 RRF 融合与 `max_per_host` 限额回写 |
+| **执行编排与过滤融合层** | `src/search/run.ts`, `src/search/executor.ts`, `src/search/filter.ts`, `src/search/fuse.ts`, `src/search/origin.ts`, `src/search/types.ts` | 批量预检与跳过判定、并发执行与单渠道超时、HTTP/反爬错误处理、不可见字符清洗、交集后筛、单渠道 URL 标准化去重、多渠道 RRF 融合与 `max_per_host` 限额回写、原始响应临时文件落盘与过期清理 |
 | **AI 清洗与兜底回退层** | `src/ai/clean.ts`, `src/ai/client/openai.ts`, `src/ai/client/sse.ts`, `src/ai/links.ts`, `src/ai/failure.ts` | 按开关与前置条件决定是否调用 OpenAI（JSON 或 SSE 流式）、严格输出与防新增链接校验、失败脱敏落盘并回退原结果 |
 
 ---
@@ -154,8 +154,8 @@ sequenceDiagram
                             Executor-->>Service: ExecutedVO(failed, kind='network_error', 安全错误码)
                         end
                     else response.status !== 200
-                        Note right of Executor: 丢弃响应体 response.body.cancel()；3xx标 redirect not followed；其余附脱敏 request_id
-                        Executor-->>Service: ExecutedVO(failed, kind='http_error', http_status)
+                        Note right of Executor: stdout 摘要仍不回显正文（3xx 标 redirect not followed，其余附脱敏 request_id）；受限读取响应体作为 originPayload 供落盘
+                        Executor-->>Service: ExecutedVO(failed, kind='http_error', http_status, originPayload)
                     else response.status === 200
                         alt 适配器类型1: SSE MCP (parallel_free, 有 readResponse)
                             Executor->>Adapter: parallel_free.readResponse(response, ctx)
@@ -234,7 +234,8 @@ sequenceDiagram
                 end
             end
 
-            Service-->>CLI: UnifiedResponseDTO (schema_version: 2)
+            Service->>Service: origin.ts:writeOriginResponses() 并发与 AI 清洗执行，将成功 JSON/MCP 与失败渠道原始响应写入 $TMPDIR/platypus/origin-responses/<uuid>/<provider>.json (0o700/0o600, 默认2MiB可配, 24h TTL清理)
+            Service-->>CLI: UnifiedResponseDTO (schema_version: 2, 含 provider_origin_response_file_path)
             CLI-->>User: stdout 输出 JSON.stringify(UnifiedResponseDTO)
             alt response.ok === false
                 CLI-->>User: process.exitCode = 1
@@ -262,7 +263,7 @@ sequenceDiagram
 | `VoteVO` | `src/search/types.ts` | 单渠道去重后的投票对象：`canonicalUrl`, `host`, `hit`, `provider`, `source_rank`, `contribution` (`coefficient / (60 + source_rank)`) |
 | `ExecutedVO` / `OutcomeVO` | `src/search/types.ts` | 渠道三态执行结果：`ok`（含 `votes` 与冻结 `Stats`）、`failed`（含 `FailureVO`）、`skipped`（含 `SkipVO`） |
 | `ResultVO` | `src/search/types.ts` | 融合排序后的最终条目：`rank`, `score`（多渠道数值 / 单渠道 `null`）, `url`, `title`, `snippet`, `truncated`, `published_at`, `providers`, `source_ranks`, 可选 `cleaned_snippet` |
-| `UnifiedResponseDTO` | `src/search/types.ts` | `schema_version: 2` 统一输出契约：`mode`, `ok`, `successful_providers`, `failures`, `skipped`, `providers`, `limit`, `unique_candidates`, `results`, `shortfall`, `shortfall_reason`, `ai: AIStatusVO`, `ai_error_log` |
+| `UnifiedResponseDTO` | `src/search/types.ts` | `schema_version: 2` 统一输出契约：`mode`, `ok`, `successful_providers`, `failures`, `skipped`, `providers`, `limit`, `unique_candidates`, `results`, `shortfall`, `shortfall_reason`, `ai: AIStatusVO`, `ai_error_log`, `provider_origin_response_file_path` |
 
 ---
 
@@ -279,12 +280,12 @@ sequenceDiagram
 | **7. 专属参数与补丁预检** | `src/search/options.ts` `parseSearchRequest()` / `src/search/patch.ts` `parsePatchText()` & `loadPatchFileSync()` | `args` -> `SearchRequestDTO` | `fusion` 模式传专属参数或 `--extra-json*` 直接整批抛 `PreflightError`。`single` 模式下专属参数与 `--extra-json*` 互斥；补丁文本限 64KB/16 层、拒绝重复键与传输/鉴权敏感字段；补丁文件拒绝 URL、`/dev/`、非普通文件与非法 UTF-8。 |
 | **8. 公共交集参数解析** | `src/search/options.ts` / `src/search/filter.ts` / `src/search/date.ts` | `scalars` -> `CommonDTO` | 校验 `limit` (1-50, 默认 5)、`snippet_max_chars` (默认 1000)、`max_per_host`、域名规范化与互斥（`include` 全被 `exclude` 覆盖或 `site_path` 冲突抛 `PreflightError`）、`title_contains`（经 `display()` 清洗并转小写）、`after`/`before`/`between` 闭区间日期窗。 |
 | **9. 批量预检与跳过判定** | `src/search/executor.ts` `prepareBatch()` & `prepareProvider()` | `SearchRequestDTO` -> `PlannedEntry[]` | 逐渠道执行 `decode()` -> `plan()`（内含 `mergeProviderParams()` 与 `applyPatch()`）。① `decode` 或 `input` 类错或 `single` 模式任意规划失败 -> 抛 `PreflightError` 终止全批；② `fusion` 模式规划失败 -> 若缺配置标 `not_configured`，否则标具体日期跳过码（`date_not_supported` / `brave_date_range` / `linkup_date_range` / `date_range_unrepresentable` / `plan_failed`）；③ 规划通过但缺 API Key -> 标 `not_configured` 跳过（单渠道亦返回 `ok: false` + `skipped`）。 |
-| **10. 并发执行与 HTTP 传输** | `src/search/run.ts` `search()` / `src/search/executor.ts` `createReadySearch()` | `PlannedEntry[]` -> `OutcomeVO[]` | `Promise.all` 并发执行所有 `ready` 渠道，每渠道独立 `AbortSignal.timeout(providerTimeoutMs)`。`buildRequest` 异常 -> `request_error`；`fetch` 强制 `redirect: 'manual'`，超时 -> `timeout`，网络错 -> `network_error`；非 200 取消响应体并报 `http_error`（3xx 标 `redirect not followed`，不回显响应正文，仅附脱敏 `request_id`）。 |
+| **10. 并发执行与 HTTP 传输** | `src/search/run.ts` `search()` / `src/search/executor.ts` `createReadySearch()` | `PlannedEntry[]` -> `OutcomeVO[]` | `Promise.all` 并发执行所有 `ready` 渠道，每渠道独立 `AbortSignal.timeout(providerTimeoutMs)`。`buildRequest` 异常 -> `request_error`；`fetch` 强制 `redirect: 'manual'`，超时 -> `timeout`，网络错 -> `network_error`；非 200 时 stdout 摘要仍报 `http_error`（3xx 标 `redirect not followed`，其余附脱敏 `request_id`，绝不在 stdout 回显正文），同时受限读取响应体挂入 `originPayload` 供临时文件落盘排查。 |
 | **11. 三类适配器响应解析** | `src/providers/*.ts` `readResponse()` & `extractRows()` | `Response` -> `RawResponseVO` -> `unknown[]` | **① JSON API (11家)**：`response.json()` 后校验顶层 `error`/`code` 与结果数组；Brave 对 `result_filter=news` 空信封做合法空榜归一化。<br>**② HTML (`bing_web` / `quark`)**：`response.text()` 后用 `parse5` 构建 WHATWG DOM。Bing 检查 DOM 挑战节点、解析 `li.b_algo` 并严格 Base64URL+UTF-8 解码 `/ck/a` 重定向链、区分空结果页查询回显与可见挑战文本；Quark 检查 DOM 拦截节点、HTML 注释 `rgv587_flag`、提取 `script[type=application/json]` 卡片，并用 `acorn` AST 静态作用域分析可执行 JS 中的 `_config_` / `location` 惩罚重定向，遇反爬均诚实抛 `ResponseError('upstream_error')`。<br>**③ SSE MCP (`parallel_free`)**：`readResponse` 按 `Content-Type` 流式消费 `text/event-stream`（支持 CR/LF/CRLF 跨块与即时派发），匹配 `jsonrpc: "2.0"` 且 `id === 1` 的终态消息后立即取消流并返回；`extractRows` 对 `structuredContent` 与 `content[].text` 执行错误优先校验。 |
 | **12. 清洗、后筛与单渠道去重** | `src/search/executor.ts` / `src/search/filter.ts` | `unknown[]` -> `VoteVO[]` + `Stats` | 逐行校验 HTTP(S) URL（禁内联凭据）-> `mapHit` 内 `truncateSnippet` 去不可见字符并按码点截断 -> `sanitizeHitFields` 再次清洗 `title`/`snippet` -> `rejectRow` 执行交集后筛（域名、路径前缀、标题/URL 包含、`utcDay`/`calendarDay`/`exactDay` 日期复核）-> `canonicalUrl` 去追踪参数并排序查询串（保留签名链接）做单渠道去重（计 `duplicates`）-> 生成 `VoteVO` 并计算 `contribution = coefficient / (60 + source_rank)`。若全部行均为 `invalid_url` 则整渠道判 `invalid_response`。 |
 | **13. 融合排序与主机限额** | `src/search/fuse.ts` `fuseVotes()` / `src/search/filter.ts` `applyHostLimitDrops()` | `VoteVO[]` -> `FuseOutput` -> `ProviderStatsVO` | 按 `canonicalUrl` 分组；多渠道累加 RRF 分数并按 `score desc -> best.source_rank asc -> canonicalUrl asc` 稳定排序，单渠道按 `source_rank asc` 且 `score: null`。按序执行 `max_per_host` 限额（超限计入 `host_limit_drops` 并不可变回写对应渠道 `filtered`/`accepted`/`dropped_by_reason.max_per_host`），取前 `limit` 条。 |
 | **14. AI 清洗与失败回退** | `src/ai/clean.ts` / `openai.ts` / `sse.ts` / `links.ts` / `failure.ts` | `ResultVO[]` -> `CleanUnifiedOutput` | 关闭返回 `disabled`；无成功渠道/无结果/无非空 snippet/超 64KB 返回 `skipped`。开启时仅发送待清洗 `snippet` 字符串 JSON 数组（不发 query/rank/元数据）；OpenAI 客户端在首字节前对网络错与 408/409/429/5xx 最多重试 2 次（流式正文开始后不重放）；返回后校验 JSON 数组、条目数一致、纯字符串非空、码点长度不增、经 `marked`+HTML+`srcset`+双基址 WHATWG URL 校验无新增链接；任意失败脱敏写入 `$TMPDIR/platypus/ai-errors-log-<uuid>.txt`（权限 `0o600`，I/O 失败降级 `null`）并无损回退原始 `results`。 |
-| **15. 结果输出与退出码** | `src/index.ts` `main()` | `UnifiedResponseDTO` -> stdout / stderr + exitCode | 统一搜索完成必向 stdout 输出合法 `UnifiedResponseDTO` JSON；若 `response.ok === false`（无成功渠道）置 `process.exitCode = 1`；若发生 `PreflightError` 或其他未捕获异常则向 stderr 输出消息并置 `process.exitCode = 1`。 |
+| **15. 原始响应落盘与结果输出** | `src/search/origin.ts` `writeOriginResponses()` / `src/index.ts` `main()` | `OriginWriteItem[]` -> `provider_origin_response_file_path` -> stdout / stderr + exitCode | 与 AI 清洗并行将成功 JSON/MCP 渠道（11 家商业 API + `parallel_free` 解包单份）及所有失败渠道原始载荷写入 `$TMPDIR/platypus/origin-responses/<uuid>/<provider>.json`（跳过渠道与成功 HTML 渠道不写文件）；仅做不可见 Unicode 清洗与 `PLATYPUS_ORIGIN_RESPONSE_MAX_BYTES`（默认 2 MiB）截断标记，不做凭据脱敏；目录 `0o700`/文件 `0o600`+`wx`，I/O 失败静默返回 `{}`，附带 best-effort 24h TTL 清理。最终向 stdout 输出 `UnifiedResponseDTO` JSON；`response.ok === false` 或未捕获异常置 `process.exitCode = 1`。 |
 
 ---
 

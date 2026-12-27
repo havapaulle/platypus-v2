@@ -9,6 +9,7 @@ import type { GetConfig } from '../config.js';
 import { prepareBatch } from './executor.js';
 import { applyHostLimitDrops, createEmptyStats, freezeStats } from './filter.js';
 import { fuseVotes } from './fuse.js';
+import { type OriginWriteItem, writeOriginResponses } from './origin.js';
 import type {
   FailureVO,
   OutcomeVO,
@@ -50,6 +51,12 @@ class UnifiedSearchService implements SearchService {
             http_status: null,
             reason: 'unexpected_adapter_error',
           },
+          originPayload: {
+            provider: entry.provider,
+            http_status: null,
+            error_kind: 'invalid_response',
+            reason: 'unexpected_adapter_error',
+          },
           stats: freezeStats(
             createEmptyStats(
               req.selection.mode === 'fusion'
@@ -69,13 +76,20 @@ class UnifiedSearchService implements SearchService {
     const failures: FailureVO[] = [];
     const skipped: SkipVO[] = [];
     const votes: VoteVO[] = [];
+    const originItems: OriginWriteItem[] = [];
 
     for (const outcome of outcomes) {
       if (outcome.status === 'ok') {
         successfulProviders.push(outcome.provider);
         votes.push(...outcome.votes);
+        if (outcome.originPayload !== undefined) {
+          originItems.push({ provider: outcome.provider, payload: outcome.originPayload });
+        }
       } else if (outcome.status === 'failed') {
         failures.push(outcome.failure);
+        if (outcome.originPayload !== undefined) {
+          originItems.push({ provider: outcome.provider, payload: outcome.originPayload });
+        }
       } else {
         skipped.push(outcome.skip);
       }
@@ -115,12 +129,10 @@ class UnifiedSearchService implements SearchService {
         : '没有成功渠道，请检查 failures 和 skipped'
       : null;
 
-    const { results, ai, ai_error_log } = await cleanUnifiedResults(
-      rawResults,
-      ok,
-      req.ai,
-      getConfig,
-    );
+    const [{ results, ai, ai_error_log }, providerOriginFiles] = await Promise.all([
+      cleanUnifiedResults(rawResults, ok, req.ai, getConfig),
+      writeOriginResponses(originItems, getConfig),
+    ]);
 
     return {
       schema_version: 2,
@@ -137,6 +149,7 @@ class UnifiedSearchService implements SearchService {
       shortfall_reason: shortfallReason,
       ai,
       ai_error_log,
+      provider_origin_response_file_path: providerOriginFiles,
     };
   }
 }

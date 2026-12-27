@@ -5,7 +5,7 @@
  * RRF 语言权重融合、URL 规范化去重、不可见字符清洗以及 AI 清洗与防新增链接回归测试。
  */
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, stat, utimes, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -28,6 +28,11 @@ import { sanitizeSecretText } from '../providers/safe-http.js';
 import { prepareBatch } from './executor.js';
 import { canonicalUrl, formatDisplayUrl, stripUnsafeInvisible, truncateSnippet } from './filter.js';
 import { detectQueryLanguage, parseSearchRequest } from './options.js';
+import {
+  cleanupExpiredOriginDirs,
+  resolveOriginResponseMaxBytes,
+  serializeOriginPayload,
+} from './origin.js';
 import { applyPatch, parsePatchText } from './patch.js';
 import { searchService } from './run.js';
 import { formatProviderHelp, mergeProviderParams } from './schema.js';
@@ -3550,4 +3555,197 @@ test('Opt8: single-provider dedup and cross-provider RRF fusion reuse new canoni
   assert.equal(fusionRes.results[0]?.url, 'example.com/guide/?hl=en&gl=US&srsltid=abc123#sec');
   assert.equal(fusionRes.results[1]?.url, 'example.com:8080/guide');
   assert.ok(Math.abs((fusionRes.results[0]?.score ?? 0) - (1.5 / 61 + 1.0 / 61)) < 1e-12);
+});
+
+test('origin response files: single/multi/failure written, skipped/HTML omitted, MCP unpacked, invisible stripped, max-bytes truncated, TTL cleaned, unwritable degraded', async () => {
+  const tmpSandbox = await mkdtemp(join(tmpdir(), 'platypus-origin-test-'));
+  const prevTmp = process.env.TMPDIR;
+  process.env.TMPDIR = tmpSandbox;
+
+  try {
+    // 1. Single provider success: full upstream JSON preserved (including extra fields like score/text/costDollars) + invisible chars stripped + 0600 permissions
+    const exaCfg = configFrom({ PLATYPUS_EXA_API_KEY: 'exa-key-raw-check' });
+    const exaReq = makeRequest(['--provider', 'exa', '--search', 'origin single'], exaCfg);
+    const exaRes = await searchService.search(exaReq, exaCfg, async () =>
+      jsonResponse({
+        requestId: 'req-exa-123',
+        costDollars: { total: 0.005 },
+        results: [
+          {
+            url: 'https://example.com/doc',
+            title: 'Doc\u202E Title',
+            highlights: ['Short highlight'],
+            text: 'Full article body\u200B with details',
+            score: 0.987,
+            author: 'Alice',
+          },
+        ],
+      }),
+    );
+    assert.equal(exaRes.ok, true);
+    const exaFile = exaRes.provider_origin_response_file_path.exa;
+    assert.ok(exaFile);
+    assert.ok(exaFile.startsWith(join(tmpSandbox, 'platypus', 'origin-responses')));
+    const exaStat = await stat(exaFile);
+    assert.equal(exaStat.mode & 0o777, 0o600);
+    const exaSaved = JSON.parse(await readFile(exaFile, 'utf8')) as {
+      requestId: string;
+      costDollars: { total: number };
+      results: Array<{ text: string; score: number; author: string; title: string }>;
+    };
+    assert.equal(exaSaved.requestId, 'req-exa-123');
+    assert.equal(exaSaved.costDollars.total, 0.005);
+    assert.equal(exaSaved.results[0]?.score, 0.987);
+    assert.equal(exaSaved.results[0]?.author, 'Alice');
+    assert.equal(exaSaved.results[0]?.title, 'Doc Title');
+    assert.equal(exaSaved.results[0]?.text, 'Full article body with details');
+
+    // 2. Multi-provider: JSON success + MCP unpacked + non-200 failure written; skipped & HTML success omitted
+    const multiCfg = configFrom({
+      PLATYPUS_EXA_API_KEY: 'exa-key-1',
+      PLATYPUS_TAVILY_API_KEY: 'tvly-raw-error-key-check',
+      // keenable intentionally omitted -> skipped
+    });
+    const multiReq = makeRequest(
+      ['--provider', 'exa,tavily,keenable,parallel_free,bing_web', '--search', 'origin multi'],
+      multiCfg,
+    );
+    const multiRes = await searchService.search(multiReq, multiCfg, async (input) => {
+      const url = String(input);
+      if (url.includes('exa.ai')) {
+        return jsonResponse({
+          results: [{ url: 'https://example.com/e', title: 'E', highlights: ['H'] }],
+          autopromptString: 'expanded query',
+        });
+      }
+      if (url.includes('tavily.com')) {
+        return new Response(
+          JSON.stringify({ detail: 'quota exceeded', echo_token: 'tvly-raw-error-key-check' }),
+          {
+            status: 429,
+            headers: { 'content-type': 'application/json', 'x-request-id': 'req-429' },
+          },
+        );
+      }
+      if (url.includes('mcp.parallel.ai')) {
+        const toolPayload = {
+          search_id: 'pf-123',
+          results: [{ url: 'https://example.com/pf', title: 'PF', excerpts: ['Ex'] }],
+        };
+        return jsonResponse({
+          jsonrpc: '2.0',
+          id: 1,
+          result: {
+            structuredContent: toolPayload,
+            content: [{ type: 'text', text: JSON.stringify(toolPayload) }],
+          },
+        });
+      }
+      // bing_web HTML success
+      return new Response(
+        '<ol id="b_results"><li class="b_algo"><h2><a href="https://example.com/b">Bing</a></h2><p>S</p></li></ol>',
+        { status: 200, headers: { 'content-type': 'text/html' } },
+      );
+    });
+
+    assert.equal(multiRes.ok, true);
+    const files = multiRes.provider_origin_response_file_path;
+    assert.ok(files.exa);
+    assert.ok(files.tavily);
+    assert.ok(files.parallel_free);
+    assert.equal(files.keenable, undefined); // skipped -> no file
+    assert.equal(files.bing_web, undefined); // HTML success -> no file
+
+    // Non-200 failure file keeps raw upstream JSON body without secret redaction, while stdout failure reason stays secret-safe
+    assert.equal(JSON.stringify(multiRes).includes('tvly-raw-error-key-check'), false);
+    const tavilyFailed = JSON.parse(await readFile(files.tavily, 'utf8')) as {
+      provider: string;
+      http_status: number;
+      body: { detail: string; echo_token: string };
+    };
+    assert.equal(tavilyFailed.provider, 'tavily');
+    assert.equal(tavilyFailed.http_status, 429);
+    assert.equal(tavilyFailed.body.detail, 'quota exceeded');
+    assert.equal(tavilyFailed.body.echo_token, 'tvly-raw-error-key-check');
+
+    // parallel_free unpacks single structuredContent without JSON-RPC wrapper
+    const pfSaved = JSON.parse(await readFile(files.parallel_free, 'utf8')) as Record<
+      string,
+      unknown
+    >;
+    assert.equal(pfSaved.search_id, 'pf-123');
+    assert.equal('jsonrpc' in pfSaved, false);
+
+    // 3. PLATYPUS_ORIGIN_RESPONSE_MAX_BYTES env override & truncation marker
+    assert.equal(
+      resolveOriginResponseMaxBytes(configFrom({ PLATYPUS_ORIGIN_RESPONSE_MAX_BYTES: '1024' })),
+      1024,
+    );
+    assert.equal(
+      resolveOriginResponseMaxBytes(configFrom({ PLATYPUS_ORIGIN_RESPONSE_MAX_BYTES: 'invalid' })),
+      2 * 1024 * 1024,
+    );
+    const smallLimitCfg = configFrom({
+      PLATYPUS_EXA_API_KEY: 'exa-key-trunc',
+      PLATYPUS_ORIGIN_RESPONSE_MAX_BYTES: '512',
+    });
+    const truncRes = await searchService.search(
+      makeRequest(['--provider', 'exa', '--search', 'big payload'], smallLimitCfg),
+      smallLimitCfg,
+      async () =>
+        jsonResponse({
+          results: [
+            {
+              url: 'https://example.com/big',
+              title: 'Big',
+              highlights: ['H'],
+              text: 'A'.repeat(10_000),
+            },
+          ],
+        }),
+    );
+    const truncFile = truncRes.provider_origin_response_file_path.exa;
+    assert.ok(truncFile);
+    const truncRaw = await readFile(truncFile, 'utf8');
+    assert.ok(Buffer.byteLength(truncRaw, 'utf8') <= 512);
+    const truncParsed = JSON.parse(truncRaw) as { _platypus_truncated?: boolean };
+    assert.equal(truncParsed._platypus_truncated, true);
+
+    // Extreme small budget still yields valid JSON with truncation marker
+    const tinyJson = serializeOriginPayload({ a: 'x'.repeat(500) }, 64);
+    assert.equal(
+      (JSON.parse(tinyJson) as { _platypus_truncated?: boolean })._platypus_truncated,
+      true,
+    );
+
+    // 4. TTL cleanup removes expired UUID directories and preserves fresh / non-UUID entries
+    const baseDir = join(tmpSandbox, 'platypus', 'origin-responses');
+    const expiredDir = join(baseDir, '11111111-1111-4111-8111-111111111111');
+    const keepNonUuid = join(baseDir, 'not-a-uuid-dir');
+    await mkdir(expiredDir, { recursive: true });
+    await mkdir(keepNonUuid, { recursive: true });
+    const oldDate = new Date(Date.now() - 48 * 60 * 60 * 1000);
+    await utimes(expiredDir, oldDate, oldDate);
+    await utimes(keepNonUuid, oldDate, oldDate);
+    await cleanupExpiredOriginDirs(baseDir);
+    await assert.rejects(() => stat(expiredDir));
+    assert.equal((await stat(keepNonUuid)).isDirectory(), true);
+
+    // 5. Unwritable TMPDIR degrades gracefully to {} without losing search results
+    const blockingFile = join(tmpSandbox, 'blocking-file');
+    await writeFile(blockingFile, 'nope', 'utf8');
+    process.env.TMPDIR = blockingFile;
+    const degradedRes = await searchService.search(exaReq, exaCfg, async () =>
+      jsonResponse({
+        results: [{ url: 'https://example.com/ok', title: 'OK', highlights: ['H'] }],
+      }),
+    );
+    assert.equal(degradedRes.ok, true);
+    assert.equal(degradedRes.results.length, 1);
+    assert.deepEqual(degradedRes.provider_origin_response_file_path, {});
+  } finally {
+    if (prevTmp === undefined) Reflect.deleteProperty(process.env, 'TMPDIR');
+    else process.env.TMPDIR = prevTmp;
+    await rm(tmpSandbox, { recursive: true, force: true });
+  }
 });

@@ -266,8 +266,20 @@ export interface MutableStats {
 }
 
 export type ExecutedVO =
-  | Readonly<{ status: 'ok'; provider: WebId; votes: readonly VoteVO[]; stats: Stats }>
-  | Readonly<{ status: 'failed'; provider: WebId; failure: FailureVO; stats: Stats }>;
+  | Readonly<{
+      status: 'ok';
+      provider: WebId;
+      votes: readonly VoteVO[];
+      stats: Stats;
+      originPayload?: unknown;
+    }>
+  | Readonly<{
+      status: 'failed';
+      provider: WebId;
+      failure: FailureVO;
+      stats: Stats;
+      originPayload?: unknown;
+    }>;
 
 export type OutcomeVO =
   | ExecutedVO
@@ -300,6 +312,7 @@ export interface UnifiedResponseDTO {
   readonly shortfall_reason: string | null;
   readonly ai: AIStatusVO;
   readonly ai_error_log: string | null;
+  readonly provider_origin_response_file_path: Partial<Record<WebId, string>>;
 }
 
 export interface WebAdapter<
@@ -322,6 +335,8 @@ export interface WebAdapter<
     plan: ProviderPlan<Name, P>,
   ): Promise<unknown>;
   extractRows(raw: RawResponseVO, plan: ProviderPlan<Name, P>): readonly unknown[];
+  /** 可选：自定义成功响应的落盘原始载荷（如 MCP 解包单份 payload；未提供时 JSON 渠道默认取 `raw.body`，HTML 渠道不落盘）。 */
+  extractOriginPayload?(raw: RawResponseVO, plan: ProviderPlan<Name, P>): unknown;
   mapHit(row: Readonly<Record<string, unknown>>, maxChars: number): HitFields;
   /** GET 渠道仅接受可确定编码的补丁叶子值。 */
   readonly patchScalarOnly?: boolean;

@@ -495,6 +495,42 @@ export const parallelFreeDescriptor: WebProviderDescriptor<
         requestId: raw.safeRequestId,
       });
     },
+    extractOriginPayload(raw) {
+      const rpc =
+        typeof raw.body === 'string'
+          ? parseMcpFallbackText(raw.body, MCP_REQUEST_ID)
+          : isMatchingRpcTerminal(raw.body, MCP_REQUEST_ID)
+            ? raw.body
+            : undefined;
+      if (!rpc) return raw.body;
+      if (rpc.error !== undefined && rpc.error !== null) return rpc;
+      if (!rpc.result || typeof rpc.result !== 'object' || Array.isArray(rpc.result)) return rpc;
+      const result = rpc.result as Record<string, unknown>;
+      // 优先落盘单份 structuredContent，避免同时保存 JSON-RPC 协议壳与 content[].text 重复内容。
+      if (
+        result.structuredContent !== undefined &&
+        result.structuredContent !== null &&
+        typeof result.structuredContent === 'object' &&
+        !Array.isArray(result.structuredContent)
+      ) {
+        return result.structuredContent;
+      }
+      const content = Array.isArray(result.content) ? result.content : [];
+      for (const item of content) {
+        const entry = asRecord(item);
+        const text = typeof entry.text === 'string' ? entry.text.trim() : '';
+        if (!text) continue;
+        try {
+          const parsed: unknown = JSON.parse(text);
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            return parsed;
+          }
+        } catch {
+          // 忽略非 JSON 文本块
+        }
+      }
+      return result;
+    },
     mapHit(row, maxChars) {
       const excerpts = Array.isArray(row.excerpts)
         ? row.excerpts.map(asText).filter(Boolean).join('\n\n')

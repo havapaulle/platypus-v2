@@ -26,6 +26,7 @@ import {
   rejectRow,
   sanitizeHitFields,
 } from './filter.js';
+import { resolveOriginResponseMaxBytes } from './origin.js';
 import {
   type ExecutedVO,
   type FailureKind,
@@ -87,6 +88,63 @@ function safeNetworkReason(error: unknown): string {
   return 'network_error';
 }
 
+/** 受限读取 HTTP 响应文本（最多读取 `maxBytes + 1` 字节并响应 `signal` 中止，防止超大或挂起错误响应撑爆内存）。 */
+async function readBoundedResponseText(
+  response: Response,
+  maxBytes: number,
+  signal: AbortSignal,
+): Promise<{ text: string; truncated: boolean }> {
+  if (!response.body || signal.aborted) {
+    await response.body?.cancel().catch(() => {});
+    return { text: '', truncated: false };
+  }
+  const reader = response.body.getReader();
+  const onAbort = (): void => {
+    void reader.cancel().catch(() => {});
+  };
+  signal.addEventListener('abort', onAbort, { once: true });
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  let truncated = false;
+  const limit = maxBytes + 1;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value || value.byteLength === 0) continue;
+      if (total + value.byteLength > limit) {
+        const remaining = limit - total;
+        if (remaining > 0) {
+          chunks.push(value.subarray(0, remaining));
+          total += remaining;
+        }
+        truncated = true;
+        await reader.cancel().catch(() => {});
+        break;
+      }
+      chunks.push(value);
+      total += value.byteLength;
+    }
+  } catch {
+    await reader.cancel().catch(() => {});
+  } finally {
+    signal.removeEventListener('abort', onAbort);
+    reader.releaseLock();
+  }
+  const merged = Buffer.concat(chunks, total);
+  return { text: merged.toString('utf8'), truncated };
+}
+
+function tryParseJson(text: string): unknown {
+  const trimmed = text.trim();
+  if (!trimmed) return '';
+  try {
+    return JSON.parse(trimmed) as unknown;
+  } catch {
+    return text;
+  }
+}
+
 /**
  * 为已通过预检的渠道构造可并发执行的 `ReadySearch` 闭包。
  * 所有网络、HTTP、解析与行校验异常都在闭包内收敛为不可变 `ExecutedVO`，保证并发批次中单家失败不影响其他渠道。
@@ -108,8 +166,21 @@ function createReadySearch<Name extends WebId, E, P extends JsonObject>(
       stats.requested = plan.count;
       const start = performance.now();
 
-      const makeFailure = (kind: FailureKind, reason: string): ExecutedVO => {
+      const makeFailure = (
+        kind: FailureKind,
+        reason: string,
+        originPayload?: unknown,
+      ): ExecutedVO => {
         stats.elapsed_ms = Math.round(performance.now() - start);
+        const failurePayload =
+          originPayload !== undefined
+            ? originPayload
+            : {
+                provider: name,
+                http_status: stats.http_status,
+                error_kind: kind,
+                reason,
+              };
         return {
           status: 'failed',
           provider: name,
@@ -120,6 +191,7 @@ function createReadySearch<Name extends WebId, E, P extends JsonObject>(
             reason,
           },
           stats: freezeStats(stats),
+          originPayload: failurePayload,
         };
       };
 
@@ -144,21 +216,39 @@ function createReadySearch<Name extends WebId, E, P extends JsonObject>(
       stats.http_status = response.status;
       const headerRequestId = extractHeaderRequestId(response.headers, secrets);
 
+      const originMaxBytes = resolveOriginResponseMaxBytes(ctx.getConfig);
+
       if (response.status !== 200) {
-        // 非 200 响应主动取消并丢弃正文：既释放底层连接，又避免把上游报错页面或回显的凭据片段带入错误消息。
-        await response.body?.cancel().catch(() => {});
+        // 非 200 响应：stdout 错误摘要依然严格脱敏不回显正文；原始错误正文受限读取后写入临时文件供排查。
+        const contentType = response.headers.get('content-type') ?? null;
+        const { text: errorText, truncated: bodyTruncated } = await readBoundedResponseText(
+          response,
+          originMaxBytes,
+          ctx.signal,
+        );
+        const parsedErrorBody = bodyTruncated ? errorText : tryParseJson(errorText);
+        const errorOriginPayload: Record<string, unknown> = {
+          provider: name,
+          http_status: response.status,
+          content_type: contentType,
+          body: parsedErrorBody,
+        };
+        if (bodyTruncated) {
+          errorOriginPayload._platypus_truncated = true;
+        }
         if (isRedirectStatus(response.status)) {
-          return makeFailure('http_error', formatHttpError(response.status));
+          return makeFailure('http_error', formatHttpError(response.status), errorOriginPayload);
         }
         return makeFailure(
           'http_error',
           formatHttpError(response.status, headerRequestId, {
             alwaysIncludeRequestId: alwaysIncludeReqId,
           }),
+          errorOriginPayload,
         );
       }
 
-      const failFromResponseError = (error: ResponseError): ExecutedVO => {
+      const failFromResponseError = (error: ResponseError, originPayload?: unknown): ExecutedVO => {
         const reqId = sanitizeRequestId(error.requestId, secrets) ?? headerRequestId;
         const reqIdText = alwaysIncludeReqId ? (reqId ?? 'unknown') : reqId;
         if (error.kind === 'upstream_error') {
@@ -167,6 +257,7 @@ function createReadySearch<Name extends WebId, E, P extends JsonObject>(
           return makeFailure(
             'upstream_error',
             reqIdText ? `${base}; request_id=${reqIdText}` : base,
+            originPayload,
           );
         }
         const detail = error.detail ? sanitizeReason(error.detail, secrets) : undefined;
@@ -174,6 +265,7 @@ function createReadySearch<Name extends WebId, E, P extends JsonObject>(
         return makeFailure(
           'invalid_response',
           reqIdText ? `${base}; request_id=${reqIdText}` : base,
+          originPayload,
         );
       };
 
@@ -213,8 +305,9 @@ function createReadySearch<Name extends WebId, E, P extends JsonObject>(
           );
         }
       } else {
+        let rawText: string;
         try {
-          body = await response.json();
+          rawText = await response.text();
         } catch {
           if (ctx.signal.aborted) return makeFailure('timeout', `timeout (${timeoutMs}ms)`);
           return makeFailure(
@@ -226,18 +319,48 @@ function createReadySearch<Name extends WebId, E, P extends JsonObject>(
                 : 'invalid_json',
           );
         }
+        try {
+          body = JSON.parse(rawText);
+        } catch {
+          return makeFailure(
+            'invalid_json',
+            alwaysIncludeReqId
+              ? `invalid_json; request_id=${headerRequestId ?? 'unknown'}`
+              : headerRequestId
+                ? `invalid_json; request_id=${headerRequestId}`
+                : 'invalid_json',
+            {
+              provider: name,
+              http_status: response.status,
+              content_type: response.headers.get('content-type') ?? null,
+              error_kind: 'invalid_json',
+              body: rawText,
+            },
+          );
+        }
       }
 
+      const rawResponse = {
+        status: response.status,
+        safeRequestId: headerRequestId,
+        contentType: response.headers.get('content-type') ?? undefined,
+        body,
+      };
+
+      const buildFailureOriginPayload = (): unknown => {
+        if (responseFormat === 'text' && !adapter.extractOriginPayload) {
+          // HTML 渠道反爬或解析失败不倾倒整页原始 HTML，记录结构化错误元信息。
+          return undefined;
+        }
+        if (adapter.extractOriginPayload) {
+          const extracted = adapter.extractOriginPayload(rawResponse, plan);
+          if (extracted !== undefined) return extracted;
+        }
+        return body;
+      };
+
       try {
-        const list = adapter.extractRows(
-          {
-            status: response.status,
-            safeRequestId: headerRequestId,
-            contentType: response.headers.get('content-type') ?? undefined,
-            body,
-          },
-          plan,
-        );
+        const list = adapter.extractRows(rawResponse, plan);
         stats.received = list.length;
         const votes = new Map<string, VoteVO>();
         for (const [index, item] of list.entries()) {
@@ -283,17 +406,23 @@ function createReadySearch<Name extends WebId, E, P extends JsonObject>(
         }
         stats.accepted = votes.size;
         stats.elapsed_ms = Math.round(performance.now() - start);
+        const originPayload = adapter.extractOriginPayload
+          ? adapter.extractOriginPayload(rawResponse, plan)
+          : responseFormat === 'text'
+            ? undefined
+            : body;
         return {
           status: 'ok',
           provider: name,
           votes: Array.from(votes.values()),
           stats: freezeStats(stats),
+          originPayload,
         };
       } catch (error) {
         if (error instanceof ResponseError) {
-          return failFromResponseError(error);
+          return failFromResponseError(error, buildFailureOriginPayload());
         }
-        return makeFailure('invalid_response', 'invalid_response');
+        return makeFailure('invalid_response', 'invalid_response', buildFailureOriginPayload());
       }
     },
   };
