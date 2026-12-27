@@ -13,6 +13,9 @@ const HTML_LINK_ATTRS: &[&str] = &["href", "src", "action", "cite", "formaction"
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LinkTargetContext {
+    /// CommonMark link/image/ref-def destination already decoded ONCE by `pulldown-cmark`.
+    MarkdownDecoded,
+    /// Raw Markdown destination (not yet entity-decoded).
     Markdown,
     HtmlAttr,
     Autolink,
@@ -58,6 +61,28 @@ fn trim_bare_autolink_boundary(raw: &str) -> String {
     current
 }
 
+/// Mimics JS `encodeURI(raw).replace(/%25/g, '%')` (used by marked `cleanUrl`).
+fn renderer_encode(raw: &str) -> String {
+    let mut out = String::with_capacity(raw.len());
+    for ch in raw.chars() {
+        let keep = ch.is_ascii_alphanumeric()
+            || matches!(
+                ch,
+                ';' | ',' | '/' | '?' | ':' | '@' | '&' | '=' | '+' | '$' | '-' | '_' | '.' | '!'
+                    | '~' | '*' | '\'' | '(' | ')' | '#' | '%'
+            );
+        if keep {
+            out.push(ch);
+        } else {
+            let mut buf = [0u8; 4];
+            for b in ch.encode_utf8(&mut buf).as_bytes() {
+                out.push_str(&format!("%{:02X}", b));
+            }
+        }
+    }
+    out
+}
+
 fn resolve_against_bases(encoded: &str) -> String {
     let https_base = Url::parse(RELATIVE_BASE_HTTPS).unwrap();
     let http_base = Url::parse(RELATIVE_BASE_HTTP).unwrap();
@@ -75,8 +100,18 @@ fn resolve_against_bases(encoded: &str) -> String {
     }
 }
 
+fn normalize_already_decoded_href(href: &str) -> String {
+    let encoded = renderer_encode(href);
+    let resolved = resolve_against_bases(&encoded);
+    if resolved.starts_with("invalid:") && encoded != href {
+        return resolve_against_bases(href);
+    }
+    resolved
+}
+
 pub fn normalize_link_target(raw: &str, context: LinkTargetContext) -> String {
     match context {
+        LinkTargetContext::MarkdownDecoded => normalize_already_decoded_href(raw),
         LinkTargetContext::HtmlAttr => {
             let decoded = html_escape::decode_html_entities(raw);
             resolve_against_bases(&decoded)
@@ -91,11 +126,12 @@ pub fn normalize_link_target(raw: &str, context: LinkTargetContext) -> String {
             } else {
                 trimmed.to_string()
             };
-            resolve_against_bases(&href)
+            normalize_already_decoded_href(&href)
         }
-        LinkTargetContext::Autolink => resolve_against_bases(raw),
+        LinkTargetContext::Autolink => normalize_already_decoded_href(raw),
         LinkTargetContext::Markdown => {
-            let decoded = html_escape::decode_html_entities(raw);
+            let encoded = renderer_encode(raw);
+            let decoded = html_escape::decode_html_entities(&encoded);
             let res = resolve_against_bases(&decoded);
             if res.starts_with("invalid:") && decoded != raw {
                 resolve_against_bases(raw)
@@ -136,7 +172,7 @@ pub fn parse_srcset_urls(decoded_srcset: &str) -> Vec<String> {
         while pos < len && is_ws(bytes[pos]) {
             pos += 1;
         }
-        let mut state = 0u8; // 0=in-desc, 1=in-parens, 2=after-desc
+        let mut state = 0u8;
         while pos < len {
             let b = bytes[pos];
             match state {
@@ -223,6 +259,7 @@ fn collect_html_targets(html_snippet: &str, out: &mut HashSet<String>) {
                     for (attr_name, attr_val) in elem.attrs() {
                         let lower = attr_name.to_ascii_lowercase();
                         if HTML_LINK_ATTRS.contains(&lower.as_str()) {
+                            // html5ever already decoded HTML attribute entities once
                             out.insert(resolve_against_bases(attr_val));
                         } else if lower == "srcset" {
                             for cand in parse_srcset_urls(attr_val) {
@@ -294,30 +331,23 @@ fn strip_html_tags_and_comments_raw(s: &str) -> String {
 pub fn extract_links(text: &str) -> Vec<String> {
     let mut found = HashSet::new();
 
-    // Capture unused CommonMark reference link definitions (`[label]: url`)
-    static REF_DEF_RE: OnceLock<Regex> = OnceLock::new();
-    let ref_re = REF_DEF_RE.get_or_init(|| {
-        Regex::new(r"(?m)^\s{0,3}\[[^\]]+\]:\s*(?:<([^>\r\n]+)>|([^\s\r\n]+))").unwrap()
-    });
-    for caps in ref_re.captures_iter(text) {
-        let dest = caps
-            .get(1)
-            .or_else(|| caps.get(2))
-            .map(|m| m.as_str())
-            .unwrap_or("");
-        if !dest.is_empty() {
-            let norm = normalize_link_target(dest, LinkTargetContext::Markdown);
-            if !norm.is_empty() {
-                found.insert(norm);
-            }
-        }
-    }
-
     let mut opts = Options::empty();
     opts.insert(Options::ENABLE_TABLES);
     opts.insert(Options::ENABLE_STRIKETHROUGH);
 
     let parser = Parser::new_ext(text, opts);
+
+    // Use pulldown-cmark's CommonMark-compliant reference_definitions() table:
+    // captures unused `[label]: url` definitions while strictly ignoring fenced/indented code blocks.
+    // Note: pulldown-cmark already performed CommonMark single-pass entity decoding on `dest`,
+    // so we use MarkdownDecoded to prevent double-decoding bypasses (e.g. `&amp;amp;` -> `&`).
+    for (_, def) in parser.reference_definitions().iter() {
+        let norm = normalize_link_target(&def.dest, LinkTargetContext::MarkdownDecoded);
+        if !norm.is_empty() {
+            found.insert(norm);
+        }
+    }
+
     let mut text_buf = String::new();
     let flush_text = |buf: &mut String, out: &mut HashSet<String>| {
         if !buf.is_empty() {
@@ -337,9 +367,11 @@ pub fn extract_links(text: &str) -> Vec<String> {
                 ..
             }) => {
                 flush_text(&mut text_buf, &mut found);
+                // pulldown-cmark already decoded HTML entities once for Markdown links/images;
+                // autolinks do not decode entities in CommonMark.
                 let ctx = match link_type {
                     pulldown_cmark::LinkType::Autolink => LinkTargetContext::Autolink,
-                    _ => LinkTargetContext::Markdown,
+                    _ => LinkTargetContext::MarkdownDecoded,
                 };
                 let norm = normalize_link_target(&dest_url, ctx);
                 if !norm.is_empty() {
@@ -348,7 +380,7 @@ pub fn extract_links(text: &str) -> Vec<String> {
             }
             Event::Start(Tag::Image { dest_url, .. }) => {
                 flush_text(&mut text_buf, &mut found);
-                let norm = normalize_link_target(&dest_url, LinkTargetContext::Markdown);
+                let norm = normalize_link_target(&dest_url, LinkTargetContext::MarkdownDecoded);
                 if !norm.is_empty() {
                     found.insert(norm);
                 }

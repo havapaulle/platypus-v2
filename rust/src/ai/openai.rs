@@ -61,10 +61,14 @@ fn retry_delay_ms(attempt: usize, headers: Option<&HeaderMap>) -> u64 {
             }
         }
         if let Some(ra_str) = h.get("retry-after").and_then(|v| v.to_str().ok()) {
-            if let Ok(secs) = ra_str.parse::<f64>() {
+            let trimmed = ra_str.trim();
+            if let Ok(secs) = trimmed.parse::<f64>() {
                 if secs.is_finite() && secs >= 0.0 {
                     return (secs * 1000.0) as u64;
                 }
+            } else if let Ok(dt) = chrono::DateTime::parse_from_rfc2822(trimmed) {
+                let delta = dt.timestamp_millis() - chrono::Utc::now().timestamp_millis();
+                return delta.max(0) as u64;
             }
         }
     }
@@ -174,12 +178,15 @@ async fn read_completion_stream(response: reqwest::Response) -> Result<String, A
         Ok(false)
     };
 
-    while let Some(chunk_res) = stream.next().await {
-        let chunk = chunk_res.map_err(|e| {
-            AIFailureError::new(AIFailureCategory::AiFailed, format!("AI 流读取失败: {e}"))
-        })?;
-        raw_buf.extend_from_slice(&chunk);
-
+    let mut drain_lines = |raw_buf: &mut Vec<u8>,
+                           ended: bool,
+                           current_event: &mut String,
+                           data_lines: &mut Vec<String>,
+                           fragments: &mut Vec<String>,
+                           finish_reason: &mut Option<String>,
+                           role: &mut Option<String>,
+                           received_done: &mut bool|
+     -> Result<(), AIFailureError> {
         let mut start = 0;
         let mut i = 0;
         while i < raw_buf.len() {
@@ -188,7 +195,7 @@ async fn read_completion_stream(response: reqwest::Response) -> Result<String, A
                 i += 1;
                 continue;
             }
-            if b == b'\r' && i == raw_buf.len() - 1 {
+            if b == b'\r' && i == raw_buf.len() - 1 && !ended {
                 break;
             }
             let line = String::from_utf8_lossy(&raw_buf[start..i]).into_owned();
@@ -201,15 +208,15 @@ async fn read_completion_stream(response: reqwest::Response) -> Result<String, A
             if line.is_empty() {
                 if !data_lines.is_empty() {
                     let data = data_lines.join("\n");
-                    let ev = std::mem::take(&mut current_event);
+                    let ev = std::mem::take(current_event);
                     data_lines.clear();
                     if process_event(
                         &ev,
                         &data,
-                        &mut fragments,
-                        &mut finish_reason,
-                        &mut role,
-                        &mut received_done,
+                        fragments,
+                        finish_reason,
+                        role,
+                        received_done,
                     )? {
                         break;
                     }
@@ -227,7 +234,7 @@ async fn read_completion_stream(response: reqwest::Response) -> Result<String, A
             };
             let val = rest.strip_prefix(' ').unwrap_or(rest);
             if field == "event" {
-                current_event = val.to_string();
+                *current_event = val.to_string();
             } else if field == "data" {
                 data_lines.push(val.to_string());
             }
@@ -235,9 +242,40 @@ async fn read_completion_stream(response: reqwest::Response) -> Result<String, A
         if start > 0 {
             raw_buf.drain(..start);
         }
+        Ok(())
+    };
+
+    while let Some(chunk_res) = stream.next().await {
+        let chunk = chunk_res.map_err(|e| {
+            AIFailureError::new(AIFailureCategory::AiFailed, format!("AI 流读取失败: {e}"))
+        })?;
+        raw_buf.extend_from_slice(&chunk);
+        drain_lines(
+            &mut raw_buf,
+            false,
+            &mut current_event,
+            &mut data_lines,
+            &mut fragments,
+            &mut finish_reason,
+            &mut role,
+            &mut received_done,
+        )?;
         if received_done {
             break;
         }
+    }
+
+    if !received_done && !raw_buf.is_empty() {
+        drain_lines(
+            &mut raw_buf,
+            true,
+            &mut current_event,
+            &mut data_lines,
+            &mut fragments,
+            &mut finish_reason,
+            &mut role,
+            &mut received_done,
+        )?;
     }
 
     if !received_done {

@@ -109,15 +109,8 @@ pub fn parse_env_content(content: &str) -> HashMap<String, String> {
             }
             buf
         } else {
-            // Unquoted: strip inline `# ...` comment if preceded by whitespace
-            let mut end = rest.len();
-            let bytes = rest.as_bytes();
-            for idx in 0..bytes.len() {
-                if bytes[idx] == b'#' && (idx == 0 || bytes[idx - 1].is_ascii_whitespace()) {
-                    end = idx;
-                    break;
-                }
-            }
+            // Unquoted: match Node `util.parseEnv` — strip inline `# ...` comment at any `#`
+            let end = rest.find('#').unwrap_or(rest.len());
             rest[..end].trim().to_string()
         };
         vars.insert(key.to_string(), value);

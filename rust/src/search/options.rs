@@ -417,16 +417,17 @@ pub fn parse_search_request(
         None
     };
 
+    const MAX_SAFE_INT: usize = 9_007_199_254_740_991;
     let limit = match scalars.get("limit") {
         Some(v) => parse_positive_int(v, "limit", 50)?,
         None => 5,
     };
     let snippet_max_chars = match scalars.get("snippet_max_chars") {
-        Some(v) => parse_positive_int(v, "snippet_max_chars", usize::MAX)?,
+        Some(v) => parse_positive_int(v, "snippet_max_chars", MAX_SAFE_INT)?,
         None => 1000,
     };
     let max_per_host = match scalars.get("max_per_host") {
-        Some(v) => Some(parse_positive_int(v, "max_per_host", usize::MAX)?),
+        Some(v) => Some(parse_positive_int(v, "max_per_host", MAX_SAFE_INT)?),
         None => None,
     };
 

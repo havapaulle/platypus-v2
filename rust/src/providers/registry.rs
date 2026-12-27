@@ -3,8 +3,84 @@ use crate::providers::{
     WebProviderDescriptor, anysearch, bing_web, brave, epochal, exa, keenable, linkup, parallel,
     parallel_free, perplexity, quark, tavily, tinyfish, you,
 };
+use crate::search::flags::is_reserved_flag;
 use crate::search::types::{ProviderListItemDTO, ProviderTier, WebId};
 use std::collections::HashSet;
+
+const FORBIDDEN_OPTION_SEGMENTS: &[&str] = &["__proto__", "constructor", "prototype"];
+
+pub fn validate_registry() -> Result<(), String> {
+    let mut names = HashSet::new();
+    let mut fusion_orders = HashSet::new();
+    for desc in all_descriptors() {
+        if !names.insert(desc.name) {
+            return Err(format!("重复注册渠道: {}", desc.name));
+        }
+        if desc.platypus_provider_description.trim().is_empty() {
+            return Err(format!("渠道缺少 platypusProviderDescription: {}", desc.name));
+        }
+        if desc.tier == ProviderTier::C {
+            if !desc.required_config.is_empty() {
+                return Err(format!("C 档免 Key 渠道不应配置 requiredConfig: {}", desc.name));
+            }
+        } else if desc.required_config.is_empty() {
+            return Err(format!("渠道缺少 requiredConfig: {}", desc.name));
+        }
+        if !fusion_orders.insert(desc.fusion_order) {
+            return Err(format!("重复 fusionOrder: {}", desc.fusion_order));
+        }
+        let coeff = desc.adapter.capabilities().coefficient;
+        if !coeff.is_finite() || coeff <= 0.0 {
+            return Err(format!("渠道 RRF 系数非法: {}", desc.name));
+        }
+        validate_provider_options(desc.name.as_str(), desc.options, desc.protected_paths)?;
+    }
+    Ok(())
+}
+
+fn validate_provider_options(
+    provider: &str,
+    specs: &[crate::search::types::OptionSpec],
+    protected_paths: &[&str],
+) -> Result<(), String> {
+    let mut seen = HashSet::new();
+    let mut seen_paths = HashSet::new();
+    for spec in specs {
+        if !seen.insert(spec.flag) {
+            return Err(format!("渠道 {provider} 重复定义选项: {}", spec.flag));
+        }
+        if spec.flag.is_empty() || spec.flag.starts_with('.') || spec.flag.ends_with('.') {
+            return Err(format!("渠道 {provider} 选项名非法: {}", spec.flag));
+        }
+        if spec.path.is_empty()
+            || spec
+                .path
+                .iter()
+                .any(|s| s.is_empty() || FORBIDDEN_OPTION_SEGMENTS.contains(s))
+        {
+            return Err(format!("渠道 {provider} 选项路径非法: {}", spec.flag));
+        }
+        let dot_path = spec.path.join(".");
+        if dot_path != spec.flag {
+            return Err(format!("渠道 {provider} 选项名与路径不一致: {}", spec.flag));
+        }
+        if !seen_paths.insert(dot_path.clone()) {
+            return Err(format!("渠道 {provider} 选项路径冲突: {dot_path}"));
+        }
+        let first_seg = spec.path[0];
+        if is_reserved_flag(spec.flag) || is_reserved_flag(first_seg) {
+            return Err(format!("渠道 {provider} 选项 {} 与保留名冲突", spec.flag));
+        }
+        if protected_paths.iter().any(|p| {
+            *p == dot_path
+                || dot_path.starts_with(&format!("{p}."))
+                || p.starts_with(&format!("{dot_path}."))
+        }) {
+            return Err(format!("渠道 {provider} 选项 {} 与受保护路径冲突", spec.flag));
+        }
+    }
+    Ok(())
+}
 
 pub fn all_descriptors() -> &'static [&'static WebProviderDescriptor] {
     static ALL: &[&WebProviderDescriptor] = &[

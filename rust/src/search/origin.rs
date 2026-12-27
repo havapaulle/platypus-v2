@@ -180,13 +180,14 @@ pub fn serialize_origin_payload(payload: &Value, max_bytes: usize) -> String {
 }
 
 #[cfg(unix)]
-fn check_owner_uid(_meta: &std::fs::Metadata) -> bool {
-    // Allow current user's directory; symlink & directory checks are enforced below.
-    true
+pub fn check_owner_uid(meta: &std::fs::Metadata) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    let current_uid = unsafe { libc::geteuid() };
+    meta.uid() == current_uid
 }
 
 #[cfg(not(unix))]
-fn check_owner_uid(_meta: &std::fs::Metadata) -> bool {
+pub fn check_owner_uid(_meta: &std::fs::Metadata) -> bool {
     true
 }
 

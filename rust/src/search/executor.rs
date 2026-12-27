@@ -166,13 +166,14 @@ impl ReadySearch {
             req_builder = req_builder.body(body_str);
         }
 
+        let fut_stats = &mut stats;
         let fut = async {
             let response = match req_builder.send().await {
                 Ok(r) => r,
                 Err(err) => {
                     if err.is_timeout() {
                         return make_failure(
-                            &mut stats,
+                            fut_stats,
                             FailureKind::Timeout,
                             format!("timeout ({}ms)", self.timeout_ms),
                             None,
@@ -183,12 +184,12 @@ impl ReadySearch {
                     } else {
                         "network_error".to_string()
                     };
-                    return make_failure(&mut stats, FailureKind::NetworkError, reason, None);
+                    return make_failure(fut_stats, FailureKind::NetworkError, reason, None);
                 }
             };
 
             let status_code = response.status().as_u16();
-            stats.http_status = Some(status_code);
+            fut_stats.http_status = Some(status_code);
             let header_req_id = extract_header_request_id(response.headers(), &self.secrets);
             let content_type = response
                 .headers()
@@ -223,7 +224,7 @@ impl ReadySearch {
                     )
                 };
                 return make_failure(
-                    &mut stats,
+                    fut_stats,
                     FailureKind::HttpError,
                     reason,
                     Some(Value::Object(err_obj)),
@@ -275,7 +276,7 @@ impl ReadySearch {
                     .await
                 {
                     Ok(v) => v,
-                    Err(e) => return fail_from_response_error(&mut stats, e, None),
+                    Err(e) => return fail_from_response_error(fut_stats, e, None),
                 }
             } else if caps.response_format == ResponseFormat::Text {
                 match response.text().await {
@@ -291,7 +292,7 @@ impl ReadySearch {
                         } else {
                             "invalid_response".to_string()
                         };
-                        return make_failure(&mut stats, FailureKind::InvalidResponse, reason, None);
+                        return make_failure(fut_stats, FailureKind::InvalidResponse, reason, None);
                     }
                 }
             } else {
@@ -308,7 +309,7 @@ impl ReadySearch {
                         } else {
                             "invalid_json".to_string()
                         };
-                        return make_failure(&mut stats, FailureKind::InvalidJson, reason, None);
+                        return make_failure(fut_stats, FailureKind::InvalidJson, reason, None);
                     }
                 };
                 match serde_json::from_str::<Value>(&raw_text) {
@@ -325,7 +326,7 @@ impl ReadySearch {
                             "invalid_json".to_string()
                         };
                         return make_failure(
-                            &mut stats,
+                            fut_stats,
                             FailureKind::InvalidJson,
                             reason,
                             Some(json!({
@@ -365,10 +366,10 @@ impl ReadySearch {
 
             let list = match adapter.extract_rows(&raw_response, &self.plan) {
                 Ok(rows) => rows,
-                Err(e) => return fail_from_response_error(&mut stats, e, build_failure_origin()),
+                Err(e) => return fail_from_response_error(fut_stats, e, build_failure_origin()),
             };
 
-            stats.received = list.len();
+            fut_stats.received = list.len();
             let mut votes_map: HashMap<String, VoteVO> = HashMap::new();
             let mut vote_order: Vec<String> = Vec::new();
             let empty_map = Map::new();
@@ -384,7 +385,7 @@ impl ReadySearch {
                         && !u.host_str().unwrap_or("").trim_end_matches('.').is_empty()
                 });
                 let Some(url) = valid_url else {
-                    drop_stat(&mut stats, "invalid_url");
+                    drop_stat(fut_stats, "invalid_url");
                     continue;
                 };
                 let host = url
@@ -397,12 +398,12 @@ impl ReadySearch {
                 if let Some(reason) =
                     reject_row(&self.plan.filters, self.plan.date_check, &url, &host, &hit_fields)
                 {
-                    drop_stat(&mut stats, reason);
+                    drop_stat(fut_stats, reason);
                     continue;
                 }
                 let key = canonical_url(&url);
                 if votes_map.contains_key(&key) {
-                    stats.duplicates += 1;
+                    fut_stats.duplicates += 1;
                     continue;
                 }
                 let source_rank = index + 1;
@@ -427,17 +428,17 @@ impl ReadySearch {
             }
 
             if !list.is_empty()
-                && stats.dropped_by_reason.get("invalid_url").copied() == Some(list.len())
+                && fut_stats.dropped_by_reason.get("invalid_url").copied() == Some(list.len())
             {
                 return fail_from_response_error(
-                    &mut stats,
+                    fut_stats,
                     ResponseError::invalid("all result URLs invalid", header_req_id.clone()),
                     build_failure_origin(),
                 );
             }
 
-            stats.accepted = votes_map.len();
-            stats.elapsed_ms = start.elapsed().as_millis() as u64;
+            fut_stats.accepted = votes_map.len();
+            fut_stats.elapsed_ms = start.elapsed().as_millis() as u64;
             let votes: Vec<VoteVO> = vote_order
                 .into_iter()
                 .filter_map(|k| votes_map.remove(&k))
@@ -454,7 +455,7 @@ impl ReadySearch {
             OutcomeVO::Ok {
                 provider: name,
                 votes,
-                stats,
+                stats: fut_stats.clone(),
                 origin_payload,
             }
         };
@@ -462,29 +463,9 @@ impl ReadySearch {
         match tokio::time::timeout(timeout_dur, fut).await {
             Ok(outcome) => outcome,
             Err(_) => {
-                let mut timeout_stats = create_empty_stats(
-                    self.plan.coefficient,
-                    audit_time_to_value(&self.plan.time),
-                );
-                timeout_stats.requested = self.plan.count;
-                timeout_stats.elapsed_ms = start.elapsed().as_millis() as u64;
+                // Preserve already-received http_status (e.g. HTTP 200 header followed by body-read timeout)
                 let reason = format!("timeout ({}ms)", self.timeout_ms);
-                OutcomeVO::Failed {
-                    provider: name,
-                    failure: FailureVO {
-                        provider: name,
-                        kind: FailureKind::Timeout,
-                        http_status: None,
-                        reason: reason.clone(),
-                    },
-                    stats: timeout_stats,
-                    origin_payload: Some(json!({
-                        "provider": name.as_str(),
-                        "http_status": null,
-                        "error_kind": "timeout",
-                        "reason": reason,
-                    })),
-                }
+                make_failure(&mut stats, FailureKind::Timeout, reason, None)
             }
         }
     }
