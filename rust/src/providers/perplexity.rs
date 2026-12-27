@@ -288,6 +288,7 @@ static ADAPTER: PerplexityAdapter = PerplexityAdapter;
 pub static DESCRIPTOR: WebProviderDescriptor = WebProviderDescriptor {
     name: WebId::Perplexity,
     tier: ProviderTier::A,
+    supports_unified_dto: true,
     fusion_order: 2,
     required_config: &["PLATYPUS_PERPLEXITY_API_KEY"],
     options: OPTIONS,

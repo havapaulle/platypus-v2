@@ -2,7 +2,7 @@ use platypus::CLI_COMMAND;
 use platypus::config::load_config;
 use platypus::providers::registry::{
     all_web_provider_ids, find_web_provider, format_provider_list, get_web_providers_by_tier,
-    validate_registry,
+    unified_web_provider_ids, validate_registry,
 };
 use platypus::search::options::parse_search_request;
 use platypus::search::run::{build_http_client, execute_search};
@@ -25,14 +25,19 @@ fn format_tier_summary(tier: ProviderTier) -> String {
 
 fn help_text() -> String {
     format!(
-        "用法: {CLI_COMMAND} [全局选项] --provider <渠道|渠道1,渠道2|alevel|blevel|clevel|all> --search <关键词> [--limit 5]
-统一网页渠道 ({} 家，分 A/B/C 三档):
+        "用法:
+  单渠道: {CLI_COMMAND} [全局选项] --provider <渠道> --search <关键词> [--limit 5] [专属选项]
+  多渠道: {CLI_COMMAND} [全局选项] --providers <渠道1[,渠道2...]|alevel|blevel|clevel|all> --search <关键词> [--limit 5]
+已注册渠道 ({} 家，其中 {} 家支持统一 DTO 并发融合，分 A/B/C/Z 四档):
 {}
 {}
 {}
-  --provider 必填：单渠道 (--provider exa)、多渠道逗号 (--provider exa,you) 档位 (--provider alevel 高质量 / blevel 高性价比 / clevel 免费兜底) 或全渠道 (--provider all，含 A+B+C 全部渠道，难搜资源/最高质量)。
-  渠道专属参数仅限单渠道；名字即上游字段路径，如 --type neural --contents.text true。
-  多渠道（逗号 / all）只接受公共交集与全局控制，不接受任何专属参数；违规整批预检失败。
+{}
+  --provider 仅接受单个渠道（--provider exa），支持渠道专属参数与 --extra-json；
+  --providers 接受 >= 1 个支持统一 DTO 的渠道（--providers exa,you）、档位（--providers alevel / blevel / clevel）或全渠道（--providers all）；
+  渠道专属参数仅限 --provider 单渠道；名字即上游字段路径，如 --type neural --contents.text true。
+  --providers 多渠道模式只接受公共交集与全局控制，不接受任何专属参数；违规整批预检失败。
+  Z 档渠道（supports_unified_dto=false）仅支持渠道专属参数模式，不可用于 --providers。
   查看单渠道专属参数: {CLI_COMMAND} --provider <渠道> --help
 交集选项:
   --limit <1-50> (默认 5)  --snippet_max_chars <正整数> (默认 1000)
@@ -43,12 +48,14 @@ fn help_text() -> String {
 全局选项: --env <路径> --sanitized_by_ai --prompt <文本> --ai-timeout <秒> --provider-timeout <秒>
 单渠道 JSON 逃生通道 (与专属参数互斥，禁止覆盖公共字段):
   --extra-json '<对象>' | --extra-json-file <本地文件>
-列出全部渠道与配置状态（结构化 JSON，含 tier / configured / platypus_provider_description）:
+列出全部渠道与配置状态（结构化 JSON，含 tier / supports_unified_dto / configured / platypus_provider_description）:
   {CLI_COMMAND} [--env <路径>] list（仅检查配置非空，免 Key 渠道默认可用，不检查上游连通性）",
         all_web_provider_ids().len(),
+        unified_web_provider_ids().len(),
         format_tier_summary(ProviderTier::A),
         format_tier_summary(ProviderTier::B),
         format_tier_summary(ProviderTier::C),
+        format_tier_summary(ProviderTier::Z),
     )
 }
 
@@ -124,7 +131,7 @@ fn parse_wrapper(args: &[String]) -> Result<WrapperOptions, String> {
 
         if option == "search" && opts.provider_args.is_empty() {
             return Err(
-                "search <渠道> 已移除；请使用 --provider <渠道> --search <文本>（zhihu/doubao 已移出主程序，请使用独立工具）"
+                "search <渠道> 已移除；单渠道请使用 --provider <渠道> --search <文本>，多渠道请使用 --providers <渠道1,渠道2|alevel|blevel|clevel|all> --search <文本>"
                     .to_string(),
             );
         }

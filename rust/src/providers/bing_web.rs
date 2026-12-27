@@ -869,6 +869,7 @@ static ADAPTER: BingWebAdapter = BingWebAdapter;
 pub static DESCRIPTOR: WebProviderDescriptor = WebProviderDescriptor {
     name: WebId::BingWeb,
     tier: ProviderTier::C,
+    supports_unified_dto: true,
     fusion_order: 12,
     required_config: &[],
     options: OPTIONS,

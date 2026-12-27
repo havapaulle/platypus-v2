@@ -1,6 +1,7 @@
 use crate::config::GetConfig;
 use crate::providers::registry::{
-    all_web_provider_ids, default_rrf_coefficient, find_web_provider, get_web_providers_by_tier,
+    all_web_provider_ids, default_rrf_coefficient, find_web_provider, get_web_provider,
+    get_web_providers_by_tier, is_unified_web_provider, unified_web_provider_ids,
 };
 use crate::search::date::parse_date_window;
 use crate::search::filter::{display, matches_domain, normalize_domain, parse_site_path};
@@ -99,7 +100,7 @@ fn parse_coefficients(
     lang: QueryLanguage,
 ) -> Result<BTreeMap<WebId, f64>, PreflightError> {
     let mut map = BTreeMap::new();
-    for id in all_web_provider_ids() {
+    for id in unified_web_provider_ids() {
         map.insert(id, default_rrf_coefficient(id));
     }
     let Some((env_name, raw)) = resolve_coefficients_config(config, lang) else {
@@ -114,7 +115,7 @@ fn parse_coefficients(
         )));
     };
     for (key, value) in obj {
-        let Some(id) = WebId::from_name(&key).filter(|id| find_web_provider(*id).is_some()) else {
+        let Some(id) = WebId::from_name(&key).filter(|id| is_unified_web_provider(*id)) else {
             return Err(PreflightError(format!(
                 "{env_name} 必须为支持的渠道名到正数的 JSON 对象"
             )));
@@ -152,22 +153,62 @@ enum RawSelection {
     Fusion(Vec<WebId>),
 }
 
-fn parse_provider_selection(raw: Option<&str>) -> Result<RawSelection, PreflightError> {
+fn parse_provider_selection(
+    single_raw: Option<&str>,
+    multi_raw: Option<&str>,
+) -> Result<RawSelection, PreflightError> {
     let all_ids: Vec<&str> = all_web_provider_ids().iter().map(|id| id.as_str()).collect();
+    let unified_ids: Vec<&str> = unified_web_provider_ids()
+        .iter()
+        .map(|id| id.as_str())
+        .collect();
     let missing_provider_err = || {
         PreflightError(
             [
-                "缺少必填参数 --provider（单渠道 / 逗号多渠道 / alevel / blevel / clevel / all）。示例：".to_string(),
+                "缺少必填参数 --provider（单渠道）或 --providers（多渠道 / alevel / blevel / clevel / all）。示例：".to_string(),
                 format!("  单渠道: {CLI_COMMAND} --provider exa --search '关键词'"),
-                format!("  多渠道: {CLI_COMMAND} --provider exa,tavily --search '关键词'"),
-                format!("  档位: {CLI_COMMAND} --provider alevel --search '关键词'（alevel 高质量 / blevel 高性价比 / clevel 免费兜底）"),
-                format!("  全渠道: {CLI_COMMAND} --provider all --search '关键词'"),
-                format!("支持的统一网页渠道: {}", all_ids.join(", ")),
+                format!("  多渠道: {CLI_COMMAND} --providers exa,tavily --search '关键词'"),
+                format!("  档位: {CLI_COMMAND} --providers alevel --search '关键词'（alevel 高质量 / blevel 高性价比 / clevel 免费兜底）"),
+                format!("  全渠道: {CLI_COMMAND} --providers all --search '关键词'"),
+                format!("支持统一 DTO 的渠道: {}", unified_ids.join(", ")),
+                format!("全部已注册渠道: {}", all_ids.join(", ")),
             ]
             .join("\n"),
         )
     };
-    let Some(raw) = raw else {
+
+    if single_raw.is_some() && multi_raw.is_some() {
+        return Err(PreflightError(
+            "--provider 与 --providers 不能同时使用".to_string(),
+        ));
+    }
+
+    if let Some(raw) = single_raw {
+        let trimmed = raw.trim();
+        if trimmed.is_empty() {
+            return Err(missing_provider_err());
+        }
+        if trimmed.contains(',') {
+            return Err(PreflightError(
+                "--provider 仅支持单个渠道；多渠道请使用 --providers".to_string(),
+            ));
+        }
+        if matches!(trimmed, "all" | "alevel" | "blevel" | "clevel") {
+            return Err(PreflightError(format!(
+                "--provider 仅支持单个渠道；档位或全渠道请使用 --providers {trimmed}"
+            )));
+        }
+        let Some(id) = WebId::from_name(trimmed).filter(|id| find_web_provider(*id).is_some())
+        else {
+            return Err(PreflightError(format!(
+                "--provider 未知渠道: {trimmed}（支持: {}）",
+                all_ids.join(", ")
+            )));
+        };
+        return Ok(RawSelection::Single(id));
+    }
+
+    let Some(raw) = multi_raw else {
         return Err(missing_provider_err());
     };
     let trimmed = raw.trim();
@@ -175,7 +216,7 @@ fn parse_provider_selection(raw: Option<&str>) -> Result<RawSelection, Preflight
         return Err(missing_provider_err());
     }
     if trimmed == "all" {
-        return Ok(RawSelection::Fusion(all_web_provider_ids()));
+        return Ok(RawSelection::Fusion(unified_web_provider_ids()));
     }
     let tier = match trimmed {
         "alevel" => Some(ProviderTier::A),
@@ -187,6 +228,7 @@ fn parse_provider_selection(raw: Option<&str>) -> Result<RawSelection, Preflight
         return Ok(RawSelection::Fusion(
             get_web_providers_by_tier(t)
                 .into_iter()
+                .filter(|d| d.supports_unified_dto)
                 .map(|d| d.name)
                 .collect(),
         ));
@@ -197,29 +239,31 @@ fn parse_provider_selection(raw: Option<&str>) -> Result<RawSelection, Preflight
     for part in trimmed.split(',') {
         let item = part.trim();
         if item.is_empty() {
-            return Err(PreflightError("--provider 包含空渠道名".to_string()));
+            return Err(PreflightError("--providers 包含空渠道名".to_string()));
         }
         if matches!(item, "all" | "alevel" | "blevel" | "clevel") {
             return Err(PreflightError(format!(
-                "--provider {item} 不能与其他渠道混用"
+                "--providers {item} 不能与其他渠道混用"
             )));
         }
         let Some(id) = WebId::from_name(item).filter(|id| find_web_provider(*id).is_some()) else {
             return Err(PreflightError(format!(
-                "--provider 仅支持 all 或以下网页渠道: {}（zhihu/doubao 已移出主程序，请使用独立工具）",
-                all_ids.join(", ")
+                "--providers 仅支持 all / alevel / blevel / clevel 或支持统一 DTO 的渠道: {}",
+                unified_ids.join(", ")
             )));
         };
+        let desc = get_web_provider(id);
+        if !desc.supports_unified_dto {
+            return Err(PreflightError(format!(
+                "渠道 {item} 不支持统一搜索 DTO 模型（仅支持渠道专属参数模式），不能作为 --providers 多渠道并发搜索成员"
+            )));
+        }
         if !seen.insert(id) {
-            return Err(PreflightError(format!("--provider 不允许重复渠道: {item}")));
+            return Err(PreflightError(format!("--providers 不允许重复渠道: {item}")));
         }
         names.push(id);
     }
-    if names.len() == 1 {
-        Ok(RawSelection::Single(names[0]))
-    } else {
-        Ok(RawSelection::Fusion(names))
-    }
+    Ok(RawSelection::Fusion(names))
 }
 
 fn parse_domain_inputs(raws: &[String], flag: &str) -> Result<Vec<String>, PreflightError> {
@@ -357,12 +401,38 @@ pub fn parse_search_request(
         i += 1;
     }
 
-    let raw_selection = parse_provider_selection(scalars.get("provider").map(|s| s.as_str()))?;
-    let query = scalars
-        .get("search")
-        .filter(|s| !s.trim().is_empty())
-        .cloned()
-        .ok_or_else(|| PreflightError("缺少搜索词: --search <文本>".to_string()))?;
+    let raw_selection = parse_provider_selection(
+        scalars.get("provider").map(|s| s.as_str()),
+        scalars.get("providers").map(|s| s.as_str()),
+    )?;
+    let query = match &raw_selection {
+        RawSelection::Single(name) if !get_web_provider(*name).supports_unified_dto => {
+            let has_standard_dto_flags = scalars.contains_key("search")
+                || scalars.contains_key("limit")
+                || scalars.contains_key("snippet_max_chars")
+                || scalars.contains_key("max_per_host")
+                || scalars.contains_key("title_contains")
+                || scalars.contains_key("url_contains")
+                || scalars.contains_key("site_path")
+                || scalars.contains_key("after")
+                || scalars.contains_key("before")
+                || scalars.contains_key("between")
+                || !include_raws.is_empty()
+                || !exclude_raws.is_empty();
+            if has_standard_dto_flags {
+                return Err(PreflightError(format!(
+                    "渠道 {} 仅支持渠道专属参数模式，不支持统一搜索 DTO 标准字段（--search / 域名 / 时间等）",
+                    name.as_str()
+                )));
+            }
+            String::new()
+        }
+        _ => scalars
+            .get("search")
+            .filter(|s| !s.trim().is_empty())
+            .cloned()
+            .ok_or_else(|| PreflightError("缺少搜索词: --search <文本>".to_string()))?,
+    };
 
     let selection = match raw_selection {
         RawSelection::Single(name) => Selection::Single { name },
@@ -386,13 +456,13 @@ pub fn parse_search_request(
         Selection::Fusion { .. } => {
             if !extension.is_empty() {
                 return Err(PreflightError(format!(
-                    "多渠道模式（逗号 / all）不支持渠道专属参数: --{}；请拆成单渠道请求",
+                    "多渠道模式（--providers）不支持渠道专属参数: --{}；请使用 --provider 单渠道请求",
                     extension[0].path
                 )));
             }
             if has_patch {
                 return Err(PreflightError(
-                    "--extra-json / --extra-json-file 仅支持单渠道模式".to_string(),
+                    "--extra-json / --extra-json-file 仅支持 --provider 单渠道模式".to_string(),
                 ));
             }
         }

@@ -535,6 +535,7 @@ static ADAPTER: QuarkAdapter = QuarkAdapter;
 pub static DESCRIPTOR: WebProviderDescriptor = WebProviderDescriptor {
     name: WebId::Quark,
     tier: ProviderTier::C,
+    supports_unified_dto: true,
     fusion_order: 13,
     required_config: &[],
     options: OPTIONS,

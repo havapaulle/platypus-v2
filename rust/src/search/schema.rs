@@ -323,11 +323,26 @@ pub fn format_provider_help(desc: &WebProviderDescriptor) -> String {
     let mut lines = vec![
         format!("渠道: {} ({})", desc.name, desc.summary),
         format!("分档: {:?} 档（{}）", desc.tier, desc.tier.label()),
-        format!("简介: {}", desc.platypus_provider_description),
         format!(
-            "用法: {CLI_COMMAND} --provider {} --search <关键词> [--limit 5] [公共交集选项] [专属选项]",
-            desc.name
+            "支持统一 DTO / 多渠道融合: {}",
+            if desc.supports_unified_dto {
+                "是"
+            } else {
+                "否（仅支持渠道专属参数模式）"
+            }
         ),
+        format!("简介: {}", desc.platypus_provider_description),
+        if desc.supports_unified_dto {
+            format!(
+                "用法: {CLI_COMMAND} --provider {} --search <关键词> [--limit 5] [公共交集选项] [专属选项]",
+                desc.name
+            )
+        } else {
+            format!(
+                "用法: {CLI_COMMAND} --provider {} [渠道专属选项 / --extra-json]（不支持统一 DTO 标准字段，且不可用于 --providers）",
+                desc.name
+            )
+        },
         format!("环境变量: {env_line}"),
         format!(
             "默认 RRF 系数: {} | 传输: {} | 日期支持: {}",

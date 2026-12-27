@@ -212,6 +212,7 @@ static ADAPTER: AnySearchAdapter = AnySearchAdapter;
 pub static DESCRIPTOR: WebProviderDescriptor = WebProviderDescriptor {
     name: WebId::Anysearch,
     tier: ProviderTier::B,
+    supports_unified_dto: true,
     fusion_order: 7,
     required_config: &["PLATYPUS_ANYSEARCH_API_KEY"],
     options: OPTIONS,

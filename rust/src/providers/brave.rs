@@ -326,6 +326,7 @@ static ADAPTER: BraveAdapter = BraveAdapter;
 pub static DESCRIPTOR: WebProviderDescriptor = WebProviderDescriptor {
     name: WebId::Brave,
     tier: ProviderTier::B,
+    supports_unified_dto: true,
     fusion_order: 5,
     required_config: &["PLATYPUS_BRAVE_API_KEY"],
     options: OPTIONS,

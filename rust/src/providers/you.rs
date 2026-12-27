@@ -279,6 +279,7 @@ static ADAPTER: YouAdapter = YouAdapter;
 pub static DESCRIPTOR: WebProviderDescriptor = WebProviderDescriptor {
     name: WebId::You,
     tier: ProviderTier::B,
+    supports_unified_dto: true,
     fusion_order: 8,
     required_config: &["PLATYPUS_YOU_API_KEY"],
     options: OPTIONS,

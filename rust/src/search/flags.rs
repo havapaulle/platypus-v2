@@ -1,5 +1,6 @@
 pub const COMMON_FLAGS: &[&str] = &[
     "provider",
+    "providers",
     "search",
     "limit",
     "include_domains",
@@ -16,6 +17,7 @@ pub const COMMON_FLAGS: &[&str] = &[
 
 pub const RESERVED_FLAGS: &[&str] = &[
     "provider",
+    "providers",
     "search",
     "limit",
     "include_domains",

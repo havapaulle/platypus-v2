@@ -295,6 +295,7 @@ static ADAPTER: KeenableAdapter = KeenableAdapter;
 pub static DESCRIPTOR: WebProviderDescriptor = WebProviderDescriptor {
     name: WebId::Keenable,
     tier: ProviderTier::A,
+    supports_unified_dto: true,
     fusion_order: 1,
     required_config: &["PLATYPUS_KEENABLE_API_KEY"],
     options: OPTIONS,

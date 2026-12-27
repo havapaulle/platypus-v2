@@ -201,6 +201,7 @@ static ADAPTER: LinkupAdapter = LinkupAdapter;
 pub static DESCRIPTOR: WebProviderDescriptor = WebProviderDescriptor {
     name: WebId::Linkup,
     tier: ProviderTier::B,
+    supports_unified_dto: true,
     fusion_order: 10,
     required_config: &["PLATYPUS_LINKUP_API_KEY"],
     options: OPTIONS,

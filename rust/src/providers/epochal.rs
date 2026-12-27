@@ -240,6 +240,7 @@ static ADAPTER: EpochalAdapter = EpochalAdapter;
 pub static DESCRIPTOR: WebProviderDescriptor = WebProviderDescriptor {
     name: WebId::Epochal,
     tier: ProviderTier::A,
+    supports_unified_dto: true,
     fusion_order: 3,
     required_config: &["PLATYPUS_EPOCHAL_API_KEY"],
     options: OPTIONS,

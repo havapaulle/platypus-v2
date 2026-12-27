@@ -307,6 +307,7 @@ static ADAPTER: ExaAdapter = ExaAdapter;
 pub static DESCRIPTOR: WebProviderDescriptor = WebProviderDescriptor {
     name: WebId::Exa,
     tier: ProviderTier::A,
+    supports_unified_dto: true,
     fusion_order: 0,
     required_config: &["PLATYPUS_EXA_API_KEY"],
     options: OPTIONS,

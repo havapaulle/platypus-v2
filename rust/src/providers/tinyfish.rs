@@ -265,6 +265,7 @@ static ADAPTER: TinyFishAdapter = TinyFishAdapter;
 pub static DESCRIPTOR: WebProviderDescriptor = WebProviderDescriptor {
     name: WebId::Tinyfish,
     tier: ProviderTier::B,
+    supports_unified_dto: true,
     fusion_order: 9,
     required_config: &["PLATYPUS_TINYFISH_API_KEY"],
     options: OPTIONS,

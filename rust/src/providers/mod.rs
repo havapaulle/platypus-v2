@@ -1,6 +1,7 @@
 pub mod anysearch;
 pub mod bing_web;
 pub mod brave;
+pub mod doubao;
 pub mod epochal;
 pub mod exa;
 pub mod helpers;
@@ -14,6 +15,7 @@ pub mod registry;
 pub mod tavily;
 pub mod tinyfish;
 pub mod you;
+pub mod zhihu;
 
 use crate::config::GetConfig;
 use crate::search::patch::PatchMergeOptions;
@@ -97,6 +99,8 @@ pub trait WebAdapter: Send + Sync {
 pub struct WebProviderDescriptor {
     pub name: WebId,
     pub tier: ProviderTier,
+    /// 是否支持统一搜索 DTO 模型（关键字/域名/时间等标准字段）；仅支持统一 DTO 的渠道可参与 `--providers` 多渠道并发融合。
+    pub supports_unified_dto: bool,
     pub fusion_order: usize,
     pub required_config: &'static [&'static str],
     pub options: &'static [OptionSpec],

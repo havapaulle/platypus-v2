@@ -22,6 +22,8 @@ pub enum WebId {
     ParallelFree,
     BingWeb,
     Quark,
+    Zhihu,
+    Doubao,
 }
 
 impl WebId {
@@ -40,6 +42,8 @@ impl WebId {
         WebId::ParallelFree,
         WebId::BingWeb,
         WebId::Quark,
+        WebId::Zhihu,
+        WebId::Doubao,
     ];
 
     pub fn as_str(&self) -> &'static str {
@@ -58,6 +62,8 @@ impl WebId {
             WebId::ParallelFree => "parallel_free",
             WebId::BingWeb => "bing_web",
             WebId::Quark => "quark",
+            WebId::Zhihu => "zhihu",
+            WebId::Doubao => "doubao",
         }
     }
 
@@ -77,6 +83,8 @@ impl WebId {
             "parallel_free" => Some(WebId::ParallelFree),
             "bing_web" => Some(WebId::BingWeb),
             "quark" => Some(WebId::Quark),
+            "zhihu" => Some(WebId::Zhihu),
+            "doubao" => Some(WebId::Doubao),
             _ => None,
         }
     }
@@ -93,6 +101,7 @@ pub enum ProviderTier {
     A,
     B,
     C,
+    Z,
 }
 
 impl ProviderTier {
@@ -101,6 +110,7 @@ impl ProviderTier {
             ProviderTier::A => "需 Key 高质量",
             ProviderTier::B => "需 Key 高性价比",
             ProviderTier::C => "免费兜底免 Key",
+            ProviderTier::Z => "专属参数特殊渠道",
         }
     }
 }
@@ -499,6 +509,7 @@ pub struct ProviderListItemDTO {
     pub tier: ProviderTier,
     pub tier_label: &'static str,
     pub free: bool,
+    pub supports_unified_dto: bool,
     pub configured: bool,
     pub required_config: Vec<&'static str>,
     pub default_rrf_coefficient: f64,

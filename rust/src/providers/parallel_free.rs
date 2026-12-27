@@ -559,6 +559,7 @@ static ADAPTER: ParallelFreeAdapter = ParallelFreeAdapter;
 pub static DESCRIPTOR: WebProviderDescriptor = WebProviderDescriptor {
     name: WebId::ParallelFree,
     tier: ProviderTier::C,
+    supports_unified_dto: true,
     fusion_order: 11,
     required_config: &[],
     options: OPTIONS,

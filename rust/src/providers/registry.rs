@@ -1,7 +1,7 @@
 use crate::config::GetConfig;
 use crate::providers::{
-    WebProviderDescriptor, anysearch, bing_web, brave, epochal, exa, keenable, linkup, parallel,
-    parallel_free, perplexity, tavily, tinyfish, you,
+    WebProviderDescriptor, anysearch, bing_web, brave, doubao, epochal, exa, keenable, linkup,
+    parallel, parallel_free, perplexity, tavily, tinyfish, you, zhihu,
 };
 use crate::search::flags::is_reserved_flag;
 use crate::search::types::{ProviderListItemDTO, ProviderTier, WebId};
@@ -30,7 +30,11 @@ pub fn validate_registry() -> Result<(), String> {
             return Err(format!("重复 fusionOrder: {}", desc.fusion_order));
         }
         let coeff = desc.adapter.capabilities().coefficient;
-        if !coeff.is_finite() || coeff <= 0.0 {
+        if desc.supports_unified_dto {
+            if !coeff.is_finite() || coeff <= 0.0 {
+                return Err(format!("渠道 RRF 系数非法: {}", desc.name));
+            }
+        } else if !coeff.is_finite() || coeff < 0.0 {
             return Err(format!("渠道 RRF 系数非法: {}", desc.name));
         }
         validate_provider_options(desc.name.as_str(), desc.options, desc.protected_paths)?;
@@ -97,6 +101,8 @@ pub fn all_descriptors() -> &'static [&'static WebProviderDescriptor] {
         &linkup::DESCRIPTOR,
         &parallel_free::DESCRIPTOR,
         &bing_web::DESCRIPTOR,
+        &zhihu::DESCRIPTOR,
+        &doubao::DESCRIPTOR,
     ];
     ALL
 }
@@ -105,12 +111,26 @@ pub fn find_web_provider(id: WebId) -> Option<&'static WebProviderDescriptor> {
     all_descriptors().iter().copied().find(|d| d.name == id)
 }
 
+pub fn is_unified_web_provider(id: WebId) -> bool {
+    find_web_provider(id).is_some_and(|d| d.supports_unified_dto)
+}
+
 pub fn get_web_provider(id: WebId) -> &'static WebProviderDescriptor {
     find_web_provider(id).expect("registered WebId")
 }
 
 pub fn all_web_provider_ids() -> Vec<WebId> {
     let mut list: Vec<&WebProviderDescriptor> = all_descriptors().to_vec();
+    list.sort_by_key(|d| d.fusion_order);
+    list.into_iter().map(|d| d.name).collect()
+}
+
+pub fn unified_web_provider_ids() -> Vec<WebId> {
+    let mut list: Vec<&WebProviderDescriptor> = all_descriptors()
+        .iter()
+        .copied()
+        .filter(|d| d.supports_unified_dto)
+        .collect();
     list.sort_by_key(|d| d.fusion_order);
     list.into_iter().map(|d| d.name).collect()
 }
@@ -147,6 +167,7 @@ pub fn format_provider_list(get_config: &GetConfig) -> Vec<ProviderListItemDTO> 
                 tier: desc.tier,
                 tier_label: desc.tier.label(),
                 free: desc.tier == ProviderTier::C,
+                supports_unified_dto: desc.supports_unified_dto,
                 configured,
                 required_config: desc.required_config.to_vec(),
                 default_rrf_coefficient: caps.coefficient,

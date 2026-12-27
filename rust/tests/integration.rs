@@ -4,7 +4,7 @@ use platypus::providers::bing_web::decode_bing_target_url;
 use platypus::providers::helpers::build_get_url;
 use platypus::providers::registry::{
     all_descriptors, all_web_provider_ids, find_web_provider, format_provider_list,
-    get_web_provider, get_web_providers_by_tier, validate_registry,
+    get_web_provider, get_web_providers_by_tier, unified_web_provider_ids, validate_registry,
 };
 use platypus::safe_http::sanitize_secret_text;
 use platypus::search::date::{parse_date_window, shift_day, valid_day};
@@ -19,7 +19,10 @@ use platypus::search::origin::{
 use platypus::search::patch::{PatchMergeOptions, apply_patch, parse_patch_text};
 use platypus::search::run::{build_http_client, execute_search};
 use platypus::search::schema::format_provider_help;
-use platypus::search::types::{AIRequestDTO, FailureKind, ProviderTier, WebId};
+use platypus::search::types::{
+    AIRequestDTO, AuditTime, DateCheckMode, FailureKind, ProviderPlan, ProviderTier, RawResponseVO,
+    WebId,
+};
 use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -86,13 +89,17 @@ async fn start_mock_http_server(
 fn registry_and_help_invariants() {
     assert_eq!(validate_registry(), Ok(()));
     let all = all_descriptors();
-    assert_eq!(all.len(), 13);
-    assert_eq!(all_web_provider_ids().len(), 13);
+    assert_eq!(all.len(), 15);
+    assert_eq!(all_web_provider_ids().len(), 15);
+    assert_eq!(unified_web_provider_ids().len(), 13);
     assert!(find_web_provider(WebId::Quark).is_none());
+    assert!(find_web_provider(WebId::Zhihu).is_some());
+    assert!(find_web_provider(WebId::Doubao).is_some());
     let tiers = get_web_providers_by_tier(ProviderTier::A).len()
         + get_web_providers_by_tier(ProviderTier::B).len()
-        + get_web_providers_by_tier(ProviderTier::C).len();
-    assert_eq!(tiers, 13);
+        + get_web_providers_by_tier(ProviderTier::C).len()
+        + get_web_providers_by_tier(ProviderTier::Z).len();
+    assert_eq!(tiers, 15);
 
     for desc in all {
         let help = format_provider_help(desc);
@@ -106,9 +113,17 @@ fn registry_and_help_invariants() {
     }
 
     let list = format_provider_list(&cfg(&[]));
-    assert_eq!(list.len(), 13);
+    assert_eq!(list.len(), 15);
     let free_cnt = list.iter().filter(|i| i.free && i.configured).count();
     assert_eq!(free_cnt, 2);
+    let unified_cnt = list.iter().filter(|i| i.supports_unified_dto).count();
+    assert_eq!(unified_cnt, 13);
+    let zhihu_item = list.iter().find(|i| i.name == WebId::Zhihu).unwrap();
+    assert_eq!(zhihu_item.tier, ProviderTier::Z);
+    assert!(!zhihu_item.supports_unified_dto);
+    let doubao_item = list.iter().find(|i| i.name == WebId::Doubao).unwrap();
+    assert_eq!(doubao_item.tier, ProviderTier::Z);
+    assert!(!doubao_item.supports_unified_dto);
 }
 
 #[test]
@@ -138,11 +153,12 @@ fn date_window_and_options_preflight() {
     let empty = cfg(&[]);
     assert!(parse_search_request(&s(&["--search", "node"]), &empty, 30000, AIRequestDTO::default(), None).is_err());
     assert!(parse_search_request(&s(&["--provider", "exa,exa", "--search", "node"]), &empty, 30000, AIRequestDTO::default(), None).is_err());
-    assert!(parse_search_request(&s(&["--provider", "exa,tavily", "--search", "node", "--type", "neural"]), &empty, 30000, AIRequestDTO::default(), None).is_err());
+    assert!(parse_search_request(&s(&["--providers", "exa,exa", "--search", "node"]), &empty, 30000, AIRequestDTO::default(), None).is_err());
+    assert!(parse_search_request(&s(&["--providers", "exa,tavily", "--search", "node", "--type", "neural"]), &empty, 30000, AIRequestDTO::default(), None).is_err());
     assert!(parse_search_request(&s(&["--provider", "exa", "--search", "node", "--type", "neural", "--extra-json", r#"{"livecrawl":"always"}"#]), &empty, 30000, AIRequestDTO::default(), None).is_err());
 
     let clevel = parse_search_request(
-        &s(&["--provider", "clevel", "--search", "测试中文查询"]),
+        &s(&["--providers", "clevel", "--search", "测试中文查询"]),
         &cfg(&[("PLATYPUS_RRF_COEFFICIENTS_ZH", r#"{"bing_web":2.0}"#)]),
         30000,
         AIRequestDTO::default(),
@@ -155,7 +171,7 @@ fn date_window_and_options_preflight() {
     // Unregistered provider `quark` must be rejected in selection & RRF coefficients
     assert!(parse_search_request(&s(&["--provider", "quark", "--search", "node"]), &empty, 30000, AIRequestDTO::default(), None).is_err());
     assert!(parse_search_request(
-        &s(&["--provider", "clevel", "--search", "测试"]),
+        &s(&["--providers", "clevel", "--search", "测试"]),
         &cfg(&[("PLATYPUS_RRF_COEFFICIENTS_ZH", r#"{"quark":2.0}"#)]),
         30000,
         AIRequestDTO::default(),
@@ -197,7 +213,7 @@ fn date_window_and_options_preflight() {
     .err()
     .unwrap()
     .0;
-    assert!(empty_prov_err.contains("支持的统一网页渠道:"), "got: {empty_prov_err}");
+    assert!(empty_prov_err.contains("支持统一 DTO 的渠道:"), "got: {empty_prov_err}");
 }
 
 #[test]
@@ -406,7 +422,7 @@ async fn end_to_end_fusion_origin_files_failure_and_ai_clean() {
 
     let req = parse_search_request(
         &s(&[
-            "--provider",
+            "--providers",
             "exa,tavily,keenable,parallel_free,bing_web",
             "--search",
             "rust rewrite",
@@ -822,7 +838,7 @@ async fn p2_5_remaining_eight_providers_end_to_end_mock() {
 
     let req = parse_search_request(
         &s(&[
-            "--provider",
+            "--providers",
             "perplexity,epochal,parallel,brave,anysearch,you,tinyfish,linkup",
             "--search",
             "rust lts",
@@ -866,7 +882,7 @@ async fn p2_5_remaining_eight_providers_end_to_end_mock() {
 
     let pplx_max_req = parse_search_request(
         &s(&[
-            "--provider",
+            "--providers",
             "perplexity,epochal",
             "--search",
             "far future",
@@ -884,4 +900,107 @@ async fn p2_5_remaining_eight_providers_end_to_end_mock() {
     assert_eq!(pplx_max_res.skipped[0].provider, WebId::Perplexity);
 
     handle.abort();
+}
+
+#[tokio::test]
+async fn provider_split_and_zhihu_doubao_exclusive_dto_errors() {
+    let test_cfg = cfg(&[
+        ("PLATYPUS_EXA_API_KEY", "k-exa"),
+        ("PLATYPUS_TAVILY_API_KEY", "k-tav"),
+        ("PLATYPUS_ZHIHU_API_KEY", "k-zhihu"),
+        ("PLATYPUS_DOUBAO_API_KEY", "k-doubao"),
+    ]);
+
+    // 1. --provider only accepts a single provider
+    assert!(parse_search_request(&s(&["--provider", "exa,tavily", "--search", "node"]), &test_cfg, 5_000, AIRequestDTO::default(), None).is_err());
+    assert!(parse_search_request(&s(&["--provider", "all", "--search", "node"]), &test_cfg, 5_000, AIRequestDTO::default(), None).is_err());
+    assert!(parse_search_request(&s(&["--provider", "alevel", "--search", "node"]), &test_cfg, 5_000, AIRequestDTO::default(), None).is_err());
+    assert!(parse_search_request(&s(&["--provider", "exa", "--providers", "tavily", "--search", "node"]), &test_cfg, 5_000, AIRequestDTO::default(), None).is_err());
+
+    // 2. --providers accepts >= 1 unified-DTO provider and rejects extensions
+    let one_multi = parse_search_request(
+        &s(&["--providers", "exa", "--search", "node"]),
+        &test_cfg,
+        5_000,
+        AIRequestDTO::default(),
+        None,
+    )
+    .unwrap();
+    assert_eq!(one_multi.selection.mode_str(), "fusion");
+    assert_eq!(one_multi.selection.names(), vec![WebId::Exa]);
+    assert!(parse_search_request(&s(&["--providers", "exa", "--search", "node", "--type", "neural"]), &test_cfg, 5_000, AIRequestDTO::default(), None).is_err());
+    assert!(parse_search_request(&s(&["--providers", "exa", "--search", "node", "--extra-json", r#"{"a":1}"#]), &test_cfg, 5_000, AIRequestDTO::default(), None).is_err());
+
+    // 3. --providers all never includes supports_unified_dto=false providers
+    let all_multi = parse_search_request(
+        &s(&["--providers", "all", "--search", "node"]),
+        &test_cfg,
+        5_000,
+        AIRequestDTO::default(),
+        None,
+    )
+    .unwrap();
+    assert_eq!(all_multi.selection.names(), unified_web_provider_ids());
+    assert!(!all_multi.selection.names().contains(&WebId::Zhihu));
+    assert!(!all_multi.selection.names().contains(&WebId::Doubao));
+
+    // 4. --providers rejects zhihu/doubao directly and in lists
+    for bad_args in [
+        &["--providers", "zhihu", "--search", "node"][..],
+        &["--providers", "doubao", "--search", "node"][..],
+        &["--providers", "exa,zhihu", "--search", "node"][..],
+        &["--providers", "exa,doubao", "--search", "node"][..],
+    ] {
+        assert!(parse_search_request(&s(bad_args), &test_cfg, 5_000, AIRequestDTO::default(), None).is_err());
+    }
+
+    // 5. zhihu/doubao in --provider mode: reject standard DTO flags; exclusive params reach adapter and return Err (never panic)
+    let client = build_http_client();
+    for (name_str, id) in [("zhihu", WebId::Zhihu), ("doubao", WebId::Doubao)] {
+        assert!(parse_search_request(&s(&["--provider", name_str, "--search", "node"]), &test_cfg, 5_000, AIRequestDTO::default(), None).is_err());
+        assert!(parse_search_request(&s(&["--provider", name_str, "--after", "2026-01-01"]), &test_cfg, 5_000, AIRequestDTO::default(), None).is_err());
+
+        let exclusive_req = parse_search_request(
+            &s(&["--provider", name_str, "--extra-json", r#"{"Query":"hello"}"#]),
+            &test_cfg,
+            5_000,
+            AIRequestDTO::default(),
+            None,
+        )
+        .unwrap();
+        let exec_err = execute_search(&exclusive_req, &test_cfg, &client)
+            .await
+            .err()
+            .unwrap();
+        assert!(exec_err.0.contains("不支持统一搜索 DTO 模型"), "got: {}", exec_err.0);
+
+        let desc = get_web_provider(id);
+        assert!(!desc.supports_unified_dto);
+        assert!(desc.adapter.decode(&[], desc.options, desc.protected_paths, name_str).is_err());
+        assert!(desc.adapter.plan(&exclusive_req.common, &serde_json::Map::new(), 0.0, None).is_err());
+        let dummy_plan = ProviderPlan {
+            provider: id,
+            params: serde_json::Map::new(),
+            count: 5,
+            coefficient: 0.0,
+            time: AuditTime::Null,
+            date_check: DateCheckMode::None,
+            filters: exclusive_req.common.clone(),
+            response_kind: "raw".to_string(),
+        };
+        assert!(desc.adapter.build_request(&dummy_plan, &test_cfg).is_err());
+        assert!(
+            desc.adapter
+                .extract_rows(
+                    &RawResponseVO {
+                        status: 200,
+                        safe_request_id: None,
+                        content_type: None,
+                        body: json!({}),
+                    },
+                    &dummy_plan,
+                )
+                .is_err()
+        );
+    }
 }

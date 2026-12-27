@@ -236,6 +236,7 @@ static ADAPTER: ParallelAdapter = ParallelAdapter;
 pub static DESCRIPTOR: WebProviderDescriptor = WebProviderDescriptor {
     name: WebId::Parallel,
     tier: ProviderTier::A,
+    supports_unified_dto: true,
     fusion_order: 4,
     required_config: &["PLATYPUS_PARALLEL_API_KEY"],
     options: OPTIONS,
