@@ -60,7 +60,7 @@ const OPTIONS: readonly OptionSpec[] = [
 
 const PROTECTED_PATHS = ['query', 'max_results'] as const;
 
-export type AnySearchExtra = ProviderExtra<
+type AnySearchExtra = ProviderExtra<
   'anysearch',
   {
     readonly zone?: string;
@@ -70,7 +70,7 @@ export type AnySearchExtra = ProviderExtra<
   }
 >;
 
-export interface AnySearchParams extends JsonObject {
+interface AnySearchParams extends JsonObject {
   readonly query: string;
   readonly max_results: number;
   readonly zone?: string;

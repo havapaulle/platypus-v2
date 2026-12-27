@@ -70,7 +70,7 @@ const PROTECTED_PATHS = [
   'max_snippet_characters',
 ] as const;
 
-export type EpochalExtra = ProviderExtra<
+type EpochalExtra = ProviderExtra<
   'epochal',
   {
     readonly languages?: readonly string[];
@@ -80,7 +80,7 @@ export type EpochalExtra = ProviderExtra<
   }
 >;
 
-export interface EpochalParams extends JsonObject {
+interface EpochalParams extends JsonObject {
   readonly query: string;
   readonly num_results: number;
   readonly languages?: readonly string[];

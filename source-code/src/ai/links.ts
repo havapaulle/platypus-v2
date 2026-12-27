@@ -10,6 +10,7 @@
  */
 import { decodeHTMLAttribute } from 'entities';
 import { Lexer, type Token, type Tokens, type TokensList } from 'marked';
+import { type DefaultTreeAdapterTypes, parseFragment } from 'parse5';
 
 // 中文/全角分隔标点与弯引号在裸链接提取时截断边界。全角圆括号不在此列：
 // 浏览器与 GFM 把成对的（）连同其中字符视为路径正文（如 /标题（上）），
@@ -215,131 +216,49 @@ export function parseSrcsetUrls(decodedSrcset: string): string[] {
   return urls;
 }
 
-function collectHtmlTargets(htmlSnippet: string, out: Set<string>): void {
-  const len = htmlSnippet.length;
-  let pos = 0;
-  let textStart = 0;
-
-  const flushText = (end: number): void => {
-    if (end > textStart) {
-      collectBareUrlsFromPlainText(htmlSnippet.slice(textStart, end), out);
-    }
-  };
-
-  while (pos < len) {
-    const lt = htmlSnippet.indexOf('<', pos);
-    if (lt === -1) break;
-
-    // 跳过 HTML 注释 <!-- ... -->
-    if (htmlSnippet.startsWith('<!--', lt)) {
-      flushText(lt);
-      const commentEnd = htmlSnippet.indexOf('-->', lt + 4);
-      pos = commentEnd === -1 ? len : commentEnd + 3;
-      textStart = pos;
+function walkHtmlFragmentNodes(
+  nodes: readonly DefaultTreeAdapterTypes.ChildNode[],
+  htmlSnippet: string,
+  out: Set<string>,
+): void {
+  for (const node of nodes) {
+    if (node.nodeName === '#text') {
+      const textNode = node as DefaultTreeAdapterTypes.TextNode;
+      const loc = textNode.sourceCodeLocation;
+      const rawText = loc ? htmlSnippet.slice(loc.startOffset, loc.endOffset) : textNode.value;
+      if (rawText) {
+        collectBareUrlsFromPlainText(rawText, out);
+      }
       continue;
     }
-
-    const nextCh = htmlSnippet[lt + 1];
-    // 结束标签 </...> 或声明 <!...> / <?...>
-    if (nextCh === '/' || nextCh === '!' || nextCh === '?') {
-      flushText(lt);
-      const gt = htmlSnippet.indexOf('>', lt + 2);
-      pos = gt === -1 ? len : gt + 1;
-      textStart = pos;
+    if (node.nodeName === '#comment') {
       continue;
     }
-
-    // 非标签起始（如 1 < 2），视为普通文本
-    if (!nextCh || !/[A-Za-z]/u.test(nextCh)) {
-      pos = lt + 1;
-      continue;
-    }
-
-    flushText(lt);
-    let cursor = lt + 2;
-    while (
-      cursor < len &&
-      !isAsciiWhitespace(htmlSnippet[cursor] as string) &&
-      htmlSnippet[cursor] !== '>' &&
-      htmlSnippet[cursor] !== '/'
-    ) {
-      cursor++;
-    }
-
-    // 逐属性解析，支持引号内 '>'、布尔空属性 (<a href>)、空串 (<a href="">) 及 srcset
-    while (cursor < len) {
-      while (
-        cursor < len &&
-        (isAsciiWhitespace(htmlSnippet[cursor] as string) || htmlSnippet[cursor] === '/')
-      ) {
-        cursor++;
-      }
-      if (cursor >= len || htmlSnippet[cursor] === '>') {
-        if (cursor < len) cursor++;
-        break;
-      }
-
-      const nameStart = cursor;
-      while (
-        cursor < len &&
-        !isAsciiWhitespace(htmlSnippet[cursor] as string) &&
-        htmlSnippet[cursor] !== '=' &&
-        htmlSnippet[cursor] !== '>' &&
-        htmlSnippet[cursor] !== '/'
-      ) {
-        cursor++;
-      }
-      const attrName = htmlSnippet.slice(nameStart, cursor).toLowerCase();
-
-      while (cursor < len && isAsciiWhitespace(htmlSnippet[cursor] as string)) {
-        cursor++;
-      }
-
-      let attrValue = '';
-      if (cursor < len && htmlSnippet[cursor] === '=') {
-        cursor++;
-        while (cursor < len && isAsciiWhitespace(htmlSnippet[cursor] as string)) {
-          cursor++;
-        }
-        const quote = htmlSnippet[cursor];
-        if (quote === '"' || quote === "'") {
-          cursor++;
-          const valStart = cursor;
-          while (cursor < len && htmlSnippet[cursor] !== quote) {
-            cursor++;
+    if ('attrs' in node && Array.isArray(node.attrs)) {
+      for (const attr of node.attrs) {
+        const attrName = attr.name.toLowerCase();
+        if (HTML_LINK_ATTRS.has(attrName)) {
+          // parse5 已按 HTML5 属性规则完成一次实体解码，直接按双基址解析以避免二次解码。
+          out.add(resolveAgainstBases(attr.value));
+        } else if (attrName === 'srcset') {
+          for (const candidateUrl of parseSrcsetUrls(attr.value)) {
+            out.add(resolveAgainstBases(candidateUrl));
           }
-          attrValue = htmlSnippet.slice(valStart, cursor);
-          if (cursor < len && htmlSnippet[cursor] === quote) {
-            cursor++;
-          }
-        } else {
-          const valStart = cursor;
-          while (
-            cursor < len &&
-            !isAsciiWhitespace(htmlSnippet[cursor] as string) &&
-            htmlSnippet[cursor] !== '>'
-          ) {
-            cursor++;
-          }
-          attrValue = htmlSnippet.slice(valStart, cursor);
-        }
-      }
-
-      if (HTML_LINK_ATTRS.has(attrName)) {
-        out.add(normalizeLinkTarget(attrValue, 'html-attr'));
-      } else if (attrName === 'srcset') {
-        const decodedSet = decodeHTMLAttribute(attrValue);
-        for (const candidateUrl of parseSrcsetUrls(decodedSet)) {
-          out.add(resolveAgainstBases(candidateUrl));
         }
       }
     }
-
-    pos = cursor;
-    textStart = pos;
+    if ('childNodes' in node && Array.isArray(node.childNodes)) {
+      walkHtmlFragmentNodes(node.childNodes, htmlSnippet, out);
+    }
+    if ('content' in node && node.content && Array.isArray(node.content.childNodes)) {
+      walkHtmlFragmentNodes(node.content.childNodes, htmlSnippet, out);
+    }
   }
+}
 
-  flushText(len);
+function collectHtmlTargets(htmlSnippet: string, out: Set<string>): void {
+  const fragment = parseFragment(htmlSnippet, { sourceCodeLocationInfo: true });
+  walkHtmlFragmentNodes(fragment.childNodes, htmlSnippet, out);
 }
 
 function collectBareUrlsFromPlainText(plain: string, out: Set<string>): void {

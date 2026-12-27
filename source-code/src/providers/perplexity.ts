@@ -94,7 +94,7 @@ function validateMdyDate(flag: string, value: Json | undefined): void {
   }
 }
 
-export type PerplexityExtra = ProviderExtra<
+type PerplexityExtra = ProviderExtra<
   'perplexity',
   {
     readonly search_type?: string;
@@ -106,7 +106,7 @@ export type PerplexityExtra = ProviderExtra<
   }
 >;
 
-export interface PerplexityParams extends JsonObject {
+interface PerplexityParams extends JsonObject {
   readonly query: string;
   readonly max_results: number;
   readonly search_type?: string;

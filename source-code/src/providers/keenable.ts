@@ -90,7 +90,7 @@ const PROTECTED_PATHS = [
   'snippet_max_length',
 ] as const;
 
-export type KeenableExtra = ProviderExtra<
+type KeenableExtra = ProviderExtra<
   'keenable',
   {
     readonly mode?: string;
@@ -104,7 +104,7 @@ export type KeenableExtra = ProviderExtra<
   }
 >;
 
-export interface KeenableParams extends JsonObject {
+interface KeenableParams extends JsonObject {
   readonly query: string;
   readonly max_results: number;
   readonly mode?: string;

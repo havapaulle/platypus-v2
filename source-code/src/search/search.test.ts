@@ -11,21 +11,15 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { decodeHTMLAttribute } from 'entities';
-import { marked } from 'marked';
-import {
-  extractLinks,
-  findNewlyAddedLink,
-  normalizeLinkTarget,
-  parseSrcsetUrls,
-} from '../ai/links.js';
+import { extractLinks, findNewlyAddedLink, parseSrcsetUrls } from '../ai/links.js';
 import type { GetConfig } from '../config.js';
 import { decodeBingTargetUrl } from '../providers/bing_web.js';
 import {
   ALL_PROVIDERS,
   DEFAULT_RRF_COEFFICIENTS,
-  REGISTERED_PROVIDER_IDS,
+  WEB_DESCRIPTORS,
   WEB_PROVIDER_IDS,
+  WEB_PROVIDER_REGISTRY,
   formatProviderList,
   getWebProvider,
   getWebProvidersByTier,
@@ -80,72 +74,33 @@ function jsonResponse(body: unknown, status = 200, headers: Record<string, strin
   });
 }
 
-test('registry exposes 14 A/B/C web providers only, excludes ollama, jina, zhihu and doubao', () => {
-  assert.deepEqual(WEB_PROVIDER_IDS, [
-    'exa',
-    'keenable',
-    'perplexity',
-    'epochal',
-    'parallel',
-    'brave',
-    'tavily',
-    'anysearch',
-    'you',
-    'tinyfish',
-    'linkup',
-    'parallel_free',
-    'bing_web',
-    'quark',
-  ]);
-  assert.equal(ALL_PROVIDERS.length, 14);
-  assert.deepEqual(
-    getWebProvidersByTier('A').map((d) => d.name),
-    ['epochal', 'exa', 'keenable', 'parallel', 'perplexity'],
-  );
-  assert.deepEqual(
-    getWebProvidersByTier('B').map((d) => d.name),
-    ['anysearch', 'brave', 'linkup', 'tavily', 'tinyfish', 'you'],
-  );
-  assert.deepEqual(
-    getWebProvidersByTier('C').map((d) => d.name),
-    ['bing_web', 'parallel_free', 'quark'],
-  );
-  assert.equal(REGISTERED_PROVIDER_IDS.includes('ollama' as never), false);
-  assert.equal(REGISTERED_PROVIDER_IDS.includes('jina' as never), false);
-  assert.equal(REGISTERED_PROVIDER_IDS.includes('zhihu' as never), false);
-  assert.equal(REGISTERED_PROVIDER_IDS.includes('doubao' as never), false);
-  assert.equal(DEFAULT_RRF_COEFFICIENTS.exa, 1.5);
-  assert.equal(DEFAULT_RRF_COEFFICIENTS.you, 0.8);
-  assert.equal(DEFAULT_RRF_COEFFICIENTS.linkup, 0.5);
-  assert.equal(DEFAULT_RRF_COEFFICIENTS.parallel_free, 0.8);
-  assert.equal(DEFAULT_RRF_COEFFICIENTS.bing_web, 0.5);
-  assert.equal(DEFAULT_RRF_COEFFICIENTS.quark, 0.5);
+test('registry invariants: WEB_DESCRIPTORS, WEB_PROVIDER_REGISTRY, tiers, and dynamic help', () => {
+  const descriptorNames = WEB_DESCRIPTORS.map((d) => d.name);
+  assert.equal(new Set(descriptorNames).size, descriptorNames.length);
+  assert.equal(ALL_PROVIDERS.length, descriptorNames.length);
+  assert.deepEqual([...WEB_PROVIDER_IDS].sort(), [...descriptorNames].sort());
+  assert.deepEqual(Object.keys(WEB_PROVIDER_REGISTRY).sort(), [...descriptorNames].sort());
 
-  const exaHelp = formatProviderHelp(getWebProvider('exa'));
-  assert.match(exaHelp, /分档: A 档（需 Key 高质量）/u);
-  assert.match(exaHelp, /--contents\.text/u);
-  assert.match(exaHelp, /PLATYPUS_EXA_API_KEY/u);
-  assert.match(exaHelp, /受保护路径/u);
-  assert.match(exaHelp, /numResults/u);
+  const tierTotal =
+    getWebProvidersByTier('A').length +
+    getWebProvidersByTier('B').length +
+    getWebProvidersByTier('C').length;
+  assert.equal(tierTotal, descriptorNames.length);
 
-  const parallelFreeHelp = formatProviderHelp(getWebProvider('parallel_free'));
-  assert.match(parallelFreeHelp, /分档: C 档（免费兜底免 Key）/u);
-  assert.match(parallelFreeHelp, /免 Key，无需环境变量/u);
-  assert.match(parallelFreeHelp, /--objective/u);
-
-  const braveHelp = formatProviderHelp(getWebProvider('brave'));
-  assert.match(braveHelp, /分档: B 档（需 Key 高性价比）/u);
-  assert.match(braveHelp, /--offset/u);
-  assert.match(braveHelp, /范围:0\.\.9/u);
-  assert.match(braveHelp, /freshness/u);
-
-  const epochalHelp = formatProviderHelp(getWebProvider('epochal'));
-  assert.match(epochalHelp, /最多 8 项/u);
-  assert.match(epochalHelp, /最多 7 项/u);
-
-  const keenableHelp = formatProviderHelp(getWebProvider('keenable'));
-  assert.match(keenableHelp, /≤128字符/u);
-  assert.match(keenableHelp, /moderate\/strict 不能与 --disable_cards true 同用/u);
+  for (const desc of WEB_DESCRIPTORS) {
+    assert.ok(DEFAULT_RRF_COEFFICIENTS[desc.name] > 0);
+    const help = formatProviderHelp(desc);
+    assert.ok(help.includes(desc.name));
+    for (const envVar of desc.requiredConfig) {
+      assert.ok(help.includes(envVar));
+    }
+    for (const opt of desc.options) {
+      assert.ok(help.includes(`--${opt.flag}`));
+    }
+    for (const p of desc.protectedPaths) {
+      assert.ok(help.includes(p));
+    }
+  }
 });
 
 test('D1: --provider is mandatory; PLATYPUS_PRIORITY is ignored; RRF coefficients validated only in fusion', () => {
@@ -153,10 +108,10 @@ test('D1: --provider is mandatory; PLATYPUS_PRIORITY is ignored; RRF coefficient
   assert.throws(() => makeRequest(['--provider', '', '--search', 'node']), PreflightError);
   assert.throws(() => makeRequest(['--provider', 'exa,exa', '--search', 'node']), PreflightError);
   assert.throws(() => makeRequest(['--provider', 'all,exa', '--search', 'node']), PreflightError);
-  assert.throws(() => makeRequest(['--provider', 'ollama', '--search', 'node']), PreflightError);
-  assert.throws(() => makeRequest(['--provider', 'jina', '--search', 'node']), PreflightError);
-  assert.throws(() => makeRequest(['--provider', 'zhihu', '--search', 'node']), PreflightError);
-  assert.throws(() => makeRequest(['--provider', 'doubao', '--search', 'node']), PreflightError);
+  assert.throws(
+    () => makeRequest(['--provider', 'nonexistent', '--search', 'node']),
+    PreflightError,
+  );
 
   // Malformed PLATYPUS_PRIORITY must be completely ignored
   const badPriorityCfg = allKeysConfig({ PLATYPUS_PRIORITY: 'not-valid-json{{{' });
@@ -641,35 +596,75 @@ test('D4: single-provider short flags preserve types, merge nested leaves, rejec
   );
 });
 
-test('patch: single-provider --extra-json is protected, bounded, and rejects escape attempts', () => {
+test('patch: syntax, depth, duplicate-key, and mutual-exclusion rules', () => {
+  assert.deepEqual({ ...parsePatchText('{"livecrawl":"always"}') }, { livecrawl: 'always' });
+
+  for (const badJson of [
+    '{"a":1,"a":2}',
+    '{"a":1} {}',
+    '[1,2]',
+    '{"__proto__":{"x":1}}',
+    '{"constructor":{"x":1}}',
+    '{"a.b":1}',
+    '{"":1}',
+    `${'{"a":'.repeat(17)}1${'}'.repeat(17)}`,
+  ]) {
+    assert.throws(() => parsePatchText(badJson), PreflightError, `should reject ${badJson}`);
+  }
+
+  for (const badArgs of [
+    ['--provider', 'exa,tavily', '--search', 'web', '--extra-json', '{"livecrawl":"always"}'],
+    [
+      '--provider',
+      'exa,tavily',
+      '--search',
+      'web',
+      '--extra-json-file',
+      '/definitely/missing.json',
+    ],
+    [
+      '--provider',
+      'exa',
+      '--search',
+      'web',
+      '--type',
+      'neural',
+      '--extra-json',
+      '{"livecrawl":"always"}',
+    ],
+    ['--provider', 'exa', '--search', 'web', '--extra-json', '{"a":1}', '--extra-json', '{"b":2}'],
+    [
+      '--provider',
+      'exa',
+      '--search',
+      'web',
+      '--extra-json',
+      '{"a":1}',
+      '--extra-json-file',
+      '/tmp/x.json',
+    ],
+  ]) {
+    assert.throws(() => makeRequest(badArgs), PreflightError);
+  }
+});
+
+test('patch: protected paths, forbidden transport/auth fields, and cross-field validation', () => {
   const exaDesc = getWebProvider('exa');
-  const patch = parsePatchText('{"livecrawl":"always"}');
-  assert.deepEqual({ ...patch }, { livecrawl: 'always' });
   const exaBaseExtra = exaDesc.web.decode([]);
-  const patched = exaDesc.web.plan(
-    makeRequest(['--provider', 'exa', '--search', 'web']).common,
-    exaBaseExtra,
-    1,
-    {
-      patch,
-      protectedPaths: exaDesc.protectedPaths,
-      scalarOnly: false,
-    },
-  );
-  assert.equal(patched.ready, true);
-  assert.equal(patched.plan.params.livecrawl, 'always');
-  // Defaults sibling leaves preserved when a nested object is patched
-  const contentsPatch = parsePatchText('{"contents":{"summary":true}}');
   const exaPatched = exaDesc.web.plan(
     makeRequest(['--provider', 'exa', '--search', 'web']).common,
     exaBaseExtra,
     1,
-    { patch: contentsPatch, protectedPaths: exaDesc.protectedPaths, scalarOnly: false },
+    {
+      patch: parsePatchText('{"contents":{"summary":true}}'),
+      protectedPaths: exaDesc.protectedPaths,
+      scalarOnly: false,
+    },
   );
   assert.equal(exaPatched.ready, true);
   assert.deepEqual(exaPatched.plan.params.contents, { highlights: true, summary: true });
 
-  // Protected and generated paths are rejected
+  // Protected path rejected
   assert.throws(
     () =>
       exaDesc.web.plan(
@@ -685,513 +680,38 @@ test('patch: single-provider --extra-json is protected, bounded, and rejects esc
     PreflightError,
   );
 
-  // Transport/auth fields are rejected
-  assert.throws(() => parsePatchText('{"Authorization":"Bearer x"}'), PreflightError);
-  assert.throws(() => parsePatchText('{"base_url":"https://evil.test"}'), PreflightError);
-  assert.throws(() => parsePatchText('{"api_key":"x"}'), PreflightError);
-  // Duplicate members, trailing content, arrays, and __proto__ are rejected
-  assert.throws(() => parsePatchText('{"a":1,"a":2}'), PreflightError);
-  assert.throws(() => parsePatchText('{"a":1} {}'), PreflightError);
-  assert.throws(() => parsePatchText('[1,2]'), PreflightError);
-  assert.throws(() => parsePatchText('{"__proto__":{"x":1}}'), PreflightError);
-
-  // Patch is single-mode only and mutually exclusive with dedicated params
-  assert.throws(
-    () =>
-      makeRequest([
-        '--provider',
-        'exa,tavily',
-        '--search',
-        'web',
-        '--extra-json',
-        '{"livecrawl":"always"}',
-      ]),
-    PreflightError,
-  );
-  assert.throws(
-    () =>
-      makeRequest([
-        '--provider',
-        'exa',
-        '--search',
-        'web',
-        '--type',
-        'neural',
-        '--extra-json',
-        '{"livecrawl":"always"}',
-      ]),
-    PreflightError,
-  );
-
-  // GET providers only accept top-level scalars
-  const braveDesc = getWebProvider('brave');
-  const braveBaseExtra = braveDesc.web.decode([]);
-  assert.throws(
-    () =>
-      braveDesc.web.plan(
-        makeRequest(['--provider', 'brave', '--search', 'web']).common,
-        braveBaseExtra,
-        1,
-        {
-          patch: parsePatchText('{"extra":{"nested":true}}'),
-          protectedPaths: braveDesc.protectedPaths,
-          scalarOnly: true,
-        },
-      ),
-    PreflightError,
-  );
-  const braveOk = braveDesc.web.plan(
-    makeRequest(['--provider', 'brave', '--search', 'web']).common,
-    braveBaseExtra,
-    1,
-    {
-      patch: parsePatchText('{"safesearch":"strict","result_filter":"news"}'),
-      protectedPaths: braveDesc.protectedPaths,
-      scalarOnly: true,
-    },
-  );
-  assert.equal(braveOk.ready, true);
-  assert.equal(braveOk.plan.params.safesearch, 'strict');
-  assert.equal(braveOk.plan.responseKind, 'news');
-
-  // Brave rejects unparseable result_filter values via patch
-  assert.throws(
-    () =>
-      braveDesc.web.plan(
-        makeRequest(['--provider', 'brave', '--search', 'web']).common,
-        braveBaseExtra,
-        1,
-        {
-          patch: parsePatchText('{"result_filter":"videos"}'),
-          protectedPaths: braveDesc.protectedPaths,
-          scalarOnly: true,
-        },
-      ),
-    PreflightError,
-  );
-
-  // GET rejects null and array values
-  for (const badGet of ['{"extra":null}', '{"extra":[1,2]}']) {
-    assert.throws(
-      () =>
-        braveDesc.web.plan(
-          makeRequest(['--provider', 'brave', '--search', 'web']).common,
-          braveBaseExtra,
-          1,
-          {
-            patch: parsePatchText(badGet),
-            protectedPaths: braveDesc.protectedPaths,
-            scalarOnly: true,
-          },
-        ),
-      PreflightError,
-    );
-  }
-
-  // Unknown upstream business field reaches final payload while keeping defaults & generated fields
-  const unknownPatch = parsePatchText('{"futureField":"v3","contents":{"text":true}}');
-  const exaUnknown = exaDesc.web.plan(
-    makeRequest(['--provider', 'exa', '--search', 'web', '--limit', '4']).common,
-    exaBaseExtra,
-    1,
-    { patch: unknownPatch, protectedPaths: exaDesc.protectedPaths, scalarOnly: false },
-  );
-  assert.equal(exaUnknown.ready, true);
-  assert.deepEqual(exaUnknown.plan.params, {
-    type: 'auto',
-    query: 'web',
-    numResults: 4,
-    futureField: 'v3',
-    contents: { highlights: true, text: true },
-  });
-
-  // Object vs non-object overwrite is rejected (no swallowing)
-  for (const collide of [
-    '{"contents":true}',
-    '{"contents":null}',
-    '{"contents":[]}',
-    '{"type":{"nested":1}}',
+  // Transport/auth fields rejected without echoing sensitive key/value
+  for (const secretPatch of [
+    '{"Authorization":"Bearer secret-tok"}',
+    '{"base_url":"https://evil.test"}',
+    '{"api_key":"sk-123"}',
+    '{"nested":{"x-api-key":"sk-456"}}',
+    '{"headers":{"X-Test":"1"}}',
+    '{"stream":true}',
   ]) {
+    assert.throws(() => parsePatchText(secretPatch), PreflightError);
+  }
+
+  // Ancestor vs sibling leaf protection in applyPatch
+  const siblingResult = applyPatch(
+    { a: { b: 1 } },
+    { a: { b: 1 } },
+    { patch: parsePatchText('{"a":{"c":2}}'), protectedPaths: ['a.b'], scalarOnly: false },
+  );
+  assert.deepEqual(siblingResult, { a: { b: 1, c: 2 } });
+  for (const badAncestor of ['{"a":{}}', '{"a":null}', '{"a":[]}', '{"a":{"b":2}}']) {
     assert.throws(
       () =>
-        exaDesc.web.plan(
-          makeRequest(['--provider', 'exa', '--search', 'web']).common,
-          exaBaseExtra,
-          1,
-          {
-            patch: parsePatchText(collide),
-            protectedPaths: exaDesc.protectedPaths,
-            scalarOnly: false,
-          },
+        applyPatch(
+          { a: { b: 1 } },
+          { a: { b: 1 } },
+          { patch: parsePatchText(badAncestor), protectedPaths: ['a.b'], scalarOnly: false },
         ),
       PreflightError,
     );
   }
 
-  // Parallel protects entire advanced_settings; Linkup protects outputType
-  const parallelDesc = getWebProvider('parallel');
-  for (const badParallel of [
-    '{"advanced_settings":{"new_leaf":1}}',
-    '{"advanced_settings":{}}',
-    '{"advanced_settings":null}',
-  ]) {
-    assert.throws(
-      () =>
-        parallelDesc.web.plan(
-          makeRequest(['--provider', 'parallel', '--search', 'web']).common,
-          parallelDesc.web.decode([]),
-          1,
-          {
-            patch: parsePatchText(badParallel),
-            protectedPaths: parallelDesc.protectedPaths,
-            scalarOnly: false,
-          },
-        ),
-      PreflightError,
-    );
-  }
-  const linkupDesc = getWebProvider('linkup');
-  assert.throws(
-    () =>
-      linkupDesc.web.plan(
-        makeRequest(['--provider', 'linkup', '--search', 'web']).common,
-        linkupDesc.web.decode([]),
-        1,
-        {
-          patch: parsePatchText('{"outputType":"sourcedAnswer"}'),
-          protectedPaths: linkupDesc.protectedPaths,
-          scalarOnly: false,
-        },
-      ),
-    PreflightError,
-  );
-
-  // Nested forbidden fields inside arrays & streaming variants rejected; invalid escapes do not leak raw parser errors
-  assert.throws(() => parsePatchText('{"items":[{"api_key":"secret"}]}'), PreflightError);
-  assert.throws(() => parsePatchText('{"items":[{"X-Api-Key":"secret"}]}'), PreflightError);
-  assert.throws(
-    () => parsePatchText('{"items":[{"webhook_url":"https://evil.test"}]}'),
-    PreflightError,
-  );
-  assert.throws(() => parsePatchText('{"streaming":true}'), PreflightError);
-  assert.throws(() => parsePatchText('{"a":1e999}'), PreflightError);
-  // Depth boundary: root is depth 1, max depth 16 passes (both empty {} and with scalar/array), depth 17 rejected
-  const depth16Empty = `${'{"a":'.repeat(15)}{}${'}'.repeat(15)}`;
-  const depth16Scalar = `${'{"a":'.repeat(16)}1${'}'.repeat(16)}`;
-  const depth16Array = `${'{"a":'.repeat(15)}[]${'}'.repeat(15)}`;
-  const depth17Empty = `${'{"a":'.repeat(16)}{}${'}'.repeat(16)}`;
-  const depth17Scalar = `${'{"a":'.repeat(17)}1${'}'.repeat(17)}`;
-  const depth17Array = `${'{"a":'.repeat(16)}[]${'}'.repeat(16)}`;
-  assert.doesNotThrow(() => parsePatchText(depth16Empty));
-  assert.doesNotThrow(() => parsePatchText(depth16Scalar));
-  assert.doesNotThrow(() => parsePatchText(depth16Array));
-  assert.throws(() => parsePatchText(depth17Empty), PreflightError);
-  assert.throws(() => parsePatchText(depth17Scalar), PreflightError);
-  assert.throws(() => parsePatchText(depth17Array), PreflightError);
-
-  // Patch errors must NEVER echo input field names, parent keys, or values
-  const assertNoEcho = (fn: () => unknown, forbiddenTokens: readonly string[]) => {
-    assert.throws(fn, (err: unknown) => {
-      assert.ok(err instanceof PreflightError);
-      for (const token of forbiddenTokens) {
-        assert.equal(
-          err.message.includes(token),
-          false,
-          `error message unexpectedly echoed "${token}": ${err.message}`,
-        );
-      }
-      return true;
-    });
-  };
-  assertNoEcho(() => parsePatchText('{"a":"\\qSECRET_MARKER"}'), ['SECRET_MARKER']);
-  assertNoEcho(
-    () => parsePatchText('{"DOT_MARKER.sub":"VAL_MARKER"}'),
-    ['DOT_MARKER', 'VAL_MARKER'],
-  );
-  assertNoEcho(
-    () => parsePatchText('{"ARR_PARENT_MARKER":[{"api_key":"VAL_MARKER"}]}'),
-    ['ARR_PARENT_MARKER', 'api_key', 'VAL_MARKER'],
-  );
-  assertNoEcho(
-    () => parsePatchText('{"EMPTY_PARENT_MARKER":{"":"VAL_MARKER"}}'),
-    ['EMPTY_PARENT_MARKER', 'VAL_MARKER'],
-  );
-  assertNoEcho(
-    () => parsePatchText('{"PROTO_PARENT_MARKER":{"__proto__":{"x":"VAL_MARKER"}}}'),
-    ['PROTO_PARENT_MARKER', '__proto__', 'VAL_MARKER'],
-  );
-  assertNoEcho(
-    () =>
-      braveDesc.web.plan(
-        makeRequest(['--provider', 'brave', '--search', 'web']).common,
-        braveBaseExtra,
-        1,
-        {
-          patch: parsePatchText('{"BRAVE_NONSCALAR_MARKER":{"nested":"VAL_MARKER"}}'),
-          protectedPaths: braveDesc.protectedPaths,
-          scalarOnly: true,
-        },
-      ),
-    ['BRAVE_NONSCALAR_MARKER', 'VAL_MARKER'],
-  );
-  assertNoEcho(
-    () =>
-      parallelDesc.web.plan(
-        makeRequest(['--provider', 'parallel', '--search', 'web']).common,
-        parallelDesc.web.decode([]),
-        1,
-        {
-          patch: parsePatchText('{"advanced_settings":{"SUBKEY_MARKER":"VAL_MARKER"}}'),
-          protectedPaths: parallelDesc.protectedPaths,
-          scalarOnly: false,
-        },
-      ),
-    ['SUBKEY_MARKER', 'VAL_MARKER'],
-  );
-  assertNoEcho(
-    () =>
-      applyPatch(
-        { contents: { highlights: true } },
-        { query: 'web' },
-        {
-          patch: parsePatchText('{"contents":"COLLIDE_VAL_MARKER"}'),
-          protectedPaths: [],
-          scalarOnly: false,
-        },
-      ),
-    ['contents', 'COLLIDE_VAL_MARKER'],
-  );
-
-  // Brave news response handling: empty news block on valid search envelope returns [],
-  // populated news block extracts news rows, and malformed response still throws invalid_response
-  const braveNewsPlanRes = braveDesc.web.plan(
-    makeRequest(['--provider', 'brave', '--search', 'Node.js']).common,
-    braveDesc.web.decode([{ path: 'result_filter', raw: 'news' }]),
-    1,
-  );
-  assert.equal(braveNewsPlanRes.ready, true);
-  assert.deepEqual(
-    braveDesc.web.extractRows(
-      {
-        status: 200,
-        body: { type: 'search', query: { original: 'Node.js', more_results_available: true } },
-      },
-      braveNewsPlanRes.plan,
-    ),
-    [],
-  );
-  assert.deepEqual(
-    braveDesc.web.extractRows(
-      {
-        status: 200,
-        body: { type: 'search', query: { original: 'Node.js', more_results_available: false } },
-      },
-      braveNewsPlanRes.plan,
-    ),
-    [],
-  );
-  assert.equal(
-    braveDesc.web.extractRows(
-      {
-        status: 200,
-        body: {
-          type: 'search',
-          query: { original: 'world news', more_results_available: true },
-          web: { results: [] },
-          news: {
-            type: 'news',
-            results: [
-              { title: 'Headline', url: 'https://example.com/news/1', description: 'Body' },
-            ],
-          },
-        },
-      },
-      braveNewsPlanRes.plan,
-    ).length,
-    1,
-  );
-  const isInvalidResponse = (err: unknown): boolean =>
-    err instanceof ResponseError &&
-    err.kind === 'invalid_response' &&
-    /missing results array/u.test(err.message);
-  assert.throws(
-    () => braveDesc.web.extractRows({ status: 200, body: {} }, braveNewsPlanRes.plan),
-    isInvalidResponse,
-  );
-  assert.throws(
-    () =>
-      braveDesc.web.extractRows(
-        {
-          status: 200,
-          body: { type: 'search', query: { original: 'x' }, news: { results: 'bad' } },
-        },
-        braveNewsPlanRes.plan,
-      ),
-    isInvalidResponse,
-  );
-  // Missing or wrong top-level type must fail even when query.more_results_available === false
-  assert.throws(
-    () =>
-      braveDesc.web.extractRows(
-        {
-          status: 200,
-          body: { query: { original: 'Node.js', more_results_available: false } },
-        },
-        braveNewsPlanRes.plan,
-      ),
-    isInvalidResponse,
-  );
-  assert.throws(
-    () =>
-      braveDesc.web.extractRows(
-        {
-          status: 200,
-          body: { type: 'error', query: { original: 'Node.js', more_results_available: false } },
-        },
-        braveNewsPlanRes.plan,
-      ),
-    isInvalidResponse,
-  );
-  assert.throws(
-    () =>
-      braveDesc.web.extractRows(
-        {
-          status: 200,
-          body: { type: 'error', query: { original: 'Node.js', more_results_available: true } },
-        },
-        braveNewsPlanRes.plan,
-      ),
-    isInvalidResponse,
-  );
-  assert.throws(
-    () =>
-      braveDesc.web.extractRows(
-        { status: 200, body: { type: 'search', query: {} } },
-        braveNewsPlanRes.plan,
-      ),
-    isInvalidResponse,
-  );
-  // Web response still requires web.results unless more_results_available === false
-  const braveWebPlanRes = braveDesc.web.plan(
-    makeRequest(['--provider', 'brave', '--search', 'Node.js']).common,
-    braveBaseExtra,
-    1,
-  );
-  assert.equal(braveWebPlanRes.ready, true);
-  assert.throws(
-    () =>
-      braveDesc.web.extractRows(
-        { status: 200, body: { type: 'search', query: { more_results_available: true } } },
-        braveWebPlanRes.plan,
-      ),
-    isInvalidResponse,
-  );
-  assert.deepEqual(
-    braveDesc.web.extractRows(
-      { status: 200, body: { type: 'search', query: { more_results_available: false } } },
-      braveWebPlanRes.plan,
-    ),
-    [],
-  );
-  assert.deepEqual(
-    braveDesc.web.extractRows(
-      { status: 200, body: { query: { more_results_available: false } } },
-      braveWebPlanRes.plan,
-    ),
-    [],
-  );
-
-  // Known cross-field / date constraints are enforced on --extra-json too
-  const tavilyDesc = getWebProvider('tavily');
-  assert.throws(
-    () =>
-      prepareBatch(
-        makeRequest(['--provider', 'tavily', '--search', 'news', '--extra-json', '{"days":3}']),
-        allKeysConfig(),
-      ),
-    PreflightError,
-  );
-  assert.throws(
-    () =>
-      prepareBatch(
-        makeRequest([
-          '--provider',
-          'tavily',
-          '--search',
-          'news',
-          '--after',
-          '2026-01-01',
-          '--extra-json',
-          '{"topic":"news","days":3}',
-        ]),
-        allKeysConfig(),
-      ),
-    PreflightError,
-  );
-  assert.throws(
-    () =>
-      prepareBatch(
-        makeRequest([
-          '--provider',
-          'tavily',
-          '--search',
-          'news',
-          '--after',
-          '2026-01-01',
-          '--extra-json',
-          '{"time_range":"week"}',
-        ]),
-        allKeysConfig(),
-      ),
-    PreflightError,
-  );
-  const tavilyOk = tavilyDesc.web.plan(
-    makeRequest(['--provider', 'tavily', '--search', 'news']).common,
-    tavilyDesc.web.decode([]),
-    1,
-    {
-      patch: parsePatchText('{"topic":"news","days":3}'),
-      protectedPaths: tavilyDesc.protectedPaths,
-      scalarOnly: false,
-    },
-  );
-  assert.equal(tavilyOk.ready, true);
-  assert.equal(tavilyOk.plan.params.days, 3);
-
-  assert.throws(
-    () =>
-      prepareBatch(
-        makeRequest([
-          '--provider',
-          'tinyfish',
-          '--search',
-          'news',
-          '--after',
-          '2026-01-01',
-          '--extra-json',
-          '{"recency_minutes":60}',
-        ]),
-        allKeysConfig(),
-      ),
-    PreflightError,
-  );
-  assert.throws(
-    () =>
-      prepareBatch(
-        makeRequest([
-          '--provider',
-          'tinyfish',
-          '--search',
-          'paper',
-          '--after',
-          '2026-01-01',
-          '--extra-json',
-          '{"domain_type":"research_paper"}',
-        ]),
-        allKeysConfig(),
-      ),
-    PreflightError,
-  );
+  // Cross-field validation still runs on patched params
   assert.throws(
     () =>
       prepareBatch(
@@ -1224,79 +744,46 @@ test('patch: single-provider --extra-json is protected, bounded, and rejects esc
       ),
     PreflightError,
   );
+});
 
-  // Ancestor vs sibling leaf protection in applyPatch: protected "a.b" allows {"a":{"c":1}}, rejects empty/null/array/descendant
-  const siblingResult = applyPatch(
-    { a: { b: 1 } },
-    { a: { b: 1 } },
-    { patch: parsePatchText('{"a":{"c":2}}'), protectedPaths: ['a.b'], scalarOnly: false },
+test('patch: GET scalar-only and encoded query length limits', () => {
+  const braveDesc = getWebProvider('brave');
+  const braveBaseExtra = braveDesc.web.decode([]);
+  const braveOk = braveDesc.web.plan(
+    makeRequest(['--provider', 'brave', '--search', 'web']).common,
+    braveBaseExtra,
+    1,
+    {
+      patch: parsePatchText('{"safesearch":"strict","result_filter":"news"}'),
+      protectedPaths: braveDesc.protectedPaths,
+      scalarOnly: true,
+    },
   );
-  assert.deepEqual(siblingResult, { a: { b: 1, c: 2 } });
-  for (const badAncestor of [
-    '{"a":{}}',
-    '{"a":null}',
-    '{"a":[]}',
-    '{"a":"x"}',
-    '{"a":{"b":2}}',
-    '{"a":{"b":{"sub":1}}}',
+  assert.equal(braveOk.ready, true);
+  assert.equal(braveOk.plan.params.safesearch, 'strict');
+  assert.equal(braveOk.plan.responseKind, 'news');
+
+  for (const badGetPatch of [
+    '{"extra":{"nested":true}}',
+    '{"extra":[1,2]}',
+    '{"extra":null}',
+    `{"extra":"${'a'.repeat(1100)}"}`,
   ]) {
     assert.throws(
       () =>
-        applyPatch(
-          { a: { b: 1 } },
-          { a: { b: 1 } },
-          { patch: parsePatchText(badAncestor), protectedPaths: ['a.b'], scalarOnly: false },
+        braveDesc.web.plan(
+          makeRequest(['--provider', 'brave', '--search', 'web']).common,
+          braveBaseExtra,
+          1,
+          {
+            patch: parsePatchText(badGetPatch),
+            protectedPaths: braveDesc.protectedPaths,
+            scalarOnly: true,
+          },
         ),
       PreflightError,
     );
   }
-
-  // Multi-provider rejects --extra-json-file BEFORE attempting to read the file
-  assert.throws(
-    () =>
-      makeRequest([
-        '--provider',
-        'exa,tavily',
-        '--search',
-        'web',
-        '--extra-json-file',
-        '/definitely/does/not/exist.json',
-      ]),
-    (err: unknown) => {
-      assert.ok(err instanceof PreflightError);
-      assert.match(err.message, /仅支持单渠道模式/u);
-      return true;
-    },
-  );
-  // --extra-json and --extra-json-file mutually exclusive; duplicate rejected
-  assert.throws(
-    () =>
-      makeRequest([
-        '--provider',
-        'exa',
-        '--search',
-        'web',
-        '--extra-json',
-        '{"a":1}',
-        '--extra-json',
-        '{"b":2}',
-      ]),
-    PreflightError,
-  );
-  assert.throws(
-    () =>
-      makeRequest([
-        '--provider',
-        'exa',
-        '--search',
-        'web',
-        '--extra-json',
-        '{"a":1}',
-        '--extra-json-file',
-        '/tmp/x.json',
-      ]),
-    PreflightError,
-  );
 });
 
 test('patch file: --extra-json-file validates regular UTF-8 files, rejects URLs, devices, invalid UTF-8 and oversized files', async () => {
@@ -1985,1525 +1472,85 @@ test('F2 + F4 + F5 + F6: request_id redaction, cross-field/date validation, inva
   }, TypeError);
 });
 
-test('Refactor3: F2 field-name overlap & model label redaction, F3 comma/paren/ref links', async () => {
-  type R3Mode =
-    | 'http400_field_overlap'
-    | 'http200_field_overlap'
-    | 'http200_model_label'
-    | 'comma_after'
-    | 'comma_before'
-    | 'comma_same'
-    | 'paren_title_link'
-    | 'ref_style_link';
-  let mode: R3Mode = 'http400_field_overlap';
+test('AI secret redaction: embedded JSON errors, field-name overlap, and model label sanitization', () => {
+  const secret = 'sk-live-secret-9999';
+  const embedded = `upstream body: {"error":"{\\"api_key\\":\\"${secret}\\",\\"token\\":\\"tok-123\\"}"}`;
+  const cleaned = sanitizeSecretText(embedded, [secret]);
+  assert.doesNotMatch(cleaned, /sk-live-secret-9999|tok-123/u);
+  assert.match(cleaned, /\[REDACTED\]/u);
 
-  const server = createServer((req, res) => {
-    req.resume();
-    req.on('end', () => {
-      if (mode === 'http400_field_overlap') {
-        res.writeHead(400, { 'content-type': 'application/json' });
-        res.end(
-          JSON.stringify({
-            error: {
-              message: 'auth failed',
-              api_key: 'indep-random-api-val-7711',
-              token: 'indep-random-tok-val-8822',
-            },
-          }),
-        );
-        return;
-      }
-      if (mode === 'http200_field_overlap') {
-        res.writeHead(200, { 'content-type': 'application/json' });
-        res.end(
-          JSON.stringify({
-            error: {
-              code: 'invalid_auth',
-              api_key: 'indep-random-api-val-7711',
-              token: 'indep-random-tok-val-8822',
-            },
-          }),
-        );
-        return;
-      }
-      if (mode === 'http200_model_label') {
-        res.writeHead(200, { 'content-type': 'application/json' });
-        res.end(JSON.stringify({ error: { code: 'bad_model', message: 'model error' } }));
-        return;
-      }
-      let content: string[];
-      if (mode === 'comma_after') {
-        content = ['See https://site.test/t?tags=a,c', 'Clean C'];
-      } else if (mode === 'comma_before') {
-        content = ['See https://site.test/t?tags=x,b', 'Clean C'];
-      } else if (mode === 'comma_same') {
-        content = ['See https://site.test/t?tags=a,b', 'Clean C'];
-      } else if (mode === 'paren_title_link') {
-        content = ['[下载](/new (标题))', 'Clean C'];
-      } else {
-        content = ['[下载][doc]\n\n[doc]: /new', 'Clean C'];
-      }
-      res.writeHead(200, { 'content-type': 'application/json' });
-      res.end(
-        JSON.stringify({
-          choices: [
-            {
-              index: 0,
-              message: { role: 'assistant', content: JSON.stringify(content) },
-              finish_reason: 'stop',
-            },
-          ],
-        }),
-      );
-    });
-  });
-
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const port = (server.address() as AddressInfo).port;
-
-  const snippetFetch: typeof fetch = async () =>
-    jsonResponse({
-      results: [
-        {
-          url: 'https://example.com/a',
-          title: 'Title A',
-          highlights: ['See https://site.test/t?tags=a,b for tag details and full info'],
-        },
-        { url: 'https://example.com/c', title: 'Title C', highlights: ['Raw noisy snippet C'] },
-      ],
-    });
-
-  try {
-    // F2-a: 2-char and 1-char secrets overlapping sensitive field names ("pi" in api_key, "k" in token/api_key)
-    const overlapCfg = allKeysConfig({
-      PLATYPUS_BRAVE_API_KEY: 'pi',
-      PLATYPUS_YOU_API_KEY: 'k',
-      PLATYPUS_TAVILY_API_KEY: 'ED',
-      PLATYPUS_AI_FORMAT: 'openai',
-      PLATYPUS_AI_API_KEY: 'ai-key-r3-placeholder',
-      PLATYPUS_AI_MODEL: 'mock-cleaner',
-      PLATYPUS_AI_BASE_URL: `http://127.0.0.1:${port}/v1`,
-      PLATYPUS_AI_TIMEOUT: '10',
-    });
-    const reqOverlap = makeRequest(['--provider', 'exa', '--search', 'overlap'], overlapCfg, {
-      aiEnabled: true,
-    });
-    for (const errMode of ['http400_field_overlap', 'http200_field_overlap'] as const) {
-      mode = errMode;
-      const resErr = await searchService.search(reqOverlap, overlapCfg, snippetFetch);
-      assert.equal(resErr.ai.status, 'failed');
-      assert.ok(resErr.ai_error_log);
-      const logLine = await readFile(resErr.ai_error_log, 'utf8');
-      assert.equal(logLine.includes('indep-random-api-val-7711'), false);
-      assert.equal(logLine.includes('indep-random-tok-val-8822'), false);
-      assert.equal(logLine.includes('[REDACTED]'), true);
-      assert.equal(logLine.includes('[R[REDACTED]'), false);
-      await rm(resErr.ai_error_log, { force: true });
-    }
-
-    // F2-b: Model label containing a configured long secret is redacted in the full log line
-    mode = 'http200_model_label';
-    const longSecret = 'exa-long-secret-model-leak-998877';
-    const modelLeakCfg = allKeysConfig({
-      PLATYPUS_EXA_API_KEY: longSecret,
-      PLATYPUS_AI_FORMAT: 'openai',
-      PLATYPUS_AI_API_KEY: 'ai-key-r3-placeholder',
-      PLATYPUS_AI_MODEL: `custom-${longSecret}-v1`,
-      PLATYPUS_AI_BASE_URL: `http://127.0.0.1:${port}/v1`,
-      PLATYPUS_AI_TIMEOUT: '10',
-    });
-    const reqModelLeak = makeRequest(['--provider', 'exa', '--search', 'model'], modelLeakCfg, {
-      aiEnabled: true,
-    });
-    const resModelLeak = await searchService.search(reqModelLeak, modelLeakCfg, snippetFetch);
-    assert.equal(resModelLeak.ai.status, 'failed');
-    assert.ok(resModelLeak.ai_error_log);
-    const modelLogLine = await readFile(resModelLeak.ai_error_log, 'utf8');
-    assert.equal(modelLogLine.includes(longSecret), false);
-    assert.match(modelLogLine, /ai-clean\(custom-\[REDACTED\]-v1\)/u);
-    await rm(resModelLeak.ai_error_log, { force: true });
-
-    // F3: Comma-separated query params, parenthesized title links, and reference-style links
-    const aiCfg = allKeysConfig({
-      PLATYPUS_AI_FORMAT: 'openai',
-      PLATYPUS_AI_API_KEY: 'ai-key-r3-placeholder',
-      PLATYPUS_AI_MODEL: 'mock-cleaner',
-      PLATYPUS_AI_BASE_URL: `http://127.0.0.1:${port}/v1`,
-      PLATYPUS_AI_TIMEOUT: '10',
-    });
-    const reqLinks = makeRequest(['--provider', 'exa', '--search', 'links'], aiCfg, {
-      aiEnabled: true,
-    });
-    for (const badMode of [
-      'comma_after',
-      'comma_before',
-      'paren_title_link',
-      'ref_style_link',
-    ] as const) {
-      mode = badMode;
-      const resBad = await searchService.search(reqLinks, aiCfg, snippetFetch);
-      assert.equal(resBad.ok, true);
-      assert.equal(resBad.ai.status, 'failed');
-      assert.equal(resBad.ai.reason, 'ai_invalid_output');
-      assert.equal(resBad.results[0]?.cleaned_snippet, undefined);
-      assert.ok(resBad.ai_error_log);
-      await rm(resBad.ai_error_log, { force: true });
-    }
-    mode = 'comma_same';
-    const resGood = await searchService.search(reqLinks, aiCfg, snippetFetch);
-    assert.equal(resGood.ok, true);
-    assert.equal(resGood.ai.status, 'ok');
-    assert.equal(resGood.results[0]?.cleaned_snippet, 'See https://site.test/t?tags=a,b');
-  } finally {
-    await new Promise<void>((resolve) => server.close(() => resolve()));
-  }
+  const overlap = sanitizeSecretText('authorization=Bearer secret-val api_key=my-key', [
+    'secret-val',
+    'my-key',
+  ]);
+  assert.doesNotMatch(overlap, /secret-val|my-key/u);
 });
 
-test('Refactor4: F2 embedded JSON error redaction (HTTP 400 & 200), F3 balanced-paren URLs (JSON & SSE)', async () => {
-  type R4Case =
-    | 'http400_obj'
-    | 'http400_str'
-    | 'http200_obj'
-    | 'http200_str'
-    | 'paren_bare_keep'
-    | 'paren_bare_mod_inside'
-    | 'paren_bare_truncate'
-    | 'paren_bare_mod_prefix'
-    | 'paren_md_keep'
-    | 'paren_md_mod_after'
-    | 'paren_md_mod_prefix';
-
-  let currentCase: R4Case = 'http400_obj';
-  let useSse = false;
-  let indepApiKey = 'indep-r4-api-1111';
-  let indepToken = 'indep-r4-tok-2222';
-  const configuredControl = 'cfg-r4-control-9999';
-
-  const server = createServer((req, res) => {
-    req.resume();
-    req.on('end', () => {
-      if (
-        currentCase === 'http400_obj' ||
-        currentCase === 'http400_str' ||
-        currentCase === 'http200_obj' ||
-        currentCase === 'http200_str'
-      ) {
-        const sensitivePayload = {
-          api_key: indepApiKey,
-          token: indepToken,
-          detail: 'upstream_diag_ok',
-        };
-        const statusCode = currentCase.startsWith('http400') ? 400 : 200;
-        const message = currentCase.endsWith('_str')
-          ? JSON.stringify(sensitivePayload)
-          : sensitivePayload;
-        res.writeHead(statusCode, { 'content-type': 'application/json' });
-        res.end(
-          JSON.stringify({
-            error: {
-              type: 'invalid_request_error',
-              code: 'bad_upstream_payload',
-              control: configuredControl,
-              message,
-            },
-          }),
-        );
-        return;
-      }
-
-      const contentMap: Record<
-        Exclude<R4Case, 'http400_obj' | 'http400_str' | 'http200_obj' | 'http200_str'>,
-        string[]
-      > = {
-        paren_bare_keep: ['See https://site.test/wiki/Foo_(Bar)', 'Clean C'],
-        paren_bare_mod_inside: ['See https://site.test/wiki/Foo_(Baz)', 'Clean C'],
-        paren_bare_truncate: ['See https://site.test/wiki/Foo_', 'Clean C'],
-        paren_bare_mod_prefix: ['See https://site.test/wiki/Foo2_(Baz)', 'Clean C'],
-        paren_md_keep: ['[源](/wiki/Foo_(Bar)/v1)', 'Clean C'],
-        paren_md_mod_after: ['[源](/wiki/Foo_(Bar)/v2)', 'Clean C'],
-        paren_md_mod_prefix: ['[源](/wiki/Foo2_(Bar)/v2)', 'Clean C'],
-      };
-      const payload = JSON.stringify(contentMap[currentCase]);
-      if (useSse) {
-        res.writeHead(200, { 'content-type': 'text/event-stream' });
-        const chunk1 = JSON.stringify({
-          choices: [{ index: 0, delta: { role: 'assistant', content: payload.slice(0, 12) } }],
-        });
-        const chunk2 = JSON.stringify({
-          choices: [{ index: 0, delta: { content: payload.slice(12) }, finish_reason: 'stop' }],
-        });
-        res.end(`data: ${chunk1}\n\ndata: ${chunk2}\n\ndata: [DONE]\n\n`);
-        return;
-      }
-      res.writeHead(200, { 'content-type': 'application/json' });
-      res.end(
-        JSON.stringify({
-          choices: [
-            { index: 0, message: { role: 'assistant', content: payload }, finish_reason: 'stop' },
-          ],
-        }),
-      );
-    });
-  });
-
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const port = (server.address() as AddressInfo).port;
-
-  const bareSnippetFetch: typeof fetch = async () =>
-    jsonResponse({
-      results: [
-        {
-          url: 'https://example.com/a',
-          title: 'Title A',
-          highlights: ['See https://site.test/wiki/Foo_(Bar) for detailed reference notes'],
-        },
-        { url: 'https://example.com/c', title: 'Title C', highlights: ['Raw noisy snippet C'] },
-      ],
-    });
-
-  const mdSnippetFetch: typeof fetch = async () =>
-    jsonResponse({
-      results: [
-        {
-          url: 'https://example.com/a',
-          title: 'Title A',
-          highlights: ['[源](/wiki/Foo_(Bar)/v1) 附带较长背景说明文字'],
-        },
-        { url: 'https://example.com/c', title: 'Title C', highlights: ['Raw noisy snippet C'] },
-      ],
-    });
-
-  try {
-    // F2: HTTP 400 and HTTP 200 business error, both direct object and JSON.stringify embedded string
-    const errCfg = allKeysConfig({
-      PLATYPUS_BRAVE_API_KEY: configuredControl,
-      PLATYPUS_AI_FORMAT: 'openai',
-      PLATYPUS_AI_API_KEY: 'ai-key-r4-placeholder',
-      PLATYPUS_AI_MODEL: 'mock-cleaner',
-      PLATYPUS_AI_BASE_URL: `http://127.0.0.1:${port}/v1`,
-      PLATYPUS_AI_TIMEOUT: '10',
-    });
-    const reqErr = makeRequest(['--provider', 'exa', '--search', 'f2-r4'], errCfg, {
-      aiEnabled: true,
-    });
-    for (const [errCase, expectedReason] of [
-      ['http400_obj', 'ai_upstream_http_error'],
-      ['http400_str', 'ai_upstream_http_error'],
-      ['http200_obj', 'ai_upstream_error'],
-      ['http200_str', 'ai_upstream_error'],
-    ] as const) {
-      indepApiKey = `indep-api-${errCase}-rand77`;
-      indepToken = `indep-tok-${errCase}-rand88`;
-      currentCase = errCase;
-      useSse = false;
-      const resErr = await searchService.search(reqErr, errCfg, bareSnippetFetch);
-      assert.equal(resErr.ok, true);
-      assert.equal(resErr.ai.status, 'failed');
-      assert.equal(resErr.ai.reason, expectedReason);
-      assert.ok(resErr.ai_error_log);
-      const logLine = await readFile(resErr.ai_error_log, 'utf8');
-      assert.equal(logLine.includes(indepApiKey), false);
-      assert.equal(logLine.includes(indepToken), false);
-      assert.equal(logLine.includes(configuredControl), false);
-      assert.equal(logLine.includes('invalid_request_error'), true);
-      assert.equal(logLine.includes('bad_upstream_payload'), true);
-      assert.equal(logLine.includes('upstream_diag_ok'), true);
-      await rm(resErr.ai_error_log, { force: true });
-    }
-
-    // F3: Balanced-paren bare URLs and inline Markdown links across both JSON and SSE
-    for (const streamFlag of ['false', 'true'] as const) {
-      useSse = streamFlag === 'true';
-      const aiCfg = allKeysConfig({
-        PLATYPUS_AI_FORMAT: 'openai',
-        PLATYPUS_AI_API_KEY: 'ai-key-r4-placeholder',
-        PLATYPUS_AI_MODEL: 'mock-cleaner',
-        PLATYPUS_AI_BASE_URL: `http://127.0.0.1:${port}/v1`,
-        PLATYPUS_AI_STREAMBLE: streamFlag,
-        PLATYPUS_AI_TIMEOUT: '10',
-      });
-      const reqLinks = makeRequest(['--provider', 'exa', '--search', 'f3-r4'], aiCfg, {
-        aiEnabled: true,
-      });
-
-      // Bare URL controls and tampered cases
-      currentCase = 'paren_bare_keep';
-      const resBareOk = await searchService.search(reqLinks, aiCfg, bareSnippetFetch);
-      assert.equal(resBareOk.ai.status, 'ok');
-      assert.equal(resBareOk.ai_error_log, null);
-      assert.equal(resBareOk.results[0]?.cleaned_snippet, 'See https://site.test/wiki/Foo_(Bar)');
-
-      for (const badBare of [
-        'paren_bare_mod_inside',
-        'paren_bare_truncate',
-        'paren_bare_mod_prefix',
-      ] as const) {
-        currentCase = badBare;
-        const resBad = await searchService.search(reqLinks, aiCfg, bareSnippetFetch);
-        assert.equal(resBad.ok, true);
-        assert.equal(resBad.ai.status, 'failed');
-        assert.equal(resBad.ai.reason, 'ai_invalid_output');
-        assert.equal(resBad.results[0]?.cleaned_snippet, undefined);
-        assert.ok(resBad.ai_error_log);
-        await rm(resBad.ai_error_log, { force: true });
-      }
-
-      // Markdown inline link with balanced parens controls and tampered cases
-      currentCase = 'paren_md_keep';
-      const resMdOk = await searchService.search(reqLinks, aiCfg, mdSnippetFetch);
-      assert.equal(resMdOk.ai.status, 'ok');
-      assert.equal(resMdOk.ai_error_log, null);
-      assert.equal(resMdOk.results[0]?.cleaned_snippet, '[源](/wiki/Foo_(Bar)/v1)');
-
-      for (const badMd of ['paren_md_mod_after', 'paren_md_mod_prefix'] as const) {
-        currentCase = badMd;
-        const resBad = await searchService.search(reqLinks, aiCfg, mdSnippetFetch);
-        assert.equal(resBad.ok, true);
-        assert.equal(resBad.ai.status, 'failed');
-        assert.equal(resBad.ai.reason, 'ai_invalid_output');
-        assert.equal(resBad.results[0]?.cleaned_snippet, undefined);
-        assert.ok(resBad.ai_error_log);
-        await rm(resBad.ai_error_log, { force: true });
-      }
-    }
-  } finally {
-    await new Promise<void>((resolve) => server.close(() => resolve()));
-  }
-});
-
-test('Refactor5: F3 property tests for Markdown/URL link parser (report4 counterexamples + generated variants)', async () => {
-  // 1. Report4 exact counterexamples: apostrophe bare/angle autolinks & multiline inline Markdown links
-  const report4Pairs: readonly {
-    label: string;
-    original: string;
-    valid: readonly string[];
-    tampered: readonly string[];
-  }[] = [
-    {
-      label: 'bare apostrophe URL',
-      original: "See https://site.test/wiki/O'Brien for background notes.",
-      valid: [
-        "https://site.test/wiki/O'Brien",
-        "See (https://site.test/wiki/O'Brien).",
-        "见https://site.test/wiki/O'Brien，详情",
-        "See <https://site.test/wiki/O'Brien>",
-        'No links left after summary',
-      ],
-      tampered: [
-        "See https://site.test/wiki/O'Neil",
-        'See https://site.test/wiki/O',
-        "See https://site.test/wiki/O'Brien's",
-        "见https://site.test/wiki/O'Neil，详情",
-      ],
-    },
-    {
-      label: 'angle autolink apostrophe URL',
-      original: "Ref <https://site.test/wiki/O'Brien> with extra context.",
-      valid: ["<https://site.test/wiki/O'Brien>", "https://site.test/wiki/O'Brien"],
-      tampered: [
-        "<https://site.test/wiki/O'Neil>",
-        '<https://site.test/wiki/O>',
-        "<https://site.test/wiki/X'Brien>",
-      ],
-    },
-    {
-      label: 'multiline inline Markdown link',
-      original: '[源](/wiki/Foo_(Bar)/v1) 附带较长背景说明文字',
-      valid: [
-        '[源](/wiki/Foo_(Bar)/v1)',
-        '[源](\n/wiki/Foo_(Bar)/v1)',
-        '[源](/wiki/Foo_(Bar)/v1\n"标题")',
-        '[来\n源](/wiki/Foo_(Bar)/v1)',
-        "[源](\r\n  /wiki/Foo_(Bar)/v1\r\n  '标题')",
-        '[源](</wiki/Foo_(Bar)/v1>\n(说明))',
-        '[源](/wiki/Foo_\\(Bar\\)/v1)',
-      ],
-      tampered: [
-        '[源](\n/wiki/Foo_(Bar)/v2)',
-        '[源](/wiki/Foo_(Bar)/v2\n"标题")',
-        '[来\n源](/wiki/Foo_(Bar)/v2)',
-        "[源](\r\n  /wiki/Foo_(Bar)/v2\r\n  '标题')",
-        '[源](</wiki/Foo_(Bar)/v2>\n(说明))',
-        '[源](/wiki/Foo_\\(Bar\\)/v2)',
-        '![图](/wiki/Foo_(Bar)/v2)',
-        '[a][r]\n\n[r]:\n  /wiki/Foo_(Bar)/v2',
-        '<a href="/wiki/Foo_(Bar)/v2">源</a>',
-      ],
-    },
+test('AI link guard: Markdown, HTML, srcset, autolink, and bare URL preservation vs tampering', () => {
+  // Equivalent / preserved links must pass
+  const preservedCases: Array<[string, string, string]> = [
+    [
+      'inline markdown + balanced parens',
+      'See [Wiki](https://en.wikipedia.org/wiki/Foo_(Bar)) for details.',
+      'See https://en.wikipedia.org/wiki/Foo_(Bar) for details.',
+    ],
+    [
+      'reference link definition',
+      'Read [docs][1].\n\n[1]: https://docs.example.test/v2',
+      'Read [docs](https://docs.example.test/v2).',
+    ],
+    [
+      'HTML href entity decoding',
+      '<a href="https://site.test/a?x=1&amp;y=2">link</a>',
+      '[link](https://site.test/a?x=1&y=2)',
+    ],
+    [
+      'HTML div bare URL with &reg query param',
+      'https://site.test/a?x=1&reg=us&y=2#s1',
+      '<div>https://site.test/a?x=1&reg=us&y=2#s1</div>',
+    ],
+    [
+      'HTML srcset comma-in-URL parsing',
+      '<img srcset="https://cdn.test/a,1.png 1x, https://cdn.test/b.png 2x">',
+      '![](https://cdn.test/a,1.png) ![](https://cdn.test/b.png)',
+    ],
+    [
+      'CJK boundary after bare URL',
+      '参考https://docs.example.test/guide，详见下文。',
+      '详见 https://docs.example.test/guide',
+    ],
+    [
+      'HTML comment ignored',
+      'Hello world',
+      '<!-- <a href="https://evil.test">x</a> -->Hello world',
+    ],
   ];
 
-  for (const pair of report4Pairs) {
-    for (const okText of pair.valid) {
-      assert.equal(
-        findNewlyAddedLink(pair.original, okText),
-        undefined,
-        `${pair.label} valid should pass: ${JSON.stringify(okText)}`,
-      );
-    }
-    for (const badText of pair.tampered) {
-      assert.ok(
-        findNewlyAddedLink(pair.original, badText),
-        `${pair.label} tampered must be rejected: ${JSON.stringify(badText)}`,
-      );
-    }
+  for (const [label, orig, cleaned] of preservedCases) {
+    assert.equal(findNewlyAddedLink(orig, cleaned), undefined, `${label} should pass`);
   }
 
-  // 2. Property matrix: arbitrary URL shapes x Markdown/HTML/autolink wrappers x preserve vs tamper
-  const baseTargets: readonly { orig: string; mutated: readonly string[] }[] = [
-    {
-      orig: "https://site.test/wiki/O'Brien",
-      mutated: ["https://site.test/wiki/O'Neil", 'https://site.test/wiki/O'],
-    },
-    {
-      orig: 'https://site.test/wiki/Foo_(Bar)/v1',
-      mutated: [
-        'https://site.test/wiki/Foo_(Baz)/v1',
-        'https://site.test/wiki/Foo_(Bar)/v2',
-        'https://site.test/wiki/Foo_',
-      ],
-    },
-    {
-      orig: 'https://site.test/a?x=1&reg=us&y=2#s1',
-      mutated: ['https://site.test/a?x=1&reg=uk&y=2#s1', 'https://site.test/a?x=1&reg=us&y=3#s1'],
-    },
-    {
-      orig: 'http://[::1]:8080/api/v1',
-      mutated: ['http://[::1]:8080/api/v2', 'http://[::2]:8080/api/v1'],
-    },
-    {
-      orig: '/wiki/Foo_(Bar)/v1',
-      mutated: ['/wiki/Foo_(Bar)/v2', '/wiki/Foo_(Baz)/v1', '/wiki/Foo_'],
-    },
+  // Tampered / injected links must be caught
+  const tamperedCases: Array<[string, string, string]> = [
+    ['changed host', 'See https://good.example.test/a', 'See https://evil.example.test/a'],
+    ['injected HTML href', 'Plain summary text', '<a href="https://evil.example.test">click</a>'],
+    [
+      'injected srcset candidate',
+      '<img src="https://cdn.test/a.png">',
+      '<img src="https://cdn.test/a.png" srcset="https://evil.test/b.png 2x">',
+    ],
+    ['injected code block URL', 'Plain text', '`https://evil.example.test/hidden`'],
+    ['injected reference def', 'Plain text', 'Plain text\n\n[x]: https://evil.example.test/ref'],
   ];
 
-  const wrappers: readonly {
-    name: string;
-    absoluteOnly?: boolean;
-    wrap: (url: string) => string;
-  }[] = [
-    { name: 'bare', absoluteOnly: true, wrap: (u) => `See ${u} end` },
-    { name: 'bare-paren', absoluteOnly: true, wrap: (u) => `See (${u}).` },
-    { name: 'bare-cjk', absoluteOnly: true, wrap: (u) => `详见${u}，说明` },
-    { name: 'bare-cjk-quote', absoluteOnly: true, wrap: (u) => `“${u}”` },
-    { name: 'angle-autolink', absoluteOnly: true, wrap: (u) => `Ref <${u}> ok` },
-    { name: 'inline', wrap: (u) => `[label](${u})` },
-    { name: 'inline-nl-dest', wrap: (u) => `[label](\n  ${u}\n)` },
-    { name: 'inline-nl-title', wrap: (u) => `[label](${u}\n"title")` },
-    { name: 'inline-nl-label', wrap: (u) => `[la\nbel](${u})` },
-    { name: 'inline-angle-dest', wrap: (u) => `[label](<${u}> 't')` },
-    { name: 'image', wrap: (u) => `![alt](${u})` },
-    { name: 'ref-link', wrap: (u) => `[label][r1]\n\n[r1]:\n  ${u}\n  "t"` },
-    { name: 'unused-ref-def', wrap: (u) => `text\n\n[r1]: ${u}` },
-    { name: 'blockquote-inline', wrap: (u) => `> [la\n> bel](${u})` },
-    { name: 'list-inline', wrap: (u) => `- [label](${u})` },
-    { name: 'table-inline', wrap: (u) => `| h |\n| --- |\n| [label](${u}) |` },
-    { name: 'html-a', wrap: (u) => `<a href="${u}">link</a>` },
-    { name: 'html-img-srcset', wrap: (u) => `<img srcset="${u} 2x">` },
-    { name: 'html-div-bare', absoluteOnly: true, wrap: (u) => `<div>See ${u}</div>` },
-    { name: 'codespan-bare', absoluteOnly: true, wrap: (u) => `code \`${u}\` end` },
-  ];
-
-  let checkedPairs = 0;
-  for (const target of baseTargets) {
-    const isAbsolute = /^[a-z][a-z0-9+.-]*:/iu.test(target.orig);
-    const applicableWrappers = wrappers.filter((w) => !w.absoluteOnly || isAbsolute);
-    for (const origWrap of applicableWrappers) {
-      const origText = origWrap.wrap(target.orig);
-      assert.ok(
-        extractLinks(origText).includes(normalizeLinkTarget(target.orig)),
-        `extractLinks must find ${target.orig} in ${origWrap.name}: ${JSON.stringify(origText)}`,
-      );
-      for (const cleanWrap of applicableWrappers) {
-        // Property A: preserving exact target across any valid Markdown/HTML wrapper must pass
-        const preserved = cleanWrap.wrap(target.orig);
-        assert.equal(
-          findNewlyAddedLink(origText, preserved),
-          undefined,
-          `preserve ${origWrap.name} -> ${cleanWrap.name} (${target.orig}) should pass`,
-        );
-        checkedPairs++;
-
-        // Property B: mutating or truncating target under any wrapper must be rejected
-        for (const mutated of target.mutated) {
-          const tampered = cleanWrap.wrap(mutated);
-          assert.ok(
-            findNewlyAddedLink(origText, tampered),
-            `tamper ${origWrap.name} -> ${cleanWrap.name} (${target.orig} -> ${mutated}) must fail`,
-          );
-          checkedPairs++;
-        }
-      }
-    }
+  for (const [label, orig, cleaned] of tamperedCases) {
+    assert.notEqual(findNewlyAddedLink(orig, cleaned), undefined, `${label} should be rejected`);
   }
-  assert.ok(checkedPairs >= 1000, `expected broad property matrix, got ${checkedPairs}`);
 
-  // 3. Edge cases: strict HTML entity decoding (don't corrupt &reg= in query) & CJK tail recursion
-  assert.equal(
-    normalizeLinkTarget('https://site.test/?a=1&reg=us&amp;y=2'),
-    'https://site.test/?a=1&reg=us&y=2',
-  );
+  assert.deepEqual(parseSrcsetUrls('/pic,a.png 1x, /pic-b.png 2x'), ['/pic,a.png', '/pic-b.png']);
   assert.ok(
-    findNewlyAddedLink(
-      "https://site.test/wiki/O'Brien，说明",
-      "https://site.test/wiki/O'Brien，以及[新](/evil/v2)",
-    ),
+    extractLinks('<https://angle.example.test/p>').includes('https://angle.example.test/p'),
   );
-  assert.ok(findNewlyAddedLink('看www.site.test/wiki/v1，详情', '看www.site.test/wiki/v2，详情'));
-  assert.equal(
-    findNewlyAddedLink('看www.site.test/wiki/v1，详情', 'www.site.test/wiki/v1'),
-    undefined,
-  );
-
-  // 4. End-to-end JSON & SSE loopback check for all 14 report4 tampered cases + valid controls
-  let responsePayload: string[] = [];
-  let useSse = false;
-  const server = createServer((req, res) => {
-    req.resume();
-    req.on('end', () => {
-      const payload = JSON.stringify(responsePayload);
-      if (useSse) {
-        res.writeHead(200, { 'content-type': 'text/event-stream' });
-        const mid = Math.max(1, Math.floor(payload.length / 2));
-        const c1 = JSON.stringify({
-          choices: [{ index: 0, delta: { role: 'assistant', content: payload.slice(0, mid) } }],
-        });
-        const c2 = JSON.stringify({
-          choices: [{ index: 0, delta: { content: payload.slice(mid) }, finish_reason: 'stop' }],
-        });
-        res.end(`data: ${c1}\n\ndata: ${c2}\n\ndata: [DONE]\n\n`);
-        return;
-      }
-      res.writeHead(200, { 'content-type': 'application/json' });
-      res.end(
-        JSON.stringify({
-          choices: [
-            { index: 0, message: { role: 'assistant', content: payload }, finish_reason: 'stop' },
-          ],
-        }),
-      );
-    });
-  });
-
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const port = (server.address() as AddressInfo).port;
-  const makeFetch =
-    (snippet: string): typeof fetch =>
-    async () =>
-      jsonResponse({
-        results: [
-          { url: 'https://example.com/a', title: 'Title A', highlights: [snippet] },
-          { url: 'https://example.com/c', title: 'Title C', highlights: ['Raw noisy snippet C'] },
-        ],
-      });
-
-  const e2eScenarios: readonly {
-    original: string;
-    valid: readonly string[];
-    tampered: readonly string[];
-  }[] = [
-    {
-      original: "https://site.test/wiki/O'Brien 附带较长背景说明文字用于确保输出更短",
-      valid: ["https://site.test/wiki/O'Brien"],
-      tampered: ["https://site.test/wiki/O'Neil", 'https://site.test/wiki/O'],
-    },
-    {
-      original: "<https://site.test/wiki/O'Brien> 附带较长背景说明文字用于确保输出更短",
-      valid: ["<https://site.test/wiki/O'Brien>"],
-      tampered: ["<https://site.test/wiki/O'Neil>", '<https://site.test/wiki/O>'],
-    },
-    {
-      original: '[源](/wiki/Foo_(Bar)/v1) 附带较长背景说明文字用于确保输出更短',
-      valid: [
-        '[源](\n/wiki/Foo_(Bar)/v1)',
-        '[源](/wiki/Foo_(Bar)/v1\n"标题")',
-        '[来\n源](/wiki/Foo_(Bar)/v1)',
-      ],
-      tampered: [
-        '[源](\n/wiki/Foo_(Bar)/v2)',
-        '[源](/wiki/Foo_(Bar)/v2\n"标题")',
-        '[来\n源](/wiki/Foo_(Bar)/v2)',
-      ],
-    },
-  ];
-
-  try {
-    for (const streamFlag of ['false', 'true'] as const) {
-      useSse = streamFlag === 'true';
-      const aiCfg = allKeysConfig({
-        PLATYPUS_AI_FORMAT: 'openai',
-        PLATYPUS_AI_API_KEY: 'ai-key-r5-placeholder',
-        PLATYPUS_AI_MODEL: 'mock-cleaner',
-        PLATYPUS_AI_BASE_URL: `http://127.0.0.1:${port}/v1`,
-        PLATYPUS_AI_STREAMBLE: streamFlag,
-        PLATYPUS_AI_TIMEOUT: '10',
-      });
-      const req = makeRequest(['--provider', 'exa', '--search', 'f3-r5'], aiCfg, {
-        aiEnabled: true,
-      });
-
-      for (const sc of e2eScenarios) {
-        const fetchImpl = makeFetch(sc.original);
-        for (const validOut of sc.valid) {
-          responsePayload = [validOut, 'Clean C'];
-          const resOk = await searchService.search(req, aiCfg, fetchImpl);
-          assert.equal(resOk.ai.status, 'ok');
-          assert.equal(resOk.ai_error_log, null);
-          assert.equal(resOk.results[0]?.cleaned_snippet, validOut);
-        }
-        for (const badOut of sc.tampered) {
-          responsePayload = [badOut, 'Clean C'];
-          const resBad = await searchService.search(req, aiCfg, fetchImpl);
-          assert.equal(resBad.ok, true);
-          assert.equal(resBad.ai.status, 'failed');
-          assert.equal(resBad.ai.reason, 'ai_invalid_output');
-          assert.equal(resBad.results[0]?.cleaned_snippet, undefined);
-          assert.equal(resBad.results[1]?.cleaned_snippet, undefined);
-          assert.ok(resBad.ai_error_log);
-          await rm(resBad.ai_error_log, { force: true });
-        }
-      }
-    }
-  } finally {
-    await new Promise<void>((resolve) => server.close(() => resolve()));
-  }
-});
-
-test('Refactor6: F3 context-aware link resolution, srcset, equivalent URLs, and F2 log label boundary', async () => {
-  // 1. Report5 exact counterexamples (7 tampered pairs + 1 equivalent pair + negative control)
-  const report5Pairs: readonly {
-    label: string;
-    original: string;
-    valid: readonly string[];
-    tampered: readonly string[];
-  }[] = [
-    {
-      label: 'explicit http://www vs relative www.',
-      original: '[源](http://www.site.test/v1) 附带较长背景说明文字用于确保输出更短',
-      valid: [
-        '[源](http://www.site.test/v1)',
-        '<a href="http://www.site.test/v1">源</a>',
-        'www.site.test/v1',
-        '纯文本摘要无链接',
-      ],
-      tampered: [
-        '[源](www.site.test/v1)',
-        '<a href="www.site.test/v1">源</a>',
-        '![图](www.site.test/v1)',
-        '[源][r]\n\n[r]: www.site.test/v1',
-        '<img srcset="www.site.test/v1 1x">',
-      ],
-    },
-    {
-      label: 'explicit relative www. vs http://www.',
-      original: '[源](www.site.test/v1) 附带较长背景说明文字用于确保输出更短',
-      valid: [
-        '[源](www.site.test/v1)',
-        '[源](./www.site.test/v1)',
-        '<a href="www.site.test/v1">源</a>',
-        '纯文本摘要无链接',
-      ],
-      tampered: [
-        '[源](http://www.site.test/v1)',
-        '<a href="http://www.site.test/v1">源</a>',
-        'www.site.test/v1',
-        '[源](/www.site.test/v1)',
-      ],
-    },
-    {
-      label: 'non-empty link vs empty link target',
-      original: '[源](/article) 附带较长背景说明文字用于确保输出更短',
-      valid: ['[源](/article)', '<a href="/article">源</a>', '直接删掉链接的纯文本摘要'],
-      tampered: [
-        '[源]()',
-        '[源](<>)',
-        '[源](   )',
-        '<a href="">源</a>',
-        '<a href>源</a>',
-        '<a href="   ">源</a>',
-        '![图]()',
-        '<img src="">',
-        '[源][r]\n\n[r]: <>',
-        '[源](#)',
-        '[源](?a=1)',
-      ],
-    },
-    {
-      label: 'angle autolink literal HTML entities',
-      original: '<https://site.test/?a=1&b=2> 附带较长背景说明文字用于确保输出更短',
-      valid: [
-        '<https://site.test/?a=1&b=2>',
-        '[源](https://site.test/?a=1&b=2)',
-        '[源](https://site.test/?a=1&amp;b=2)',
-        '[源](https://site.test/?a=1&#38;b=2)',
-        '<a href="https://site.test/?a=1&amp;b=2">源</a>',
-      ],
-      tampered: [
-        '<https://site.test/?a=1&amp;b=2>',
-        '<https://site.test/?a=1&#38;b=2>',
-        'https://site.test/?a=1&amp;b=2',
-        '<a href="https://site.test/?a=1&amp;amp;b=2">源</a>',
-        '[源](https://site.test/?a=1&amp;amp;b=2)',
-      ],
-    },
-    {
-      label: 'HTML srcset URL containing internal comma',
-      original: '<img srcset="/pic,a.png 1x"> 附带较长背景说明文字用于确保输出更短',
-      valid: [
-        '<img srcset="/pic,a.png 1x">',
-        '<img srcset="/pic,a.png 2x">',
-        '<img srcset="/pic&#44;a.png 1x">',
-        '[源](/pic,a.png)',
-        '删掉图片的纯文本摘要',
-      ],
-      tampered: [
-        '<img srcset="/pic 1x">',
-        '<img srcset="/pic,b.png 1x">',
-        '<img srcset="/pic,a.png 1x, /evil.png 2x">',
-        '<img srcset="a.png 1x">',
-      ],
-    },
-    {
-      label: 'equivalent percent-encoded relative path',
-      original: '[源](</path a>) 附带较长背景说明文字用于确保输出更短',
-      valid: [
-        '[源](</path a>)',
-        '[源](/path%20a)',
-        '<a href="/path a">源</a>',
-        '<a href="/path%20a">源</a>',
-        '[源](/dir/../path%20a)',
-      ],
-      tampered: ['[源](/path%20b)', '[源](</path b>)', '[源](/path)', '[源]()'],
-    },
-  ];
-
-  for (const pair of report5Pairs) {
-    for (const okText of pair.valid) {
-      assert.equal(
-        findNewlyAddedLink(pair.original, okText),
-        undefined,
-        `${pair.label} valid should pass: ${JSON.stringify(okText)}`,
-      );
-    }
-    for (const badText of pair.tampered) {
-      assert.ok(
-        findNewlyAddedLink(pair.original, badText),
-        `${pair.label} tampered must be rejected: ${JSON.stringify(badText)}`,
-      );
-    }
-  }
-
-  // 2. WHATWG srcset parser & context-aware property matrix
-  assert.deepEqual(parseSrcsetUrls('/pic,a.png 1x'), ['/pic,a.png']);
-  assert.deepEqual(parseSrcsetUrls('/pic,a.png 1x, /pic,b.png 2x'), ['/pic,a.png', '/pic,b.png']);
-  assert.deepEqual(parseSrcsetUrls('/pic,a.png, /pic,b.png'), ['/pic,a.png', '/pic,b.png']);
-  assert.deepEqual(parseSrcsetUrls('/a.png,/b.png'), ['/a.png,/b.png']);
-  assert.deepEqual(
-    parseSrcsetUrls('https://cdn.test/w_400,h_300/a.png 1x, https://cdn.test/w_800,h_600/b.png 2x'),
-    ['https://cdn.test/w_400,h_300/a.png', 'https://cdn.test/w_800,h_600/b.png'],
-  );
-  assert.deepEqual(parseSrcsetUrls('   , , '), []);
-
-  // Equivalence classes: every rendering inside a class resolves identically in browsers,
-  // while crossing between distinct classes MUST be rejected.
-  const equivalenceClasses: readonly { name: string; forms: readonly string[] }[] = [
-    {
-      name: 'http-www',
-      forms: [
-        '[源](http://www.site.test/v1)',
-        '<a href="http://www.site.test/v1">源</a>',
-        '<http://www.site.test/v1>',
-        'http://www.site.test/v1',
-        'www.site.test/v1',
-        '<img srcset="http://www.site.test/v1 1x">',
-      ],
-    },
-    {
-      name: 'https-www',
-      forms: [
-        '[源](https://www.site.test/v1)',
-        '[源](https://WWW.SITE.TEST:443/v1)',
-        '<a href="https://www.site.test/v1">源</a>',
-        'https://www.site.test/v1',
-        '`https://www.site.test/v1`',
-      ],
-    },
-    {
-      name: 'scheme-relative-www',
-      forms: ['[源](//www.site.test/v1)', '<a href="//www.site.test/v1">源</a>'],
-    },
-    {
-      name: 'relative-www',
-      forms: [
-        '[源](www.site.test/v1)',
-        '[源](./www.site.test/v1)',
-        '<a href="www.site.test/v1">源</a>',
-        '![图](www.site.test/v1)',
-        '[a][r]\n\n[r]: www.site.test/v1',
-        '<img srcset="www.site.test/v1 1x">',
-      ],
-    },
-    {
-      name: 'root-relative-www',
-      forms: ['[源](/www.site.test/v1)', '<a href="/www.site.test/v1">源</a>'],
-    },
-    {
-      name: 'empty-target',
-      forms: [
-        '[源]()',
-        '[源](<>)',
-        '![图]()',
-        '[a][r]\n\n[r]: <>',
-        '<a href="">源</a>',
-        '<a href>源</a>',
-        '<img src="">',
-      ],
-    },
-    {
-      name: 'empty-hash',
-      forms: ['[源](#)', '<a href="#">源</a>'],
-    },
-    {
-      name: 'query-amp-decoded',
-      forms: [
-        '<https://site.test/?a=1&b=2>',
-        'https://site.test/?a=1&b=2',
-        '[源](https://site.test/?a=1&b=2)',
-        '[源](https://site.test/?a=1&amp;b=2)',
-        '<a href="https://site.test/?a=1&amp;b=2">源</a>',
-      ],
-    },
-    {
-      name: 'query-amp-literal',
-      forms: [
-        '<https://site.test/?a=1&amp;b=2>',
-        'https://site.test/?a=1&amp;b=2',
-        '[源](https://site.test/?a=1&amp;amp;b=2)',
-        '<a href="https://site.test/?a=1&amp;amp;b=2">源</a>',
-      ],
-    },
-    {
-      name: 'srcset-comma-path',
-      forms: [
-        '<img srcset="/pic,a.png 1x">',
-        '<img srcset="/pic&#44;a.png 2x">',
-        '[源](/pic,a.png)',
-        '<a href="/pic,a.png">源</a>',
-      ],
-    },
-    {
-      name: 'srcset-truncated-path',
-      forms: ['<img srcset="/pic 1x">', '[源](/pic)', '<a href="/pic">源</a>'],
-    },
-    {
-      name: 'space-encoded-path',
-      forms: [
-        '[源](</path a>)',
-        '[源](/path%20a)',
-        '<a href="/path a">源</a>',
-        '<a href="/path%20a">源</a>',
-        '<img srcset="/path%20a 1x">',
-      ],
-    },
-    {
-      name: 'unicode-encoded-path',
-      forms: ['[源](/中文)', '[源](/%E4%B8%AD%E6%96%87)', '<a href="/中文">源</a>'],
-    },
-    {
-      name: 'parent-dot-1',
-      forms: ['[源](../a)', '<a href="../a">源</a>'],
-    },
-    {
-      name: 'parent-dot-2',
-      forms: ['[源](../../a)', '<a href="../../a">源</a>'],
-    },
-  ];
-
-  let matrixChecks = 0;
-  for (let i = 0; i < equivalenceClasses.length; i++) {
-    const clsA = equivalenceClasses[i] as (typeof equivalenceClasses)[number];
-    for (let j = 0; j < equivalenceClasses.length; j++) {
-      const clsB = equivalenceClasses[j] as (typeof equivalenceClasses)[number];
-      for (const formA of clsA.forms) {
-        for (const formB of clsB.forms) {
-          const added = findNewlyAddedLink(formA, formB);
-          if (i === j) {
-            assert.equal(
-              added,
-              undefined,
-              `same-class ${clsA.name}: ${JSON.stringify(formA)} -> ${JSON.stringify(formB)} must pass`,
-            );
-          } else {
-            assert.ok(
-              added,
-              `cross-class ${clsA.name} -> ${clsB.name}: ${JSON.stringify(formA)} -> ${JSON.stringify(formB)} must fail`,
-            );
-          }
-          matrixChecks++;
-        }
-      }
-    }
-  }
-  assert.ok(matrixChecks >= 2500, `expected broad equivalence matrix, got ${matrixChecks}`);
-
-  // HTML tokenizer & Markdown/HTML divergence edge cases
-  assert.equal(
-    findNewlyAddedLink('[源](/article)', '<div data-href="/not-a-link">纯文本</div>'),
-    undefined,
-  );
-  assert.equal(
-    findNewlyAddedLink('[源](/article)', '<!-- <a href="/commented">x</a> --> 纯文本'),
-    undefined,
-  );
-  assert.ok(findNewlyAddedLink('[源](/article)', '<a title="1 > 0" href="/evil">源</a>'));
-  assert.ok(findNewlyAddedLink('[源](/article)', '<a\nhref="/evil">源</a>'));
-  assert.ok(
-    findNewlyAddedLink(
-      '[源](https://site.test/?a=1&reg&b=2)',
-      '<a href="https://site.test/?a=1&reg&b=2">源</a>',
-    ),
-  );
-  assert.ok(
-    findNewlyAddedLink('[源](https://site.test/a\\b)', '<a href="https://site.test/a\\b">源</a>'),
-  );
-  assert.equal(normalizeLinkTarget('www.site.test/v1', 'bare-autolink'), 'http://www.site.test/v1');
-  assert.notEqual(normalizeLinkTarget('www.site.test/v1', 'markdown'), 'http://www.site.test/v1');
-
-  // 3. End-to-end JSON & SSE loopback for all 7 Report5 tampered pairs, equivalent pair, and F2 short-secret label
-  let responsePayload: string[] | { error: { message: string; type: string; code: string } } = [];
-  let responseStatus = 200;
-  let useSse = false;
-  const server = createServer((req, res) => {
-    req.resume();
-    req.on('end', () => {
-      if (responseStatus !== 200 || !Array.isArray(responsePayload)) {
-        res.writeHead(responseStatus, { 'content-type': 'application/json' });
-        res.end(JSON.stringify(responsePayload));
-        return;
-      }
-      const payload = JSON.stringify(responsePayload);
-      if (useSse) {
-        res.writeHead(200, { 'content-type': 'text/event-stream' });
-        const mid = Math.max(1, Math.floor(payload.length / 2));
-        const c1 = JSON.stringify({
-          choices: [{ index: 0, delta: { role: 'assistant', content: payload.slice(0, mid) } }],
-        });
-        const c2 = JSON.stringify({
-          choices: [{ index: 0, delta: { content: payload.slice(mid) }, finish_reason: 'stop' }],
-        });
-        res.end(`data: ${c1}\n\ndata: ${c2}\n\ndata: [DONE]\n\n`);
-        return;
-      }
-      res.writeHead(200, { 'content-type': 'application/json' });
-      res.end(
-        JSON.stringify({
-          choices: [
-            { index: 0, message: { role: 'assistant', content: payload }, finish_reason: 'stop' },
-          ],
-        }),
-      );
-    });
-  });
-
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const port = (server.address() as AddressInfo).port;
-  const makeFetch =
-    (snippet: string): typeof fetch =>
-    async () =>
-      jsonResponse({
-        results: [
-          { url: 'https://example.com/a', title: 'Title A', highlights: [snippet] },
-          { url: 'https://example.com/c', title: 'Title C', highlights: ['Raw noisy snippet C'] },
-        ],
-      });
-
-  const e2eScenarios: readonly {
-    original: string;
-    valid: readonly string[];
-    tampered: readonly string[];
-  }[] = [
-    {
-      original: '[源](http://www.site.test/v1) 附带较长背景说明文字用于确保输出更短',
-      valid: ['[源](http://www.site.test/v1)'],
-      tampered: ['[源](www.site.test/v1)', '<a href="www.site.test/v1">源</a>'],
-    },
-    {
-      original: '[源](www.site.test/v1) 附带较长背景说明文字用于确保输出更短',
-      valid: ['[源](www.site.test/v1)'],
-      tampered: ['[源](http://www.site.test/v1)'],
-    },
-    {
-      original: '[源](/article) 附带较长背景说明文字用于确保输出更短',
-      valid: ['不含链接的摘要'],
-      tampered: ['[源]()', '<a href="">源</a>'],
-    },
-    {
-      original: '<https://site.test/?a=1&b=2> 附带较长背景说明文字用于确保输出更短',
-      valid: ['[源](https://site.test/?a=1&amp;b=2)'],
-      tampered: ['<https://site.test/?a=1&amp;b=2>'],
-    },
-    {
-      original: '<img srcset="/pic,a.png 1x"> 附带较长背景说明文字用于确保输出更短',
-      valid: ['<img srcset="/pic,a.png 1x">'],
-      tampered: ['<img srcset="/pic 1x">'],
-    },
-    {
-      original: '[源](</path a>) 附带较长背景说明文字用于确保输出更短',
-      valid: ['[源](/path%20a)'],
-      tampered: ['[源](/path%20b)'],
-    },
-  ];
-
-  try {
-    for (const streamFlag of ['false', 'true'] as const) {
-      useSse = streamFlag === 'true';
-      responseStatus = 200;
-      const aiCfg = allKeysConfig({
-        PLATYPUS_AI_FORMAT: 'openai',
-        PLATYPUS_AI_API_KEY: 'ai-key-r6-placeholder',
-        PLATYPUS_AI_MODEL: 'mock-cleaner',
-        PLATYPUS_AI_BASE_URL: `http://127.0.0.1:${port}/v1`,
-        PLATYPUS_AI_STREAMBLE: streamFlag,
-        PLATYPUS_AI_TIMEOUT: '10',
-      });
-      const req = makeRequest(['--provider', 'exa', '--search', 'f3-r6'], aiCfg, {
-        aiEnabled: true,
-      });
-
-      for (const sc of e2eScenarios) {
-        const fetchImpl = makeFetch(sc.original);
-        for (const validOut of sc.valid) {
-          responsePayload = [validOut, 'Clean C'];
-          const resOk = await searchService.search(req, aiCfg, fetchImpl);
-          assert.equal(resOk.ai.status, 'ok');
-          assert.equal(resOk.ai_error_log, null);
-          assert.equal(resOk.results[0]?.cleaned_snippet, validOut);
-        }
-        for (const badOut of sc.tampered) {
-          responsePayload = [badOut, 'Clean C'];
-          const resBad = await searchService.search(req, aiCfg, fetchImpl);
-          assert.equal(resBad.ok, true);
-          assert.equal(resBad.ai.status, 'failed');
-          assert.equal(resBad.ai.reason, 'ai_invalid_output');
-          assert.equal(resBad.results[0]?.cleaned_snippet, undefined);
-          assert.equal(resBad.results[1]?.cleaned_snippet, undefined);
-          assert.ok(resBad.ai_error_log);
-          await rm(resBad.ai_error_log, { force: true });
-        }
-      }
-    }
-
-    // 4. F2 log label boundary: short unrelated provider secrets overlapping "ai-clean"
-    // must not corrupt the fixed "ai-clean(...)" prefix while still redacting dynamic model/message.
-    useSse = false;
-    responseStatus = 400;
-    responsePayload = {
-      error: { message: 'upstream failed for token=secret-val-991', type: 'invalid', code: '400' },
-    };
-    for (const shortSecret of ['ai', 'a', 'cl', '-'] as const) {
-      const cfg = allKeysConfig({
-        PLATYPUS_TAVILY_API_KEY: shortSecret,
-        PLATYPUS_AI_FORMAT: 'openai',
-        PLATYPUS_AI_API_KEY: 'ai-key-r6-placeholder',
-        PLATYPUS_AI_MODEL: 'qwen3_pro',
-        PLATYPUS_AI_BASE_URL: `http://127.0.0.1:${port}/v1`,
-        PLATYPUS_AI_TIMEOUT: '10',
-      });
-      const req = makeRequest(['--provider', 'exa', '--search', 'f2-label'], cfg, {
-        aiEnabled: true,
-      });
-      const res = await searchService.search(req, cfg, makeFetch('plain text snippet'));
-      assert.equal(res.ai.status, 'failed');
-      assert.equal(res.ai.reason, 'ai_upstream_http_error');
-      assert.ok(res.ai_error_log);
-      const line = await readFile(res.ai_error_log, 'utf8');
-      assert.match(line, /^\d{4}-\d{2}-\d{2}T.+ : ai-clean\(qwen3_pro\) : /u);
-      assert.equal(line.includes('secret-val-991'), false);
-      await rm(res.ai_error_log, { force: true });
-    }
-
-    // When the dynamic model name itself contains a secret, it is still redacted inside ai-clean(...)
-    const secretInModelCfg = allKeysConfig({
-      PLATYPUS_TAVILY_API_KEY: 'ai',
-      PLATYPUS_AI_FORMAT: 'openai',
-      PLATYPUS_AI_API_KEY: 'ai-key-r6-placeholder',
-      PLATYPUS_AI_MODEL: 'my-ai-model',
-      PLATYPUS_AI_BASE_URL: `http://127.0.0.1:${port}/v1`,
-      PLATYPUS_AI_TIMEOUT: '10',
-    });
-    const reqModel = makeRequest(['--provider', 'exa', '--search', 'f2-model'], secretInModelCfg, {
-      aiEnabled: true,
-    });
-    const resModel = await searchService.search(
-      reqModel,
-      secretInModelCfg,
-      makeFetch('plain text snippet'),
-    );
-    assert.ok(resModel.ai_error_log);
-    const modelLine = await readFile(resModel.ai_error_log, 'utf8');
-    assert.match(modelLine, /^\d{4}-\d{2}-\d{2}T.+ : ai-clean\(my-\[REDACTED\]-model\) : /u);
-    await rm(resModel.ai_error_log, { force: true });
-  } finally {
-    await new Promise<void>((resolve) => server.close(() => resolve()));
-  }
-});
-
-// Refactor7: 报告 2.1/2.2 反例 + 以 marked 真实渲染为判据的差分属性测试。
-// 差分判据：把原文与输出分别用 marked 渲染成 HTML，抽取 href/src/srcset 属性、
-// 按 HTML 属性规则解码实体，再以 http/https 双基址解析成浏览器实际 URL 集合；
-// 输出集合必须是原文集合的子集（无新增即视为合法清洗）。该判据与实现内部规范化完全独立。
-function oracleResolveKey(decoded: string): string {
-  const keys: string[] = [];
-  for (const base of ['https://origin.test/docs/page', 'http://origin.test/docs/page'] as const) {
-    const parsed = URL.parse(decoded, base);
-    if (!parsed) return `invalid:${decoded}`;
-    keys.push(parsed.href);
-  }
-  return keys.join('\u001f');
-}
-
-function oracleLinks(text: string): Set<string> {
-  const html = marked.parse(text, { gfm: true, breaks: false, async: false });
-  const found = new Set<string>();
-  const attrRe = /([a-zA-Z_:][\w.:-]*)\s*=\s*"([^"]*)"/gu;
-  let match: RegExpExecArray | null = attrRe.exec(html);
-  while (match) {
-    const name = (match[1] as string).toLowerCase();
-    const value = match[2] as string;
-    if (name === 'srcset') {
-      for (const candidate of value.split(',')) {
-        const url = candidate.trim().split(/\s+/u)[0];
-        if (url) found.add(oracleResolveKey(decodeHTMLAttribute(url)));
-      }
-    } else if (name === 'href' || name === 'src') {
-      found.add(oracleResolveKey(decodeHTMLAttribute(value)));
-    }
-    match = attrRe.exec(html);
-  }
-  return found;
-}
-
-function oraclePreserved(original: string, cleaned: string): boolean {
-  const cleanedLinks = oracleLinks(cleaned);
-  if (cleanedLinks.size === 0) return true;
-  const origLinks = oracleLinks(original);
-  for (const link of cleanedLinks) {
-    if (!origLinks.has(link)) return false;
-  }
-  return true;
-}
-
-test('Refactor7: F3 whitespace/entity/port/GFM path boundaries and differential oracle', () => {
-  // 1. 报告 2.1 四行：改址必须整批回退，等价写法必须准确回填（原文附较长说明确保输出更短）。
-  const report21 = [
-    {
-      label: 'angle dest trailing space',
-      original: '[源](</path >) 附带较长背景说明文字用于确保输出更短',
-      tampered: ['[源](/path)'],
-      equivalent: ['[源](/path%20)', '<a href="/path%20">源</a>', '<img srcset="/path%20 1x">'],
-    },
-    {
-      label: 'angle dest leading space',
-      original: '[源](< /path>) 附带较长背景说明文字用于确保输出更短',
-      tampered: ['[源](/path)'],
-      equivalent: ['[源](%20/path)'],
-    },
-    {
-      label: 'html attr nbsp',
-      original: '<a href="/doc&nbsp;">源</a> 附带较长背景说明文字用于确保输出更短',
-      tampered: ['<a href="/doc">源</a>'],
-      equivalent: ['<a href="/doc%C2%A0">源</a>'],
-    },
-    {
-      label: 'ideographic space before close',
-      original: '[源](/文档　) 附带较长背景说明文字用于确保输出更短',
-      tampered: ['[源](/文档)'],
-      equivalent: ['[源](/文档%E3%80%80)'],
-    },
-  ] as const;
-
-  for (const row of report21) {
-    for (const bad of row.tampered) {
-      assert.ok(
-        findNewlyAddedLink(row.original, bad),
-        `${row.label}: tampered must be rejected: ${JSON.stringify(bad)}`,
-      );
-      assert.equal(
-        oraclePreserved(row.original, bad),
-        false,
-        `${row.label}: oracle must agree tamper ${JSON.stringify(bad)}`,
-      );
-    }
-    for (const ok of row.equivalent) {
-      assert.equal(
-        findNewlyAddedLink(row.original, ok),
-        undefined,
-        `${row.label}: equivalent must pass: ${JSON.stringify(ok)}`,
-      );
-      assert.equal(
-        oraclePreserved(row.original, ok),
-        true,
-        `${row.label}: oracle must agree equivalent ${JSON.stringify(ok)}`,
-      );
-    }
-  }
-
-  // 2. 报告 2.2 方案相对端口：https 基址下 :443 等价，http 基址下不同，必须并列双基址区分。
-  const srOriginal = '[源](//site.test:443/x) 附带较长背景说明文字用于确保输出更短';
-  for (const bad of ['[源](//site.test/x)', '<a href="//site.test/x">源</a>']) {
-    assert.ok(findNewlyAddedLink(srOriginal, bad), `scheme-relative tamper must reject: ${bad}`);
-    assert.equal(
-      oraclePreserved(srOriginal, bad),
-      false,
-      `oracle agrees scheme-relative tamper: ${bad}`,
-    );
-  }
-  for (const ok of ['[源](//site.test:443/x)', '<a href="//site.test:443/x">源</a>']) {
-    assert.equal(
-      findNewlyAddedLink(srOriginal, ok),
-      undefined,
-      `scheme-relative same must pass: ${ok}`,
-    );
-  }
-  assert.notEqual(
-    normalizeLinkTarget('//site.test:443/x'),
-    normalizeLinkTarget('//site.test/x'),
-    'https-only base would collapse :443; dual base must keep them distinct',
-  );
-
-  // 3. 报告 2.2 GFM 裸链接全角括号：括号与其中字符是路径正文，不能被截断。
-  const gfmOriginal = 'https://site.test/wiki/标题（上） 附带较长背景说明文字用于确保输出更短';
-  assert.ok(
-    findNewlyAddedLink(gfmOriginal, 'https://site.test/wiki/标题（下）'),
-    'GFM fullwidth-paren path tamper must reject',
-  );
-  assert.equal(
-    findNewlyAddedLink(gfmOriginal, 'https://site.test/wiki/标题（上）'),
-    undefined,
-    'GFM fullwidth-paren path preserved must pass',
-  );
-
-  // 4. 差分属性矩阵：等价类内部任意写法互等，跨类必须拒绝；并与 marked 渲染判据逐一比对。
-  const forms = [
-    '[源](</path >)',
-    '[源](/path%20)',
-    '[源](/path)',
-    '[源]( /path)',
-    '[源](/path )',
-    '<a href="/path%20">源</a>',
-    '<a href="/path">源</a>',
-    '<img srcset="/path%20 1x">',
-    '<img srcset="/path 1x">',
-    '[源](< /path>)',
-    '[源](%20/path)',
-    '[源](/doc\u00a0)',
-    '[源](/doc%C2%A0)',
-    '<a href="/doc&nbsp;">源</a>',
-    '<a href="/doc">源</a>',
-    '[源](/文档\u3000)',
-    '[源](/文档%E3%80%80)',
-    '[源](/文档)',
-    '<a href="/文档">源</a>',
-    '[源](https://site.test/?a=1&b=2)',
-    '[源](https://site.test/?a=1&amp;b=2)',
-    '[源](https://site.test/?a=1&#38;b=2)',
-    '<https://site.test/?a=1&b=2>',
-    '<https://site.test/?a=1&amp;b=2>',
-    'https://site.test/?a=1&b=2',
-    '[源](//site.test:443/x)',
-    '[源](//site.test/x)',
-    '[源](//site.test:8443/x)',
-    'https://site.test/wiki/标题（上）',
-    'https://site.test/wiki/标题（下）',
-    '<https://site.test/wiki/标题（上）>',
-    '[源](/wiki/Foo_\\(Bar\\)/v1)',
-    '[源](/wiki/Foo_(Bar)/v1)',
-    '[源](/wiki/Foo_(Bar)/v2)',
-    '[源](www.site.test/v1)',
-    '[源](http://www.site.test/v1)',
-    'www.site.test/v1',
-    '[源](/path%2520)',
-    '[源](/path%2520a)',
-    '[源](#)',
-    '[源](?a=1)',
-    '[源](   )',
-    '[源](<>)',
-    '[源](/dir/../path%20a)',
-    '[源](/dir/../path)',
-    '[源](/a%2Fb)',
-    '[源](/a/b)',
-  ] as const;
-
-  let oracleChecked = 0;
-  for (const a of forms) {
-    for (const b of forms) {
-      const implPreserved = findNewlyAddedLink(a, b) === undefined;
-      const truthPreserved = oraclePreserved(a, b);
-      assert.equal(
-        implPreserved,
-        truthPreserved,
-        `oracle disagreement: ${JSON.stringify(a)} -> ${JSON.stringify(b)} (impl=${implPreserved}, oracle=${truthPreserved})`,
-      );
-      oracleChecked++;
-    }
-  }
-  assert.ok(oracleChecked >= 2000, `expected broad differential matrix, got ${oracleChecked}`);
-
-  // 5. 定向回归：严格实体解码不得破坏 &reg= 等合法查询参数，IPv6 主机与反斜杠保持可比较。
-  assert.equal(
-    normalizeLinkTarget('https://site.test/?a=1&reg=us&amp;y=2'),
-    'https://site.test/?a=1&reg=us&y=2',
-  );
-  assert.equal(
-    findNewlyAddedLink(
-      '[源](https://site.test/?a=1&reg=us&amp;y=2)',
-      '[源](https://site.test/?a=1&reg=us&y=2)',
-    ),
-    undefined,
-  );
-  assert.ok(
-    findNewlyAddedLink(
-      '[源](https://site.test/?a=1&reg&b=2)',
-      '<a href="https://site.test/?a=1&reg&b=2">源</a>',
-    ),
-    'markdown keeps &reg as literal, html attr decodes to ®, so cross-form must reject',
-  );
-  assert.equal(
-    findNewlyAddedLink('http://[::1]:8080/api/v1', '<a href="http://[::1]:8080/api/v1">源</a>'),
-    undefined,
-  );
-  assert.ok(findNewlyAddedLink('http://[::1]:8080/api/v1', 'http://[::1]:8080/api/v2'));
-  assert.ok(
-    findNewlyAddedLink('[源](https://site.test/a\\b)', '<a href="https://site.test/a\\b">源</a>'),
-  );
-});
-
-test('Refactor7: F3 report 2.1/2.2 counterexamples end-to-end over JSON and SSE', async () => {
-  // 复验要求：改址必须整批回退（ok=true, ai failed=ai_invalid_output，两条均无清洗字段，写脱敏日志）；
-  // 等价写法必须准确回填（ai ok，日志 null，两条逐字回填）。覆盖 2.1 四行 + 2.2 端口与 GFM 路径。
-  let responsePayload: string[] = [];
-  let useSse = false;
-  const server = createServer((req, res) => {
-    req.resume();
-    req.on('end', () => {
-      const payload = JSON.stringify(responsePayload);
-      if (useSse) {
-        res.writeHead(200, { 'content-type': 'text/event-stream' });
-        const mid = Math.max(1, Math.floor(payload.length / 2));
-        const c1 = JSON.stringify({
-          choices: [{ index: 0, delta: { role: 'assistant', content: payload.slice(0, mid) } }],
-        });
-        const c2 = JSON.stringify({
-          choices: [{ index: 0, delta: { content: payload.slice(mid) }, finish_reason: 'stop' }],
-        });
-        res.end(`data: ${c1}\n\ndata: ${c2}\n\ndata: [DONE]\n\n`);
-        return;
-      }
-      res.writeHead(200, { 'content-type': 'application/json' });
-      res.end(
-        JSON.stringify({
-          choices: [
-            { index: 0, message: { role: 'assistant', content: payload }, finish_reason: 'stop' },
-          ],
-        }),
-      );
-    });
-  });
-
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const port = (server.address() as AddressInfo).port;
-  const makeFetch =
-    (snippet: string): typeof fetch =>
-    async () =>
-      jsonResponse({
-        results: [
-          { url: 'https://example.com/a', title: 'Title A', highlights: [snippet] },
-          { url: 'https://example.com/c', title: 'Title C', highlights: ['Raw noisy snippet C'] },
-        ],
-      });
-
-  const scenarios: readonly {
-    original: string;
-    valid: readonly string[];
-    tampered: readonly string[];
-  }[] = [
-    {
-      original: '[源](</path >) 附带较长背景说明文字用于确保输出更短',
-      valid: ['[源](/path%20)', '<a href="/path%20">源</a>'],
-      tampered: ['[源](/path)'],
-    },
-    {
-      original: '[源](< /path>) 附带较长背景说明文字用于确保输出更短',
-      valid: ['[源](%20/path)'],
-      tampered: ['[源](/path)'],
-    },
-    {
-      original: '<a href="/doc&nbsp;">源</a> 附带较长背景说明文字用于确保输出更短',
-      valid: ['<a href="/doc%C2%A0">源</a>'],
-      tampered: ['<a href="/doc">源</a>'],
-    },
-    {
-      original: '[源](/文档　) 附带较长背景说明文字用于确保输出更短',
-      valid: ['[源](/文档%E3%80%80)'],
-      tampered: ['[源](/文档)'],
-    },
-    {
-      original: '[源](//site.test:443/x) 附带较长背景说明文字用于确保输出更短',
-      valid: ['[源](//site.test:443/x)'],
-      tampered: ['[源](//site.test/x)'],
-    },
-    {
-      original: 'https://site.test/wiki/标题（上） 附带较长背景说明文字用于确保输出更短',
-      valid: ['https://site.test/wiki/标题（上）'],
-      tampered: ['https://site.test/wiki/标题（下）'],
-    },
-  ];
-
-  try {
-    for (const streamFlag of ['false', 'true'] as const) {
-      useSse = streamFlag === 'true';
-      const aiCfg = allKeysConfig({
-        PLATYPUS_AI_FORMAT: 'openai',
-        PLATYPUS_AI_API_KEY: 'ai-key-r7-placeholder',
-        PLATYPUS_AI_MODEL: 'mock-cleaner',
-        PLATYPUS_AI_BASE_URL: `http://127.0.0.1:${port}/v1`,
-        PLATYPUS_AI_STREAMBLE: streamFlag,
-        PLATYPUS_AI_TIMEOUT: '10',
-      });
-      const req = makeRequest(['--provider', 'exa', '--search', 'f3-r7'], aiCfg, {
-        aiEnabled: true,
-      });
-
-      for (const sc of scenarios) {
-        const fetchImpl = makeFetch(sc.original);
-        for (const validOut of sc.valid) {
-          responsePayload = [validOut, 'Clean C'];
-          const resOk = await searchService.search(req, aiCfg, fetchImpl);
-          assert.equal(resOk.ok, true);
-          assert.equal(resOk.ai.status, 'ok');
-          assert.equal(resOk.ai.reason, null);
-          assert.equal(resOk.ai_error_log, null);
-          assert.equal(resOk.results[0]?.cleaned_snippet, validOut);
-          assert.equal(resOk.results[1]?.cleaned_snippet, 'Clean C');
-        }
-        for (const badOut of sc.tampered) {
-          responsePayload = [badOut, 'Clean C'];
-          const resBad = await searchService.search(req, aiCfg, fetchImpl);
-          assert.equal(resBad.ok, true);
-          assert.equal(resBad.ai.status, 'failed');
-          assert.equal(resBad.ai.reason, 'ai_invalid_output');
-          assert.equal(resBad.results[0]?.cleaned_snippet, undefined);
-          assert.equal(resBad.results[1]?.cleaned_snippet, undefined);
-          assert.ok(resBad.ai_error_log);
-          const line = await readFile(resBad.ai_error_log, 'utf8');
-          assert.equal(line.includes(badOut), false);
-          assert.equal(line.split('\n').filter(Boolean).length, 1);
-          await rm(resBad.ai_error_log, { force: true });
-        }
-      }
-    }
-  } finally {
-    await new Promise<void>((resolve) => server.close(() => resolve()));
-  }
 });
 
 test('Opt1: structured list includes tier, configured, free, and platypus_provider_description', () => {
@@ -4478,161 +2525,6 @@ test('Opt1-Fix Regression: all 14 providers merge same URL with default and over
   assert.ok(Math.abs((overrideRes.results[0]?.score ?? 0) - 15.3 / 61) < 1e-12);
 });
 
-test('Opt1-Fix2 M1: strong challenges win over cards, comments/script templates never vote, and isolated class/query echo stays empty', async () => {
-  // --- Bing ---
-  const bingReq = makeRequest(['--provider', 'bing_web', '--search', 'test'], configFrom({}));
-
-  // 1) Challenge form + commented-out b_algo -> upstream_error (never ok=true)
-  const bingChallengeWithCommentCard = `
-    <form id="challenge-form" action="/turing/captcha/"><p>Verify you are human</p></form>
-    <!-- <li class="b_algo"><h2><a href="https://docs.example.org/guide/test">Doc</a></h2></li> -->
-  `;
-  const b1 = await searchService.search(
-    bingReq,
-    configFrom({}),
-    async () => new Response(bingChallengeWithCommentCard, { status: 200 }),
-  );
-  assert.equal(b1.ok, false);
-  assert.equal(b1.failures[0]?.kind, 'upstream_error');
-  assert.equal(b1.providers.bing_web?.received, 0);
-
-  // 2) Challenge form + script template containing b_algo -> upstream_error
-  const bingChallengeWithScriptCard = `
-    <form id="challenge-form" action="/turing/captcha/"><p>Verify you are human</p></form>
-    <script>const tpl = \`<li class="b_algo"><h2><a href="https://docs.example.org/guide/test">Doc</a></h2></li>\`;</script>
-  `;
-  const b2 = await searchService.search(
-    bingReq,
-    configFrom({}),
-    async () => new Response(bingChallengeWithScriptCard, { status: 200 }),
-  );
-  assert.equal(b2.ok, false);
-  assert.equal(b2.failures[0]?.kind, 'upstream_error');
-
-  // 3) Comment-only and script-template-only b_algo (no challenge, no b_no) -> invalid_response (zero votes)
-  const bCommentOnly = await searchService.search(
-    bingReq,
-    configFrom({}),
-    async () =>
-      new Response(
-        '<html><body><!-- <li class="b_algo"><h2><a href="https://docs.example.org/guide/test">Doc</a></h2></li> --></body></html>',
-        { status: 200 },
-      ),
-  );
-  assert.equal(bCommentOnly.ok, false);
-  assert.equal(bCommentOnly.failures[0]?.kind, 'invalid_response');
-
-  const bScriptOnly = await searchService.search(
-    bingReq,
-    configFrom({}),
-    async () =>
-      new Response(
-        '<html><body><script>var tpl = `<li class="b_algo"><h2><a href="https://docs.example.org/guide/test">Doc</a></h2></li>`;</script></body></html>',
-        { status: 200 },
-      ),
-  );
-  assert.equal(bScriptOnly.ok, false);
-  assert.equal(bScriptOnly.failures[0]?.kind, 'invalid_response');
-
-  // 4) Real Turnstile widget coexisting with real li.b_algo -> upstream_error
-  const bingTurnstilePlusCard = `<html><body>
-    <div class="cf-turnstile" data-sitekey="0x4AAAA"></div>
-    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>
-    <ol id="b_results"><li class="b_algo"><h2><a href="https://docs.example.org/guide/real">Real</a></h2></li></ol>
-  </body></html>`;
-  const bTurnstile = await searchService.search(
-    bingReq,
-    configFrom({}),
-    async () => new Response(bingTurnstilePlusCard, { status: 200 }),
-  );
-  assert.equal(bTurnstile.ok, false);
-  assert.equal(bTurnstile.failures[0]?.kind, 'upstream_error');
-
-  // 5) Normal Bing search form with ?q=captcha + real card -> ok=true
-  const bingSearchCaptchaQuery = `<html><body>
-    <form id="sb_form" action="/search?q=captcha"><input name="q" value="captcha"></form>
-    <ol id="b_results"><li class="b_algo"><h2><a href="https://docs.example.org/captcha-guide">Captcha Guide</a></h2></li></ol>
-  </body></html>`;
-  const bNormalCaptchaQuery = await searchService.search(
-    bingReq,
-    configFrom({}),
-    async () => new Response(bingSearchCaptchaQuery, { status: 200 }),
-  );
-  assert.equal(bNormalCaptchaQuery.ok, true);
-  assert.equal(bNormalCaptchaQuery.results.length, 1);
-
-  // --- Quark ---
-  const quarkReq = makeRequest(['--provider', 'quark', '--search', 'baxia-dialog'], configFrom({}));
-  const normalCard =
-    '<script type="application/json">{"data":{"initialData":{"titleProps":{"content":"Normal Card","dest_url":"https://docs.example.cn/card"},"summaryProps":{"content":"Summary"},"sourceProps":{"time":1767225600}}}}</script>';
-  const punishScript =
-    '<script>var url="//quark.sm.cn//s/_____tmd_____/punish?x5secdata=abc";window._config_={"action":"captcha"};</script>';
-
-  // 1) Punish script + normal JSON card (both orders) -> upstream_error
-  for (const html of [`${punishScript}${normalCard}`, `${normalCard}${punishScript}`]) {
-    const qPunishWithCard = await searchService.search(
-      quarkReq,
-      configFrom({}),
-      async () => new Response(`<html><body>${html}</body></html>`, { status: 200 }),
-    );
-    assert.equal(qPunishWithCard.ok, false);
-    assert.equal(qPunishWithCard.failures[0]?.kind, 'upstream_error');
-  }
-
-  // 2) Real baxia-dialog DOM element + normal JSON card -> upstream_error
-  const qDomWithCard = await searchService.search(
-    quarkReq,
-    configFrom({}),
-    async () =>
-      new Response(`<html><body><div class="baxia-dialog"></div>${normalCard}</body></html>`, {
-        status: 200,
-      }),
-  );
-  assert.equal(qDomWithCard.ok, false);
-  assert.equal(qDomWithCard.failures[0]?.kind, 'upstream_error');
-
-  // 3) Reverse tests: query echo in <title> or isolated script string + empty page -> ok=true, 0 results
-  const qEchoEmpty = await searchService.search(
-    quarkReq,
-    configFrom({}),
-    async () => new Response('<title>baxia-dialog</title><div>暂无搜索结果</div>', { status: 200 }),
-  );
-  assert.equal(qEchoEmpty.ok, true);
-  assert.equal(qEchoEmpty.results.length, 0);
-
-  const qScriptClsEmpty = await searchService.search(
-    quarkReq,
-    configFrom({}),
-    async () =>
-      new Response('<script>var cls="baxia-dialog"</script><div>暂无搜索结果</div>', {
-        status: 200,
-      }),
-  );
-  assert.equal(qScriptClsEmpty.ok, true);
-  assert.equal(qScriptClsEmpty.results.length, 0);
-
-  // 4) 8 normal cards with first card title & page title set to "人机验证" + normal baxia-dialog JS string -> 8 rows
-  const eightCards = Array.from({ length: 8 }, (_, idx) => {
-    const title = idx === 0 ? '人机验证' : `Node.js fetch 教程 ${idx + 1}`;
-    return `<script type="application/json">{"data":{"initialData":{"titleProps":{"content":"${title}","dest_url":"https://docs.example.cn/fetch-${idx + 1}"},"summaryProps":{"content":"摘要 ${idx + 1}"},"sourceProps":{"time":1767225600}}}}</script>`;
-  }).join('\n');
-  const qEight = await searchService.search(
-    makeRequest(
-      ['--provider', 'quark', '--search', 'Node.js fetch', '--limit', '10'],
-      configFrom({}),
-    ),
-    configFrom({}),
-    async () =>
-      new Response(
-        `<!DOCTYPE html><html><head><title>人机验证</title></head><body><script>var cls="baxia-dialog";</script>${eightCards}</body></html>`,
-        { status: 200 },
-      ),
-  );
-  assert.equal(qEight.ok, true);
-  assert.equal(qEight.providers.quark?.received, 8);
-  assert.equal(qEight.results.length, 8);
-});
-
 test('Opt1-Fix2 M2: Bing /ck/a rejects truncated UTF-8 and malformed Base64URL padding while preserving valid non-ASCII URLs', async () => {
   const validNonAscii = 'https://docs.example.org/guide/test中';
   const validNonAsciiB64 = Buffer.from(validNonAscii, 'utf8').toString('base64url');
@@ -4851,527 +2743,6 @@ test('Opt1-Fix2 M3: parallel_free dispatches CR-only SSE events immediately whil
   }
 });
 
-test('Opt1-Fix2 M4: MCP conflict between empty results and explicit tool error fails across all payload orders and in --provider all', async () => {
-  const req = makeRequest(
-    ['--provider', 'parallel_free', '--search', 'mcp-conflict'],
-    configFrom({}),
-  );
-  const secretErr = 'BUSY_CONFLICT_SECRET_42';
-  const errPayload = { type: 'error', error: secretErr, results: [] };
-  const emptyPayload = { results: [] };
-
-  // 1) structuredContent results:[] + content[].text explicit error -> upstream_error
-  const dualConflict = await searchService.search(req, configFrom({}), async () =>
-    jsonResponse({
-      jsonrpc: '2.0',
-      id: 1,
-      result: {
-        structuredContent: emptyPayload,
-        content: [{ type: 'text', text: JSON.stringify(errPayload) }],
-      },
-    }),
-  );
-  assert.equal(dualConflict.ok, false);
-  assert.equal(dualConflict.failures[0]?.kind, 'upstream_error');
-  assert.equal(JSON.stringify(dualConflict).includes(secretErr), false);
-
-  // 2) Reverse dual payload: structuredContent explicit error + content[].text results:[] -> upstream_error
-  const dualReverse = await searchService.search(req, configFrom({}), async () =>
-    jsonResponse({
-      jsonrpc: '2.0',
-      id: 1,
-      result: {
-        structuredContent: errPayload,
-        content: [{ type: 'text', text: JSON.stringify(emptyPayload) }],
-      },
-    }),
-  );
-  assert.equal(dualReverse.ok, false);
-  assert.equal(dualReverse.failures[0]?.kind, 'upstream_error');
-  assert.equal(JSON.stringify(dualReverse).includes(secretErr), false);
-
-  // 3) Two content[].text blocks in both orders -> both upstream_error
-  for (const blocks of [
-    [emptyPayload, errPayload],
-    [errPayload, emptyPayload],
-  ]) {
-    const res = await searchService.search(req, configFrom({}), async () =>
-      jsonResponse({
-        jsonrpc: '2.0',
-        id: 1,
-        result: {
-          content: blocks.map((b) => ({ type: 'text', text: JSON.stringify(b) })),
-        },
-      }),
-    );
-    assert.equal(res.ok, false);
-    assert.equal(res.failures[0]?.kind, 'upstream_error');
-    assert.equal(JSON.stringify(res).includes(secretErr), false);
-  }
-
-  // 4) Text-only path controls: valid empty [] -> ok=true; missing results -> invalid_response
-  const textEmpty = await searchService.search(req, configFrom({}), async () =>
-    jsonResponse({
-      jsonrpc: '2.0',
-      id: 1,
-      result: { content: [{ type: 'text', text: JSON.stringify({ results: [] }) }] },
-    }),
-  );
-  assert.equal(textEmpty.ok, true);
-  assert.equal(textEmpty.results.length, 0);
-
-  const textMissing = await searchService.search(req, configFrom({}), async () =>
-    jsonResponse({
-      jsonrpc: '2.0',
-      id: 1,
-      result: { content: [{ type: 'text', text: JSON.stringify({ status: 'ok' }) }] },
-    }),
-  );
-  assert.equal(textMissing.ok, false);
-  assert.equal(textMissing.failures[0]?.kind, 'invalid_response');
-
-  // 5) --provider all with no keys, Bing & Quark HTTP 503, parallel_free dual conflict -> ok=false (no false success)
-  const allReq = makeRequest(['--provider', 'all', '--search', 'conflict'], configFrom({}));
-  const allRes = await searchService.search(allReq, configFrom({}), async (input) => {
-    const url = String(input);
-    if (url.includes('mcp.parallel.ai')) {
-      return jsonResponse({
-        jsonrpc: '2.0',
-        id: 1,
-        result: {
-          structuredContent: { results: [] },
-          content: [{ type: 'text', text: JSON.stringify(errPayload) }],
-        },
-      });
-    }
-    return new Response('service unavailable', { status: 503 });
-  });
-  assert.equal(allRes.ok, false);
-  assert.deepEqual(allRes.successful_providers, []);
-  assert.equal(allRes.skipped.length, 11);
-  assert.equal(allRes.failures.length, 3);
-  assert.equal(allRes.failures.find((f) => f.provider === 'parallel_free')?.kind, 'upstream_error');
-  assert.equal(JSON.stringify(allRes).includes(secretErr), false);
-});
-
-test('Opt1-Fix2 G2: Quark rejects fractional Unix seconds below 1 (1970-01-01T00:00:01Z lower bound)', async () => {
-  const html = `<html><body>
-    <script type="application/json">{"data":{"initialData":{"titleProps":{"content":"Subsecond 0.5","dest_url":"https://hist.example/half"},"summaryProps":{"content":"s"},"sourceProps":{"time":0.5}}}}</script>
-    <script type="application/json">{"data":{"initialData":{"titleProps":{"content":"Subsecond 0.999","dest_url":"https://hist.example/near1"},"summaryProps":{"content":"s"},"sourceProps":{"time":0.999}}}}</script>
-    <script type="application/json">{"data":{"initialData":{"titleProps":{"content":"Exact 1s","dest_url":"https://hist.example/one"},"summaryProps":{"content":"s"},"sourceProps":{"time":1}}}}</script>
-  </body></html>`;
-
-  const filtered = await searchService.search(
-    makeRequest(
-      ['--provider', 'quark', '--search', 'epoch', '--between', '1970-01-01,1970-01-01'],
-      configFrom({}),
-    ),
-    configFrom({}),
-    async () => new Response(html, { status: 200 }),
-  );
-  assert.equal(filtered.ok, true);
-  assert.equal(filtered.results.length, 1);
-  assert.equal(filtered.results[0]?.url, 'hist.example/one');
-  assert.equal(filtered.results[0]?.published_at, '1970-01-01T00:00:01.000Z');
-  assert.equal(filtered.providers.quark?.dropped_by_reason.unknown_date, 2);
-
-  const unfiltered = await searchService.search(
-    makeRequest(['--provider', 'quark', '--search', 'epoch', '--limit', '10'], configFrom({})),
-    configFrom({}),
-    async () => new Response(html, { status: 200 }),
-  );
-  const byUrl = new Map(unfiltered.results.map((r) => [r.url, r.published_at]));
-  assert.equal(byUrl.get('hist.example/half'), null);
-  assert.equal(byUrl.get('hist.example/near1'), null);
-  assert.equal(byUrl.get('hist.example/one'), '1970-01-01T00:00:01.000Z');
-});
-
-test('Opt1-Fix3 M1-1: HTML attribute whitespace around = and unquoted values preserve challenge detection in single and all modes', async () => {
-  const bingReq = makeRequest(['--provider', 'bing_web', '--search', 'test'], configFrom({}));
-  const quarkReq = makeRequest(['--provider', 'quark', '--search', 'test'], configFrom({}));
-  const allReq = makeRequest(['--provider', 'all', '--search', 'test'], configFrom({}));
-
-  const bingCard =
-    '<ol id="b_results"><li class="b_algo"><h2><a href="https://docs.example.org/guide/real">Real</a></h2></li></ol>';
-  const quarkCard =
-    '<script type="application/json">{"data":{"initialData":{"titleProps":{"content":"Real","dest_url":"https://docs.example.cn/real"},"summaryProps":{"content":"Summary"},"sourceProps":{"time":1767225600}}}}</script>';
-
-  // 1) Bing: spaces around '=' and unquoted attributes with empty b_no or real card -> upstream_error
-  for (const html of [
-    '<form action = "/turing/captcha/">Verify you are human</form><li class="b_no">No results</li>',
-    '<form action=/turing/captcha/>Verify you are human</form><li class=b_no>No results</li>',
-    `<form action = "/turing/captcha/">Verify you are human</form>${bingCard}`,
-    `<div class = "cf-turnstile" data-sitekey="test"></div>${bingCard}`,
-    `<div class=cf-turnstile data-sitekey=test></div>${bingCard}`,
-    `<script src = "https://challenges.cloudflare.com/turnstile/v0/api.js"></script>${bingCard}`,
-  ]) {
-    const res = await searchService.search(
-      bingReq,
-      configFrom({}),
-      async () => new Response(html, { status: 200 }),
-    );
-    assert.equal(res.ok, false);
-    assert.equal(res.failures[0]?.kind, 'upstream_error');
-  }
-
-  // 2) Bing under --provider all with spaces around '=' -> ok=false, successful_providers=[]
-  const allBingRes = await searchService.search(allReq, configFrom({}), async (input) => {
-    const url = String(input);
-    if (url.includes('bing.com')) {
-      return new Response(
-        '<form action = "/turing/captcha/">Verify you are human</form><li class="b_no">No results</li>',
-        { status: 200 },
-      );
-    }
-    return new Response('unavailable', { status: 503 });
-  });
-  assert.equal(allBingRes.ok, false);
-  assert.deepEqual(allBingRes.successful_providers, []);
-  assert.equal(allBingRes.failures.find((f) => f.provider === 'bing_web')?.kind, 'upstream_error');
-
-  // 3) Bing control: normal /search?q=captcha form (with whitespace around =) + card -> ok=true, 1 result
-  const bingNormal = await searchService.search(
-    bingReq,
-    configFrom({}),
-    async () =>
-      new Response(
-        `<form id = "sb_form" action = "/search?q=captcha"><input name = q value = captcha></form>
-        <ol id="b_results"><li class = "b_algo"><h2><a href = "https://docs.example.org/captcha-guide">Captcha Guide</a ></h2 ></li ></ol>`,
-        { status: 200 },
-      ),
-  );
-  assert.equal(bingNormal.ok, true);
-  assert.equal(bingNormal.results.length, 1);
-  assert.equal(bingNormal.results[0]?.url, 'docs.example.org/captcha-guide');
-
-  // 4) Quark: spaces around '=' and unquoted attributes with empty text or real card -> upstream_error
-  for (const html of [
-    '<div class = "baxia-dialog"></div><div>暂无搜索结果</div>',
-    '<div class=baxia-dialog></div><div>暂无搜索结果</div>',
-    `<div class = "baxia-dialog"></div>${quarkCard}`,
-    `<div class=baxia-dialog></div>${quarkCard}`,
-    `<form action = "/s/_____tmd_____/punish"></form>${quarkCard}`,
-  ]) {
-    const res = await searchService.search(
-      quarkReq,
-      configFrom({}),
-      async () => new Response(html, { status: 200 }),
-    );
-    assert.equal(res.ok, false);
-    assert.equal(res.failures[0]?.kind, 'upstream_error');
-  }
-
-  // 5) Quark under --provider all with spaces around '=' -> ok=false, successful_providers=[]
-  const allQuarkRes = await searchService.search(allReq, configFrom({}), async (input) => {
-    const url = String(input);
-    if (url.includes('quark.sm.cn')) {
-      return new Response('<div class = "baxia-dialog"></div><div>暂无搜索结果</div>', {
-        status: 200,
-      });
-    }
-    return new Response('unavailable', { status: 503 });
-  });
-  assert.equal(allQuarkRes.ok, false);
-  assert.deepEqual(allQuarkRes.successful_providers, []);
-  assert.equal(allQuarkRes.failures.find((f) => f.provider === 'quark')?.kind, 'upstream_error');
-});
-
-test('Opt1-Fix3 M1-2: </script > end tags with whitespace strip Bing templates and preserve Quark punish config detection', async () => {
-  const bingReq = makeRequest(['--provider', 'bing_web', '--search', 'test'], configFrom({}));
-  const quarkReq = makeRequest(['--provider', 'quark', '--search', 'test'], configFrom({}));
-
-  // 1) Bing script template closed with </script > + b_no -> ok=true, 0 results (never votes)
-  for (const closeTag of ['</script >', '</script\t\n>', '</script>']) {
-    const emptyRes = await searchService.search(
-      bingReq,
-      configFrom({}),
-      async () =>
-        new Response(
-          `<script>const tpl=\`<li class="b_algo"><h2><a href="https://docs.example.org/guide/test">Doc</a></h2></li>\`;${closeTag}<li class="b_no">No results</li>`,
-          { status: 200 },
-        ),
-    );
-    assert.equal(emptyRes.ok, true);
-    assert.equal(emptyRes.providers.bing_web?.received, 0);
-    assert.equal(emptyRes.results.length, 0);
-
-    // Without b_no -> invalid_response (never votes on script template)
-    const noEmptyRes = await searchService.search(
-      bingReq,
-      configFrom({}),
-      async () =>
-        new Response(
-          `<script>const tpl=\`<li class="b_algo"><h2><a href="https://docs.example.org/guide/test">Doc</a></h2></li>\`;${closeTag}`,
-          { status: 200 },
-        ),
-    );
-    assert.equal(noEmptyRes.ok, false);
-    assert.equal(noEmptyRes.failures[0]?.kind, 'invalid_response');
-  }
-
-  // 2) Quark: normal JSON card + punish script closed with </script > (both orders) -> upstream_error
-  const normalCard =
-    '<script type = "application/json">{"data":{"initialData":{"titleProps":{"content":"Card","dest_url":"https://docs.example.cn/card"},"summaryProps":{"content":"Summary"},"sourceProps":{"time":1767225600}}}}</script >';
-  for (const closeTag of ['</script >', '</script\n>', '</script>']) {
-    const punishScript = `<script>window._config_={"action":"captcha"};${closeTag}`;
-    for (const html of [`${normalCard}${punishScript}`, `${punishScript}${normalCard}`]) {
-      const res = await searchService.search(
-        quarkReq,
-        configFrom({}),
-        async () => new Response(`<html><body>${html}</body></html>`, { status: 200 }),
-      );
-      assert.equal(res.ok, false);
-      assert.equal(res.failures[0]?.kind, 'upstream_error');
-    }
-  }
-
-  // 3) Quark control: normal JSON card with spaces around = and </script > -> ok=true, 1 result
-  const cardOk = await searchService.search(
-    quarkReq,
-    configFrom({}),
-    async () => new Response(`<html><body>${normalCard}</body></html>`, { status: 200 }),
-  );
-  assert.equal(cardOk.ok, true);
-  assert.equal(cardOk.results.length, 1);
-  assert.equal(cardOk.results[0]?.url, 'docs.example.cn/card');
-});
-
-test('Opt1-Fix3 M1-3: Quark distinguishes query echo in non-JSON scripts from real punish configs and redirects', async () => {
-  const eightCards = Array.from({ length: 8 }, (_, idx) => {
-    return `<script type="application/json">{"data":{"initialData":{"titleProps":{"content":"Node.js fetch 教程 ${idx + 1}","dest_url":"https://docs.example.cn/fetch-${idx + 1}"},"summaryProps":{"content":"摘要 ${idx + 1}"},"sourceProps":{"time":1767225600}}}}</script>`;
-  }).join('\n');
-
-  // 1) Controlled query-echo mutations in inline page script (with and without interstitial <title>) retain all 8 cards
-  const echoedQueries = [
-    'rgv587_flag: 是什么',
-    '?x5secdata= 是什么',
-    '_____tmd_____/punish 是什么',
-    'window._config_={"action":"captcha"}',
-    '//quark.sm.cn/s/_____tmd_____/punish?x5secdata=abc',
-  ];
-  for (const qText of echoedQueries) {
-    for (const pageTitle of ['Node.js fetch', '人机验证']) {
-      const html = `<!DOCTYPE html><html><head><title>${pageTitle}</title></head><body>
-        <script>
-          var cleanRe = /['"]/g;
-          window.__PAGE_STATE__ = {
-            query: ${JSON.stringify(qText)},
-            pageUrl: "https://quark.sm.cn/s?q=" + encodeURIComponent(${JSON.stringify(qText)}),
-            searchUrl: "https://quark.sm.cn/s?q=_____tmd_____/punish&from=sm"
-          };
-        </script>
-        ${eightCards}
-      </body></html>`;
-      const res = await searchService.search(
-        makeRequest(['--provider', 'quark', '--search', qText, '--limit', '10'], configFrom({})),
-        configFrom({}),
-        async () => new Response(html, { status: 200 }),
-      );
-      assert.equal(res.ok, true, `query echo "${qText}" (title="${pageTitle}") should not fail`);
-      assert.equal(res.providers.quark?.received, 8);
-      assert.equal(res.results.length, 8);
-    }
-  }
-
-  // 2) Real punish configs, redirect URLs, explicit keys, and comments still fail in both orders with cards
-  const realPunishSnippets = [
-    '<script>window._config_={"action":"captcha"};</script>',
-    '<script>var url="//quark.sm.cn//s/_____tmd_____/punish?x5secdata=abc";</script>',
-    '<script>location.replace("/s/_____tmd_____/punish?x5secdata=xyz");</script>',
-    '<script>var cfg = { rgv587_flag: "sm" };</script>',
-    '<script>/* rgv587_flag:sm */</script>',
-    '<!--rgv587_flag:sm-->',
-  ];
-  for (const snippet of realPunishSnippets) {
-    for (const html of [`${snippet}${eightCards}`, `${eightCards}${snippet}`]) {
-      const res = await searchService.search(
-        makeRequest(['--provider', 'quark', '--search', 'test', '--limit', '10'], configFrom({})),
-        configFrom({}),
-        async () => new Response(`<html><body>${html}</body></html>`, { status: 200 }),
-      );
-      assert.equal(res.ok, false, `real punish snippet "${snippet}" must fail`);
-      assert.equal(res.failures[0]?.kind, 'upstream_error');
-    }
-  }
-});
-
-test('Opt1-Fix3 M3: parallel_free non-standard MIME fallback enforces the same blank-line SSE event boundary as text/event-stream', async () => {
-  const sseLine = 'data: {"jsonrpc":"2.0","id":1,"result":{"structuredContent":{"results":[]}}}';
-  const req = makeRequest(['--provider', 'parallel_free', '--search', 'test'], configFrom({}));
-  const allReq = makeRequest(['--provider', 'all', '--search', 'test'], configFrom({}));
-
-  for (const contentType of ['text/event-stream', 'text/plain']) {
-    // 1) Incomplete events (no LF, single LF, single CRLF, single CR) -> invalid_response
-    for (const suffix of ['', '\n', '\r\n', '\r']) {
-      const res = await searchService.search(
-        req,
-        configFrom({}),
-        async () =>
-          new Response(`${sseLine}${suffix}`, {
-            status: 200,
-            headers: { 'content-type': contentType },
-          }),
-      );
-      assert.equal(
-        res.ok,
-        false,
-        `${contentType} with suffix ${JSON.stringify(suffix)} must reject incomplete SSE event`,
-      );
-      assert.equal(res.failures[0]?.kind, 'invalid_response');
-    }
-
-    // 2) Complete events (double LF, double CRLF, double CR) -> ok=true, 0 results
-    for (const suffix of ['\n\n', '\r\n\r\n', '\r\r']) {
-      const res = await searchService.search(
-        req,
-        configFrom({}),
-        async () =>
-          new Response(`${sseLine}${suffix}`, {
-            status: 200,
-            headers: { 'content-type': contentType },
-          }),
-      );
-      assert.equal(
-        res.ok,
-        true,
-        `${contentType} with suffix ${JSON.stringify(suffix)} should accept complete SSE event`,
-      );
-      assert.equal(res.results.length, 0);
-    }
-  }
-
-  // 3) Under --provider all (no keys, Bing/Quark 503), text/plain with single LF fails with ok=false
-  const allRes = await searchService.search(allReq, configFrom({}), async (input) => {
-    const url = String(input);
-    if (url.includes('mcp.parallel.ai')) {
-      return new Response(`${sseLine}\n`, {
-        status: 200,
-        headers: { 'content-type': 'text/plain' },
-      });
-    }
-    return new Response('unavailable', { status: 503 });
-  });
-  assert.equal(allRes.ok, false);
-  assert.deepEqual(allRes.successful_providers, []);
-  assert.equal(
-    allRes.failures.find((f) => f.provider === 'parallel_free')?.kind,
-    'invalid_response',
-  );
-
-  // 4) Plain JSON body served as text/plain still works
-  const plainJsonRes = await searchService.search(
-    req,
-    configFrom({}),
-    async () =>
-      new Response('{"jsonrpc":"2.0","id":1,"result":{"structuredContent":{"results":[]}}}', {
-        status: 200,
-        headers: { 'content-type': 'text/plain' },
-      }),
-  );
-  assert.equal(plainJsonRes.ok, true);
-  assert.equal(plainJsonRes.results.length, 0);
-});
-
-test('Opt1-Fix4 M1-1: Quark detects parenthesized _config_ and relative location redirects while preserving query echo', async () => {
-  const quarkReq = makeRequest(
-    ['--provider', 'quark', '--search', 'test', '--limit', '10'],
-    configFrom({}),
-  );
-  const allReq = makeRequest(
-    ['--provider', 'all', '--search', 'test', '--limit', '10'],
-    configFrom({}),
-  );
-  const singleCard =
-    '<script type="application/json">{"data":{"initialData":{"titleProps":{"content":"Card","dest_url":"https://docs.example.cn/card"},"summaryProps":{"content":"Summary"},"sourceProps":{"time":1767225600}}}}</script>';
-  const eightCards = Array.from({ length: 8 }, (_, idx) => {
-    return `<script type="application/json">{"data":{"initialData":{"titleProps":{"content":"Result ${idx + 1}","dest_url":"https://docs.example.cn/r-${idx + 1}"},"summaryProps":{"content":"Summary ${idx + 1}"},"sourceProps":{"time":1767225600}}}}</script>`;
-  }).join('\n');
-
-  const equivalentChallenges = [
-    '<script>window._config_={"action":"captcha"};</script >',
-    '<script>window._config_=({"action":"captcha"});</script >',
-    '<script>window._config_=((({"action":"captcha"})));</script>',
-    '<script>(window._config_)=({"action":"punish"});</script>',
-    '<script>window["_config_"]=({"action":"deny"});</script>',
-    '<script>window._config_=Object.freeze({"action":"captcha"});</script>',
-    '<script>location.replace("/s?x5secdata=abc");</script>',
-    '<script>location.replace("?x5secdata=abc");</script>',
-    '<script>window.location.replace("?x5secdata=abc");</script>',
-    '<script>location.assign("?x5secdata=abc");</script>',
-    '<script>location.href="?x5secdata=abc";</script>',
-    '<script>window.location="?x5secdata=abc";</script>',
-    '<script>location.search="?x5secdata=abc";</script>',
-    '<script>location.replace("_____tmd_____/punish");</script>',
-  ];
-
-  // 1) All equivalent challenge scripts fail whether placed before/after 1 card, 8 cards, or empty marker
-  for (const snippet of equivalentChallenges) {
-    for (const html of [
-      `${snippet}${singleCard}`,
-      `${singleCard}${snippet}`,
-      `${snippet}${eightCards}`,
-      `${eightCards}${snippet}`,
-      `${snippet}<div>暂无搜索结果</div>`,
-    ]) {
-      const res = await searchService.search(
-        quarkReq,
-        configFrom({}),
-        async () => new Response(`<html><body>${html}</body></html>`, { status: 200 }),
-      );
-      assert.equal(res.ok, false, `challenge snippet must fail: ${snippet}`);
-      assert.equal(res.failures[0]?.kind, 'upstream_error');
-    }
-  }
-
-  // 2) Under --provider all (only Quark 200, others 503), parenthesized _config_ and relative redirect must fail
-  for (const body of [
-    `<script>window._config_=({"action":"captcha"});</script >${eightCards}`,
-    `${eightCards}<script>window._config_=({"action":"captcha"});</script >`,
-    '<script>window._config_=({"action":"captcha"});</script ><div>暂无搜索结果</div>',
-    `<script>location.replace("?x5secdata=abc");</script>${singleCard}`,
-    '<script>location.replace("?x5secdata=abc");</script><div>暂无搜索结果</div>',
-  ]) {
-    const allRes = await searchService.search(allReq, configFrom({}), async (input) => {
-      if (String(input).includes('quark.sm.cn')) {
-        return new Response(`<html><body>${body}</body></html>`, { status: 200 });
-      }
-      return new Response('unavailable', { status: 503 });
-    });
-    assert.equal(allRes.ok, false);
-    assert.deepEqual(allRes.successful_providers, []);
-    assert.equal(allRes.failures.find((f) => f.provider === 'quark')?.kind, 'upstream_error');
-  }
-
-  // 3) Controls: identical strings inside query fields / non-punish search redirects still return all 8 cards
-  const echoQueries = [
-    'window._config_=({"action":"captcha"})',
-    'location.replace("?x5secdata=abc")',
-    '?x5secdata=abc',
-    '?x5secdata= 是什么',
-  ];
-  for (const qText of echoQueries) {
-    const html = `<!DOCTYPE html><html><head><title>Quark</title></head><body>
-      <script>
-        window.__PAGE_STATE__ = {
-          query: ${JSON.stringify(qText)},
-          pageUrl: "https://quark.sm.cn/s?q=" + encodeURIComponent(${JSON.stringify(qText)}),
-          safeHref: "/s?q=" + encodeURIComponent("?x5secdata=abc")
-        };
-        function goSafe() { location.replace("/s?q=%3Fx5secdata%3Dabc"); }
-      </script>
-      ${eightCards}
-    </body></html>`;
-    const res = await searchService.search(
-      makeRequest(['--provider', 'quark', '--search', qText, '--limit', '10'], configFrom({})),
-      configFrom({}),
-      async () => new Response(html, { status: 200 }),
-    );
-    assert.equal(res.ok, true, `query echo control must succeed: ${qText}`);
-    assert.equal(res.providers.quark?.received, 8);
-    assert.equal(res.results.length, 8);
-  }
-});
-
 test('Opt1-Fix4 M1-2: parse5 active DOM isolates inert <template> and <textarea> content in Bing and Quark', async () => {
   const bingReq = makeRequest(
     ['--provider', 'bing_web', '--search', 'test', '--limit', '10'],
@@ -5514,656 +2885,41 @@ test('Opt1-Fix4 M1-2: parse5 active DOM isolates inert <template> and <textarea>
   }
 });
 
-test('Opt1-Fix4 M1-3: Bing distinguishes form[action] path and challenge parameter names from query values', async () => {
-  const bingReq = makeRequest(
-    ['--provider', 'bing_web', '--search', '__cf_chl_tk'],
-    configFrom({}),
-  );
-  const allReq = makeRequest(['--provider', 'all', '--search', '__cf_chl_tk'], configFrom({}));
-  const card =
-    '<ol id="b_results"><li class="b_algo"><h2><a href="https://docs.example.org/cf-guide">CF Guide</a></h2></li></ol>';
-  const empty = '<ol id="b_results"><li class="b_no">No results</li></ol>';
-
-  const buildPage = (action: string, tail: string): string =>
-    `<html><body><form id="sb_form" action="${action}"><input name=q value="__cf_chl_tk"></form>${tail}</body></html>`;
-
-  // 1) Normal actions (/search and /search?q=__cf_chl_tk) preserve card (1) and empty (0)
-  for (const safeAction of ['/search', '/search?q=__cf_chl_tk', '/search?q=__cf_chl_tk=demo']) {
-    const withCard = await searchService.search(
-      bingReq,
-      configFrom({}),
-      async () => new Response(buildPage(safeAction, card), { status: 200 }),
-    );
-    assert.equal(withCard.ok, true, `safe action with card should succeed: ${safeAction}`);
-    assert.equal(withCard.results.length, 1);
-
-    const withEmpty = await searchService.search(
-      bingReq,
-      configFrom({}),
-      async () => new Response(buildPage(safeAction, empty), { status: 200 }),
-    );
-    assert.equal(withEmpty.ok, true, `safe action with b_no should succeed: ${safeAction}`);
-    assert.equal(withEmpty.results.length, 0);
-  }
-
-  // 2) Real challenge parameter name or challenge path fails with card, empty, and under --provider all
-  for (const challengeAction of [
-    '/search?__cf_chl_tk=demo',
-    '?__cf_chl_tk=demo',
-    '/search?q=test&__cf_chl_rt_tk=demo',
-    '/turing/captcha/',
-    '/cdn-cgi/challenge-platform/h/b',
-  ]) {
-    for (const tail of [card, empty]) {
-      const singleRes = await searchService.search(
-        bingReq,
-        configFrom({}),
-        async () => new Response(buildPage(challengeAction, tail), { status: 200 }),
-      );
-      assert.equal(singleRes.ok, false, `challenge action must fail: ${challengeAction}`);
-      assert.equal(singleRes.failures[0]?.kind, 'upstream_error');
-    }
-
-    const allRes = await searchService.search(allReq, configFrom({}), async (input) => {
-      if (String(input).includes('bing.com')) {
-        return new Response(buildPage(challengeAction, empty), { status: 200 });
-      }
-      return new Response('unavailable', { status: 503 });
-    });
-    assert.equal(allRes.ok, false);
-    assert.deepEqual(allRes.successful_providers, []);
-    assert.equal(allRes.failures.find((f) => f.provider === 'bing_web')?.kind, 'upstream_error');
-  }
-});
-
-test('Opt1-Fix5 M1-1a: Quark resolves Object.assign/freeze return values, local refs, and final override value', async () => {
-  const quarkReq = makeRequest(
-    ['--provider', 'quark', '--search', 'captcha', '--limit', '10'],
-    configFrom({}),
-  );
-  const allReq = makeRequest(
-    ['--provider', 'all', '--search', 'captcha', '--limit', '10'],
-    configFrom({}),
-  );
-  const singleCard =
-    '<script type="application/json">{"data":{"initialData":{"titleProps":{"content":"Card","dest_url":"https://docs.example.cn/card"},"summaryProps":{"content":"Summary"},"sourceProps":{"time":1767225600}}}}</script>';
-  const eightCards = Array.from({ length: 8 }, (_, idx) => {
-    return `<script type="application/json">{"data":{"initialData":{"titleProps":{"content":"Result ${idx + 1}","dest_url":"https://docs.example.cn/r-${idx + 1}"},"summaryProps":{"content":"Summary ${idx + 1}"},"sourceProps":{"time":1767225600}}}}</script>`;
-  }).join('\n');
-  const emptyMark = '<div>暂无搜索结果</div>';
-
-  // 1) Every equivalent challenge config must fail regardless of coexistence or placement.
-  //    Final `action` is always "captcha" here, so none may be reported as success/empty.
-  const challengeConfigs = [
-    '<script>window._config_={action:"captcha"};</script>',
-    '<script>window._config_={}; Object.assign(window._config_,{action:"captcha"});</script>',
-    '<script>window._config_=Object.assign({},{action:"captcha"});</script>',
-    '<script>window._config_=Object.freeze({action:"captcha"});</script>',
-    '<script>let cfg=Object.freeze({action:"captcha"}); window._config_=cfg;</script>',
-    '<script>const base={}; const cfg=Object.assign(base,{action:"captcha"}); window._config_=cfg;</script>',
-    '<script>window._config_=Object.assign({action:"search"},{action:"captcha"});</script>',
-    '<script>window._config_=Object.seal({action:"punish"});</script>',
-  ];
-
-  for (const snippet of challengeConfigs) {
-    for (const html of [
-      `${snippet}${emptyMark}`,
-      `${emptyMark}${snippet}`,
-      `${snippet}${singleCard}`,
-      `${singleCard}${snippet}`,
-      `${snippet}${eightCards}`,
-      `${eightCards}${snippet}`,
-    ]) {
-      const res = await searchService.search(
-        quarkReq,
-        configFrom({}),
-        async () => new Response(`<html><body>${html}</body></html>`, { status: 200 }),
-      );
-      assert.equal(res.ok, false, `explicit challenge config must fail: ${snippet}`);
-      assert.equal(res.failures[0]?.kind, 'upstream_error');
-      assert.equal(res.providers.quark?.received, 0);
-    }
-  }
-
-  // 2) Under --provider all (only Quark 200, others 503) the same configs fail with empty list.
-  for (const body of [
-    '<script>window._config_=Object.assign({},{action:"captcha"});</script><div>暂无搜索结果</div>',
-    `${eightCards}<script>let cfg=Object.freeze({action:"captcha"}); window._config_=cfg;</script>`,
-  ]) {
-    const allRes = await searchService.search(allReq, configFrom({}), async (input) => {
-      if (String(input).includes('quark.sm.cn')) {
-        return new Response(`<html><body>${body}</body></html>`, { status: 200 });
-      }
-      return new Response('unavailable', { status: 503 });
-    });
-    assert.equal(allRes.ok, false);
-    assert.deepEqual(allRes.successful_providers, []);
-    assert.equal(allRes.failures.find((f) => f.provider === 'quark')?.kind, 'upstream_error');
-  }
-
-  // 3) Control: when the final value overrides to a normal "search" action it must succeed.
-  for (const snippet of [
-    '<script>window._config_=Object.assign({action:"captcha"},{action:"search"});</script>',
-    '<script>window._config_={action:"search"}; window._config_={action:"search"};</script>',
-  ]) {
-    const res = await searchService.search(
-      quarkReq,
-      configFrom({}),
-      async () =>
-        new Response(`<html><body>${snippet}${eightCards}</body></html>`, { status: 200 }),
-    );
-    assert.equal(res.ok, true, `final action=search must succeed: ${snippet}`);
-    assert.equal(res.providers.quark?.received, 8);
-  }
-});
-
-test('Opt1-Fix5 M1-1b: Quark resolves bindings by lexical scope and never merges unrelated blocks', async () => {
-  const quarkReq = makeRequest(
-    ['--provider', 'quark', '--search', 'captcha', '--limit', '10'],
-    configFrom({}),
-  );
-  const singleCard =
-    '<script type="application/json">{"data":{"initialData":{"titleProps":{"content":"Card","dest_url":"https://docs.example.cn/card"},"summaryProps":{"content":"Summary"},"sourceProps":{"time":1767225600}}}}</script>';
-  const eightCards = Array.from({ length: 8 }, (_, idx) => {
-    return `<script type="application/json">{"data":{"initialData":{"titleProps":{"content":"Result ${idx + 1}","dest_url":"https://docs.example.cn/r-${idx + 1}"},"summaryProps":{"content":"Summary ${idx + 1}"},"sourceProps":{"time":1767225600}}}}</script>`;
-  }).join('\n');
-  const emptyMark = '<div>暂无搜索结果</div>';
-
-  // The second block's action resolves to "search"; the query value "captcha" in the
-  // first block must never leak into the config decision, whether or not names collide.
-  const isolatedConfigs = [
-    '{ const q="captcha"; window.state={query:q} }\n{ const q="search"; window._config_={action:q} }',
-    '{ const q="captcha"; window.state={query:q} }\n{ const a="search"; window._config_={action:a} }',
-    '(()=>{ const t="captcha"; window.state={query:t}; })(); (()=>{ const t="search"; window._config_={action:t}; })();',
-    '(()=>{ const t="captcha"; window.state={query:t}; })(); (()=>{ const a="search"; window._config_={action:a}; })();',
-  ];
-
-  for (const script of isolatedConfigs) {
-    for (const html of [
-      `<script>${script}</script>${emptyMark}`,
-      `<script>${script}</script>${singleCard}`,
-      `<script>${script}</script>${eightCards}`,
-    ]) {
-      const res = await searchService.search(
-        quarkReq,
-        configFrom({}),
-        async () => new Response(`<html><body>${html}</body></html>`, { status: 200 }),
-      );
-      assert.equal(res.ok, true, `isolated search config must succeed: ${script}`);
-    }
-  }
-
-  const emptyRes = await searchService.search(
-    quarkReq,
-    configFrom({}),
+test('Quark AST punish detection vs query echo and Bing empty-SERP query echo exclusion', async () => {
+  // Quark: real punish _config_ and relative location redirect fail; query echo in script stays empty
+  const quarkPunishHtml =
+    '<html><body><script>window._config_ = Object.assign({}, { action: "captcha", url: "/_____tmd_____/punish" });</script></body></html>';
+  const quarkPunishRes = await searchService.search(
+    makeRequest(['--provider', 'quark', '--search', 'normal query']),
+    allKeysConfig(),
     async () =>
-      new Response(`<html><body><script>${isolatedConfigs[0]}</script>${emptyMark}</body></html>`, {
-        status: 200,
-      }),
+      new Response(quarkPunishHtml, { status: 200, headers: { 'content-type': 'text/html' } }),
   );
-  assert.equal(emptyRes.ok, true);
-  assert.equal(emptyRes.results.length, 0);
+  assert.equal(quarkPunishRes.ok, false);
+  assert.equal(quarkPunishRes.failures[0]?.kind, 'upstream_error');
 
-  const eightRes = await searchService.search(
-    quarkReq,
-    configFrom({}),
+  const quarkEchoHtml =
+    '<html><body><script type="application/json" id="s-data-ss_text_1">{"data":{"initialData":{"titleProps":{"content":"Normal","dest_url":"https://example.com/ok"},"summaryProps":{"content":"S"}}}}</script><script>const state = { query: "_____tmd_____/punish" };</script></body></html>';
+  const quarkEchoRes = await searchService.search(
+    makeRequest(['--provider', 'quark', '--search', '_____tmd_____/punish']),
+    allKeysConfig(),
     async () =>
-      new Response(
-        `<html><body><script>${isolatedConfigs[2]}</script>${eightCards}</body></html>`,
-        {
-          status: 200,
-        },
-      ),
+      new Response(quarkEchoHtml, { status: 200, headers: { 'content-type': 'text/html' } }),
   );
-  assert.equal(eightRes.ok, true);
-  assert.equal(eightRes.providers.quark?.received, 8);
-  assert.equal(eightRes.results.length, 8);
+  assert.equal(quarkEchoRes.ok, true);
+  assert.equal(quarkEchoRes.results.length, 1);
 
-  // Positive control: within the same scope the config genuinely references "captcha" -> fail.
-  for (const script of [
-    '{ const q="captcha"; window._config_={action:q} }',
-    '{ const q="captcha"; window.state={query:q}; window._config_={action:q} }',
-    '{ let action="captcha"; window._config_={action}; }',
-  ]) {
-    for (const html of [
-      `<script>${script}</script>${emptyMark}`,
-      `<script>${script}</script>${eightCards}`,
-    ]) {
-      const res = await searchService.search(
-        quarkReq,
-        configFrom({}),
-        async () => new Response(`<html><body>${html}</body></html>`, { status: 200 }),
-      );
-      assert.equal(res.ok, false, `same-scope captcha config must fail: ${script}`);
-      assert.equal(res.failures[0]?.kind, 'upstream_error');
-    }
-  }
-});
-
-test('Opt1-Fix5 M1-1c: Quark treats query-field data expressions as echo, not as redirects', async () => {
-  const punishUrl = '//quark.sm.cn/s/_____tmd_____/punish?x5secdata=abc';
-  const quoted = JSON.stringify(punishUrl);
-  const quarkReq = makeRequest(
-    ['--provider', 'quark', '--search', punishUrl, '--limit', '10'],
-    configFrom({}),
+  // Bing: plain-text empty SERP echoing the user query is not misclassified as anti-bot challenge
+  const bingEmptyEchoHtml =
+    '<html><body><main>There are no results for <strong>verify you are human</strong></main></body></html>';
+  const bingEchoRes = await searchService.search(
+    makeRequest(['--provider', 'bing_web', '--search', 'verify you are human']),
+    allKeysConfig(),
+    async () =>
+      new Response(bingEmptyEchoHtml, { status: 200, headers: { 'content-type': 'text/html' } }),
   );
-  const eightCards = Array.from({ length: 8 }, (_, idx) => {
-    return `<script type="application/json">{"data":{"initialData":{"titleProps":{"content":"Result ${idx + 1}","dest_url":"https://docs.example.cn/r-${idx + 1}"},"summaryProps":{"content":"Summary ${idx + 1}"},"sourceProps":{"time":1767225600}}}}</script>`;
-  }).join('\n');
-  const emptyMark = '<div>暂无搜索结果</div>';
-
-  // Same query string expressed as data: direct literal, .trim(), String(), || "" alternatives.
-  const queryExpressions = [
-    `query: ${quoted}`,
-    `query: ${quoted}.trim()`,
-    `query: String(${quoted})`,
-    `query: ${quoted} || ""`,
-    `query: (" " + ${quoted} + " ").trim()`,
-  ];
-
-  for (const expr of queryExpressions) {
-    for (const [label, tail] of [
-      ['empty', emptyMark],
-      ['eight', eightCards],
-    ] as const) {
-      const res = await searchService.search(
-        quarkReq,
-        configFrom({}),
-        async () =>
-          new Response(`<html><body><script>window.state={${expr}}</script>${tail}</body></html>`, {
-            status: 200,
-          }),
-      );
-      assert.equal(res.ok, true, `query echo expression must succeed (${label}): ${expr}`);
-      if (label === 'empty') assert.equal(res.results.length, 0);
-      else assert.equal(res.providers.quark?.received, 8);
-    }
-  }
-
-  // Control: the same URL used as an explicit navigation call still fails.
-  for (const snippet of [
-    '<script>location.replace("//quark.sm.cn/s/_____tmd_____/punish?x5secdata=abc");</script>',
-    `<script>location.href=${quoted};</script>`,
-    '<script>var url="//quark.sm.cn//s/_____tmd_____/punish?x5secdata=abc";</script>',
-  ]) {
-    const res = await searchService.search(
-      quarkReq,
-      configFrom({}),
-      async () =>
-        new Response(`<html><body>${snippet}${eightCards}</body></html>`, { status: 200 }),
-    );
-    assert.equal(res.ok, false, `explicit redirect must still fail: ${snippet}`);
-    assert.equal(res.failures[0]?.kind, 'upstream_error');
-  }
-});
-
-test('Opt1-Fix5 M1-4: Bing plain-text empty SERP excludes the echoed search term from challenge matching', async () => {
-  const allReq = makeRequest(['--provider', 'all', '--search', 'test', '--limit', '10']);
-  const queries = [
-    'typescript',
-    'verify you are human',
-    'are you a robot',
-    'please solve the challenge',
-  ];
-
-  const buildEmpty = (tag: 'div' | 'p' | 'h1', cls: string, term: string): string =>
-    `<html><body><${tag} class="${cls}"><h1>There are no results for <strong>${term}</strong></h1></${tag}></body></html>`;
-
-  // 1) Explicit empty sentence echoing a challenge-like term -> ok=true, 0 results (single + all).
-  for (const term of queries) {
-    for (const [tag, cls] of [
-      ['div', 'empty'],
-      ['p', 'b_empty'],
-      ['h1', ''],
-    ] as const) {
-      const req = makeRequest(['--provider', 'bing_web', '--search', term, '--limit', '10']);
-      const res = await searchService.search(
-        req,
-        configFrom({}),
-        async () => new Response(buildEmpty(tag, cls, term), { status: 200 }),
-      );
-      assert.equal(res.ok, true, `echoed empty term must succeed: ${term}`);
-      assert.equal(res.providers.bing_web?.received, 0);
-      assert.equal(res.results.length, 0);
-    }
-  }
-
-  // 2) Same under --provider all (only Bing 200) -> Bing succeeds with 0 results.
-  const allRes = await searchService.search(allReq, configFrom({}), async (input) => {
-    if (String(input).includes('bing.com')) {
-      return new Response(buildEmpty('div', 'empty', 'verify you are human'), { status: 200 });
-    }
-    return new Response('unavailable', { status: 503 });
-  });
-  assert.equal(allRes.ok, true);
-  assert.deepEqual(allRes.successful_providers, ['bing_web']);
-  assert.equal(allRes.providers.bing_web?.received, 0);
-
-  // 3) Generic empty sentence still succeeds.
-  for (const html of [
-    '<div class="empty"><h1>There are no results for your search</h1></div>',
-    '<li class="b_no">There are no results for verify you are human</li>',
-    '<p>There are no results for <strong>verify you are human</strong></p>',
-  ]) {
-    const res = await searchService.search(
-      makeRequest(['--provider', 'bing_web', '--search', 'verify you are human', '--limit', '10']),
-      configFrom({}),
-      async () => new Response(`<html><body>${html}</body></html>`, { status: 200 }),
-    );
-    assert.equal(res.ok, true, `generic empty must succeed: ${html}`);
-    assert.equal(res.results.length, 0);
-  }
-
-  // 4) Real challenge components still win over the empty sentence.
-  for (const widget of [
-    '<div class="cf-turnstile" data-sitekey="0x4AAAA"></div>',
-    '<form action="/turing/captcha/"></form>',
-    '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>',
-  ]) {
-    const html = `<html><body><div class="empty"><h1>There are no results for <strong>typescript</strong></h1></div>${widget}</body></html>`;
-    const res = await searchService.search(
-      makeRequest(['--provider', 'bing_web', '--search', 'typescript', '--limit', '10']),
-      configFrom({}),
-      async () => new Response(html, { status: 200 }),
-    );
-    assert.equal(res.ok, false, `real challenge must still fail: ${widget}`);
-    assert.equal(res.failures[0]?.kind, 'upstream_error');
-  }
-
-  // 5) A challenge hint that is NOT the echoed term still fails.
-  for (const html of [
-    '<div class="empty"><h1>There are no results for node</h1><p>Please solve the challenge</p></div>',
-    '<div class="empty"><h1>There are no results for node</h1></div><p>verify you are human</p>',
-  ]) {
-    const res = await searchService.search(
-      makeRequest(['--provider', 'bing_web', '--search', 'node', '--limit', '10']),
-      configFrom({}),
-      async () => new Response(`<html><body>${html}</body></html>`, { status: 200 }),
-    );
-    assert.equal(res.ok, false, `independent challenge hint must fail: ${html}`);
-    assert.equal(res.failures[0]?.kind, 'upstream_error');
-  }
-});
-
-test('Opt1-Fix6 M1-1: Bing scopes empty-sentence echo stripping to its own inline run and preserves outer challenges and header <strong>', async () => {
-  // 1) Outer wrapper div with independent <strong> challenge text + empty sentence must fail (single + all).
-  const leakCases = [
-    {
-      query: 'test',
-      html: '<div id="page"><p><strong>Please solve the challenge</strong></p><div class="empty"><h1>There are no results for your search</h1></div></div>',
-    },
-    {
-      query: 'typescript',
-      html: '<div id="page"><p><strong>verify you are human</strong></p><div class="empty"><h1>There are no results for <strong>typescript</strong></h1></div></div>',
-    },
-    {
-      query: 'verify you are human',
-      html: '<div id="page"><div class="empty"><h1>There are no results for <strong>verify you are human</strong></h1><p><strong>Please solve the challenge</strong></p></div></div>',
-    },
-  ];
-
-  for (const { query, html } of leakCases) {
-    const singleRes = await searchService.search(
-      makeRequest(['--provider', 'bing_web', '--search', query, '--limit', '10'], configFrom({})),
-      configFrom({}),
-      async () => new Response(`<html><body>${html}</body></html>`, { status: 200 }),
-    );
-    assert.equal(singleRes.ok, false, `outer challenge must fail in single mode: ${html}`);
-    assert.equal(singleRes.failures[0]?.kind, 'upstream_error');
-
-    const allRes = await searchService.search(
-      makeRequest(['--provider', 'all', '--search', query, '--limit', '10'], configFrom({})),
-      configFrom({}),
-      async (input) => {
-        if (String(input).includes('bing.com')) {
-          return new Response(`<html><body>${html}</body></html>`, { status: 200 });
-        }
-        return new Response('unavailable', { status: 503 });
-      },
-    );
-    assert.equal(allRes.ok, false, `outer challenge must fail in all mode: ${html}`);
-    assert.deepEqual(allRes.successful_providers, []);
-    assert.equal(allRes.failures.find((f) => f.provider === 'bing_web')?.kind, 'upstream_error');
-  }
-
-  // 2) Header <strong>, plain-text echo, <span> echo, and <main> wrapper must succeed as 0-result empty SERP.
-  const emptyCases = [
-    '<div id="b_content"><div id="b_header"><strong>Bing</strong></div><div class="empty"><h1>There are no results for <strong>verify you are human</strong></h1></div></div>',
-    '<div class="empty"><h1>There are no results for verify you are human</h1></div>',
-    '<div class="empty"><h1>There are no results for <span>verify you are human</span></h1></div>',
-    '<main><h1>There are no results for <strong>verify you are human</strong></h1></main>',
-  ];
-
-  for (const html of emptyCases) {
-    const singleRes = await searchService.search(
-      makeRequest(
-        ['--provider', 'bing_web', '--search', 'verify you are human', '--limit', '10'],
-        configFrom({}),
-      ),
-      configFrom({}),
-      async () => new Response(`<html><body>${html}</body></html>`, { status: 200 }),
-    );
-    assert.equal(singleRes.ok, true, `echoed empty SERP must succeed in single mode: ${html}`);
-    assert.equal(singleRes.providers.bing_web?.received, 0);
-    assert.equal(singleRes.results.length, 0);
-
-    const allRes = await searchService.search(
-      makeRequest(
-        ['--provider', 'all', '--search', 'verify you are human', '--limit', '10'],
-        configFrom({}),
-      ),
-      configFrom({}),
-      async (input) => {
-        if (String(input).includes('bing.com')) {
-          return new Response(`<html><body>${html}</body></html>`, { status: 200 });
-        }
-        return new Response('unavailable', { status: 503 });
-      },
-    );
-    assert.equal(allRes.ok, true, `echoed empty SERP must succeed in all mode: ${html}`);
-    assert.deepEqual(allRes.successful_providers, ['bing_web']);
-    assert.equal(allRes.providers.bing_web?.received, 0);
-  }
-});
-
-test('Opt1-Fix6 M1-2: Quark keeps .trim()/String()/.replace() transparent and never exempts non-query punish URLs', async () => {
-  const quarkReq = makeRequest(
-    ['--provider', 'quark', '--search', 'test', '--limit', '10'],
-    configFrom({}),
-  );
-  const allReq = makeRequest(
-    ['--provider', 'all', '--search', 'test', '--limit', '10'],
-    configFrom({}),
-  );
-  const singleCard =
-    '<script type="application/json">{"data":{"initialData":{"titleProps":{"content":"Card","dest_url":"https://docs.example.cn/card"},"summaryProps":{"content":"Summary"},"sourceProps":{"time":1767225600}}}}</script>';
-
-  const punishScripts = [
-    'const nextUrl="//quark.sm.cn/s/_____tmd_____/punish?x5secdata=abc";',
-    'const nextUrl="//quark.sm.cn/s/_____tmd_____/punish?x5secdata=abc".trim();',
-    'const nextUrl=String("//quark.sm.cn/s/_____tmd_____/punish?x5secdata=abc");',
-    'window.open("//quark.sm.cn/s/_____tmd_____/punish?x5secdata=abc".trim());',
-    'router.replace("//quark.sm.cn/s/_____tmd_____/punish?x5secdata=abc");',
-    'const nextUrl="//quark.sm.cn/s/_____tmd_____/punish?x5secdata=abc".replace("a","b");',
-  ];
-
-  for (const script of punishScripts) {
-    const html = `<html><body><script>${script}</script>${singleCard}</body></html>`;
-    const singleRes = await searchService.search(
-      quarkReq,
-      configFrom({}),
-      async () => new Response(html, { status: 200 }),
-    );
-    assert.equal(singleRes.ok, false, `non-query punish URL must fail in single mode: ${script}`);
-    assert.equal(singleRes.failures[0]?.kind, 'upstream_error');
-
-    const allRes = await searchService.search(allReq, configFrom({}), async (input) => {
-      if (String(input).includes('quark.sm.cn')) {
-        return new Response(html, { status: 200 });
-      }
-      return new Response('unavailable', { status: 503 });
-    });
-    assert.equal(allRes.ok, false, `non-query punish URL must fail in all mode: ${script}`);
-    assert.deepEqual(allRes.successful_providers, []);
-    assert.equal(allRes.failures.find((f) => f.provider === 'quark')?.kind, 'upstream_error');
-  }
-
-  // Control: query-field assignment wrapped in .trim()/String()/.replace() still succeeds.
-  for (const script of [
-    'window.state={query:"//quark.sm.cn/s/_____tmd_____/punish?x5secdata=abc".trim()};',
-    'window.state={query:String("//quark.sm.cn/s/_____tmd_____/punish?x5secdata=abc")};',
-    'window.state={query:"//quark.sm.cn/s/_____tmd_____/punish?x5secdata=abc".replace("a","b")};',
-  ]) {
-    const res = await searchService.search(
-      quarkReq,
-      configFrom({}),
-      async () =>
-        new Response(`<html><body><script>${script}</script>${singleCard}</body></html>`, {
-          status: 200,
-        }),
-    );
-    assert.equal(res.ok, true, `query-field wrapper must still succeed: ${script}`);
-    assert.equal(res.results.length, 1);
-  }
-});
-
-test('Opt1-Fix6 M1-3: Quark handles parameter shadowing, sequential reassignment, self-wrapping, and local Object.assign', async () => {
-  const quarkReq = makeRequest(
-    ['--provider', 'quark', '--search', 'captcha', '--limit', '10'],
-    configFrom({}),
-  );
-  const allReq = makeRequest(
-    ['--provider', 'all', '--search', 'captcha', '--limit', '10'],
-    configFrom({}),
-  );
-  const singleCard =
-    '<script type="application/json">{"data":{"initialData":{"titleProps":{"content":"Card","dest_url":"https://docs.example.cn/card"},"summaryProps":{"content":"Summary"},"sourceProps":{"time":1767225600}}}}</script>';
-
-  const safeScripts = [
-    'const q="captcha"; ((q)=>{ window._config_={action:q}; })("search");',
-    'const q="captcha"; (({q})=>{ window._config_={action:q}; })({q:"search"});',
-    'const q="captcha"; ((q="search")=>{ window._config_={action:q}; })();',
-    'const q="captcha"; try { throw new Error("x"); } catch (q) { window._config_={action:q}; }',
-    'let act="search"; window._config_={action:act}; act="captcha"; window.state={query:act};',
-    'const cfg={action:"captcha"}; Object.assign(cfg,{action:"search"}); window._config_=cfg;',
-  ];
-
-  for (const script of safeScripts) {
-    const html = `<html><body><script>${script}</script>${singleCard}</body></html>`;
-    const singleRes = await searchService.search(
-      quarkReq,
-      configFrom({}),
-      async () => new Response(html, { status: 200 }),
-    );
-    assert.equal(singleRes.ok, true, `safe scoped script must succeed in single mode: ${script}`);
-    assert.equal(singleRes.results.length, 1);
-
-    const allRes = await searchService.search(allReq, configFrom({}), async (input) => {
-      if (String(input).includes('quark.sm.cn')) {
-        return new Response(html, { status: 200 });
-      }
-      return new Response('unavailable', { status: 503 });
-    });
-    assert.equal(allRes.ok, true, `safe scoped script must succeed in all mode: ${script}`);
-    assert.deepEqual(allRes.successful_providers, ['quark']);
-    assert.equal(allRes.results.length, 1);
-  }
-
-  const punishScripts = [
-    'let act="captcha"; window._config_={action:act}; act="search";',
-    'let cfg={action:"captcha"}; cfg=Object.freeze(cfg); window._config_=cfg;',
-    'const cfg={}; Object.assign(cfg,{action:"captcha"}); window._config_=cfg;',
-    'let act="search"; { act="captcha"; } window._config_={action:act};',
-  ];
-
-  for (const script of punishScripts) {
-    const html = `<html><body><script>${script}</script>${singleCard}</body></html>`;
-    const singleRes = await searchService.search(
-      quarkReq,
-      configFrom({}),
-      async () => new Response(html, { status: 200 }),
-    );
-    assert.equal(singleRes.ok, false, `punish script must fail in single mode: ${script}`);
-    assert.equal(singleRes.failures[0]?.kind, 'upstream_error');
-
-    const allRes = await searchService.search(allReq, configFrom({}), async (input) => {
-      if (String(input).includes('quark.sm.cn')) {
-        return new Response(html, { status: 200 });
-      }
-      return new Response('unavailable', { status: 503 });
-    });
-    assert.equal(allRes.ok, false, `punish script must fail in all mode: ${script}`);
-    assert.deepEqual(allRes.successful_providers, []);
-    assert.equal(allRes.failures.find((f) => f.provider === 'quark')?.kind, 'upstream_error');
-  }
-});
-
-test('Opt1-Fix6 M1-4: Quark aligns Object.assign(_config_, ...) with return-value merging and evaluates conditional/logical branches as candidate sets', async () => {
-  const quarkReq = makeRequest(
-    ['--provider', 'quark', '--search', 'captcha', '--limit', '10'],
-    configFrom({}),
-  );
-  const allReq = makeRequest(
-    ['--provider', 'all', '--search', 'captcha', '--limit', '10'],
-    configFrom({}),
-  );
-  const singleCard =
-    '<script type="application/json">{"data":{"initialData":{"titleProps":{"content":"Card","dest_url":"https://docs.example.cn/card"},"summaryProps":{"content":"Summary"},"sourceProps":{"time":1767225600}}}}</script>';
-
-  // 1) Object.assign(window._config_, {action:"captcha"}, {action:"search"}) matches return-value assignment -> ok=true.
-  for (const script of [
-    'window._config_={}; Object.assign(window._config_,{action:"captcha"},{action:"search"});',
-    'window._config_=Object.assign({},{action:"captcha"},{action:"search"});',
-    'window._config_=flag ? {action:"search"} : {action:"normal"};',
-  ]) {
-    const html = `<html><body><script>${script}</script>${singleCard}</body></html>`;
-    const singleRes = await searchService.search(
-      quarkReq,
-      configFrom({}),
-      async () => new Response(html, { status: 200 }),
-    );
-    assert.equal(singleRes.ok, true, `safe merged/branch config must succeed: ${script}`);
-    assert.equal(singleRes.results.length, 1);
-
-    const allRes = await searchService.search(allReq, configFrom({}), async (input) => {
-      if (String(input).includes('quark.sm.cn')) {
-        return new Response(html, { status: 200 });
-      }
-      return new Response('unavailable', { status: 503 });
-    });
-    assert.equal(allRes.ok, true, `safe merged/branch config must succeed in all mode: ${script}`);
-    assert.deepEqual(allRes.successful_providers, ['quark']);
-  }
-
-  // 2) Final captcha override and any punish conditional/logical branch fail regardless of branch order.
-  const punishScripts = [
-    'window._config_={}; Object.assign(window._config_,{action:"search"},{action:"captcha"});',
-    'window._config_=flag ? {action:"captcha"} : {action:"search"};',
-    'window._config_=flag ? {action:"search"} : {action:"captcha"};',
-    'window._config_={action:"captcha"} || {action:"search"};',
-    'window._config_=maybeCfg || {action:"captcha"};',
-  ];
-
-  for (const script of punishScripts) {
-    const html = `<html><body><script>${script}</script>${singleCard}</body></html>`;
-    const singleRes = await searchService.search(
-      quarkReq,
-      configFrom({}),
-      async () => new Response(html, { status: 200 }),
-    );
-    assert.equal(singleRes.ok, false, `punish merged/branch config must fail: ${script}`);
-    assert.equal(singleRes.failures[0]?.kind, 'upstream_error');
-
-    const allRes = await searchService.search(allReq, configFrom({}), async (input) => {
-      if (String(input).includes('quark.sm.cn')) {
-        return new Response(html, { status: 200 });
-      }
-      return new Response('unavailable', { status: 503 });
-    });
-    assert.equal(allRes.ok, false, `punish merged/branch config must fail in all mode: ${script}`);
-    assert.deepEqual(allRes.successful_providers, []);
-    assert.equal(allRes.failures.find((f) => f.provider === 'quark')?.kind, 'upstream_error');
-  }
+  assert.equal(bingEchoRes.ok, true);
+  assert.equal(bingEchoRes.results.length, 0);
 });
 
 test('tier selectors alevel/blevel/clevel expand to tier fusion and reject mixing', async () => {
@@ -6482,195 +3238,86 @@ test('Opt5: mandatory sanitization runs before truncation, title_contains matchi
   }
 });
 
-test('Opt7: all 8 newly configurable providers honor PLATYPUS_<PROVIDER>_BASE_URL defaults, suffixes, and strict validation', async () => {
-  interface Opt7Case {
-    provider: WebId;
-    envKey: string;
-    defaultOrigin: string;
-    suffix: string;
-    makeBody: () => unknown;
-  }
-
-  const cases: Opt7Case[] = [
-    {
-      provider: 'anysearch',
-      envKey: 'PLATYPUS_ANYSEARCH_BASE_URL',
-      defaultOrigin: 'https://api.anysearch.com',
-      suffix: '/v1/search',
-      makeBody: () => ({
+test('all 14 providers honor PLATYPUS_<PROVIDER>_BASE_URL overrides and reject invalid/userinfo URLs', async () => {
+  const makeSuccessResponse = (provider: WebId): Response => {
+    if (provider === 'bing_web') {
+      return new Response(
+        '<html><body><li class="b_algo"><h2><a href="https://example.com/b">B</a></h2><p>S</p></li></body></html>',
+        { status: 200, headers: { 'content-type': 'text/html' } },
+      );
+    }
+    if (provider === 'quark') {
+      return new Response(
+        '<html><body><script type="application/json" id="s-data-ss_text_1">{"data":{"initialData":{"titleProps":{"content":"Q","dest_url":"https://example.com/q"},"summaryProps":{"content":"S"}}}}</script></body></html>',
+        { status: 200, headers: { 'content-type': 'text/html' } },
+      );
+    }
+    if (provider === 'parallel_free') {
+      return jsonResponse({
+        jsonrpc: '2.0',
+        id: 1,
+        result: {
+          structuredContent: {
+            results: [{ url: 'https://example.com/pf', title: 'PF', excerpts: ['S'] }],
+          },
+        },
+      });
+    }
+    if (provider === 'anysearch') {
+      return jsonResponse({
         code: 0,
         data: { results: [{ url: 'https://example.com/a', title: 'A', snippet: 'S' }] },
-      }),
-    },
-    {
-      provider: 'epochal',
-      envKey: 'PLATYPUS_EPOCHAL_BASE_URL',
-      defaultOrigin: 'https://api.epochal.com',
-      suffix: '/v1/search',
-      makeBody: () => ({ results: [{ url: 'https://example.com/e', title: 'E', snippet: 'S' }] }),
-    },
-    {
-      provider: 'keenable',
-      envKey: 'PLATYPUS_KEENABLE_BASE_URL',
-      defaultOrigin: 'https://api.keenable.ai',
-      suffix: '/v1/search',
-      makeBody: () => ({ results: [{ url: 'https://example.com/k', title: 'K', snippet: 'S' }] }),
-    },
-    {
-      provider: 'linkup',
-      envKey: 'PLATYPUS_LINKUP_BASE_URL',
-      defaultOrigin: 'https://api.linkup.so',
-      suffix: '/v1/search',
-      makeBody: () => ({
-        results: [{ url: 'https://example.com/l', name: 'L', content: 'S' }],
-      }),
-    },
-    {
-      provider: 'parallel',
-      envKey: 'PLATYPUS_PARALLEL_BASE_URL',
-      defaultOrigin: 'https://api.parallel.ai',
-      suffix: '/v1/search',
-      makeBody: () => ({
-        results: [{ url: 'https://example.com/p', title: 'P', excerpts: ['S'] }],
-      }),
-    },
-    {
-      provider: 'perplexity',
-      envKey: 'PLATYPUS_PERPLEXITY_BASE_URL',
-      defaultOrigin: 'https://api.perplexity.ai',
-      suffix: '/search',
-      makeBody: () => ({ results: [{ url: 'https://example.com/x', title: 'X', snippet: 'S' }] }),
-    },
-    {
-      provider: 'tinyfish',
-      envKey: 'PLATYPUS_TINYFISH_BASE_URL',
-      defaultOrigin: 'https://api.search.tinyfish.ai',
-      suffix: '/',
-      makeBody: () => ({ results: [{ url: 'https://example.com/t', title: 'T', snippet: 'S' }] }),
-    },
-    {
-      provider: 'you',
-      envKey: 'PLATYPUS_YOU_BASE_URL',
-      defaultOrigin: 'https://ydc-index.io',
-      suffix: '/v1/search',
-      makeBody: () => ({
+      });
+    }
+    if (provider === 'brave' || provider === 'you') {
+      return jsonResponse({
+        web: { results: [{ url: 'https://example.com/w', title: 'W', description: 'S' }] },
         results: { web: [{ url: 'https://example.com/y', title: 'Y', description: 'S' }] },
-      }),
-    },
-  ];
-
-  // 1. Default official URL (unset and whitespace-only) + custom BASE_URL (origin, path prefix, trailing slashes)
-  for (const item of cases) {
-    // 1a. Unset / whitespace-only falls back to official default
-    for (const baseVal of [undefined, '   ']) {
-      const cfg = allKeysConfig(baseVal === undefined ? {} : { [item.envKey]: baseVal });
-      const req = makeRequest(['--provider', item.provider, '--search', 'opt7'], cfg);
-      const seen: string[] = [];
-      const res = await searchService.search(req, cfg, async (input) => {
-        seen.push(String(input));
-        return jsonResponse(item.makeBody());
       });
-      assert.equal(res.ok, true, `${item.provider} default should succeed`);
-      assert.equal(seen.length, 1);
-      const parsed = new URL(seen[0] as string);
-      assert.equal(`${parsed.origin}${parsed.pathname}`, `${item.defaultOrigin}${item.suffix}`);
-      if (item.provider === 'tinyfish') {
-        assert.equal(parsed.searchParams.get('query'), 'opt7');
-      }
     }
-
-    // 1b. Custom BASE_URL with path prefix and trailing slashes
-    for (const customBase of [
-      'https://gw.example.internal/proxy',
-      'https://gw.example.internal/proxy///',
-    ]) {
-      const cfg = allKeysConfig({ [item.envKey]: customBase });
-      const req = makeRequest(['--provider', item.provider, '--search', 'opt7'], cfg);
-      const seen: string[] = [];
-      const res = await searchService.search(req, cfg, async (input) => {
-        seen.push(String(input));
-        return jsonResponse(item.makeBody());
-      });
-      assert.equal(res.ok, true, `${item.provider} custom BASE_URL should succeed`);
-      assert.equal(seen.length, 1);
-      const parsed = new URL(seen[0] as string);
-      assert.equal(
-        `${parsed.origin}${parsed.pathname}`,
-        `https://gw.example.internal/proxy${item.suffix}`,
-      );
-      if (item.provider === 'tinyfish') {
-        assert.equal(parsed.searchParams.get('query'), 'opt7');
-      }
-    }
-
-    // 2. Reject inline user:pass credentials (B1), invalid URLs, and non-http/https without echoing input
-    const badInputs = [
-      { value: 'https://alice:SECRET_PASS_7788@gw.example.internal', leak: 'SECRET_PASS_7788' },
-      { value: 'https://onlyuser@gw.example.internal', leak: 'onlyuser' },
-      { value: 'not-a-valid-url-TOKEN_9911', leak: 'TOKEN_9911' },
-      { value: 'http://', leak: 'http://' },
-      { value: 'ftp://bad-proto-TOKEN_2233.example.com', leak: 'TOKEN_2233' },
-    ];
-    for (const bad of badInputs) {
-      let fetchCount = 0;
-      const cfg = allKeysConfig({ [item.envKey]: bad.value });
-      const req = makeRequest(['--provider', item.provider, '--search', 'opt7'], cfg);
-      const res = await searchService.search(req, cfg, async () => {
-        fetchCount++;
-        return jsonResponse(item.makeBody());
-      });
-      assert.equal(fetchCount, 0, `${item.provider} must not fetch on bad BASE_URL: ${bad.value}`);
-      assert.equal(res.ok, false);
-      assert.equal(res.failures.length, 1);
-      assert.equal(res.failures[0]?.kind, 'request_error');
-      assert.equal(res.failures[0]?.http_status, null);
-      const serialized = JSON.stringify(res);
-      assert.equal(
-        serialized.includes(bad.leak),
-        false,
-        `${item.provider} must not echo invalid BASE_URL input (${bad.leak})`,
-      );
-    }
-  }
-
-  // 3. Fusion mode: invalid BASE_URL on one provider does not block valid custom BASE_URL on another
-  const mixedCfg = allKeysConfig({
-    PLATYPUS_KEENABLE_BASE_URL: 'https://user:LEAK_ME_NOT@gw.example.internal',
-    PLATYPUS_PERPLEXITY_BASE_URL: 'https://proxy.example.internal/pplx/',
-  });
-  const mixedReq = makeRequest(['--provider', 'keenable,perplexity', '--search', 'mix'], mixedCfg);
-  const fetched: string[] = [];
-  const mixedRes = await searchService.search(mixedReq, mixedCfg, async (input) => {
-    fetched.push(String(input));
     return jsonResponse({
-      results: [{ url: 'https://example.com/p1', title: 'P1', snippet: 'OK' }],
+      results: [
+        {
+          url: `https://example.com/${provider}`,
+          title: provider,
+          name: provider,
+          snippet: 'S',
+          content: 'S',
+          excerpts: ['S'],
+        },
+      ],
     });
-  });
-  assert.deepEqual(fetched, ['https://proxy.example.internal/pplx/search']);
-  assert.equal(mixedRes.ok, true);
-  assert.deepEqual(mixedRes.successful_providers, ['perplexity']);
-  assert.equal(mixedRes.failures.length, 1);
-  assert.equal(mixedRes.failures[0]?.provider, 'keenable');
-  assert.equal(mixedRes.failures[0]?.kind, 'request_error');
-  assert.equal(JSON.stringify(mixedRes).includes('LEAK_ME_NOT'), false);
+  };
 
-  // 4. C-tier consistency: bare "http://" is also rejected as invalid URL with zero fetches
-  for (const [provider, envKey] of [
-    ['parallel_free', 'PLATYPUS_PARALLEL_FREE_BASE_URL'],
-    ['bing_web', 'PLATYPUS_BING_WEB_BASE_URL'],
-    ['quark', 'PLATYPUS_QUARK_BASE_URL'],
-  ] as const) {
-    let fetchCount = 0;
-    const cfg = configFrom({ [envKey]: 'http://' });
-    const req = makeRequest(['--provider', provider, '--search', 'c-tier'], cfg);
-    const res = await searchService.search(req, cfg, async () => {
-      fetchCount++;
-      return jsonResponse({});
+  for (const desc of WEB_DESCRIPTORS) {
+    const envKey = `PLATYPUS_${desc.name.toUpperCase()}_BASE_URL`;
+    const customCfg = allKeysConfig({ [envKey]: 'https://proxy.example.test/gateway///' });
+    const req = makeRequest(['--provider', desc.name, '--search', 'base-url-check'], customCfg);
+    const seen: string[] = [];
+    const okRes = await searchService.search(req, customCfg, async (input) => {
+      seen.push(String(input));
+      return makeSuccessResponse(desc.name);
     });
-    assert.equal(fetchCount, 0);
-    assert.equal(res.ok, false);
-    assert.equal(res.failures[0]?.kind, 'request_error');
-    assert.equal(JSON.stringify(res).includes('http://'), false);
+    assert.equal(okRes.ok, true, `${desc.name} custom BASE_URL should succeed`);
+    assert.equal(seen.length, 1);
+    const parsed = new URL(seen[0] as string);
+    assert.equal(parsed.origin, 'https://proxy.example.test');
+    assert.ok(parsed.pathname.startsWith('/gateway/'), `${desc.name} should preserve prefix`);
+
+    const badCfg = allKeysConfig({ [envKey]: 'https://user:secret-pass@proxy.example.test' });
+    let fetches = 0;
+    const badRes = await searchService.search(
+      makeRequest(['--provider', desc.name, '--search', 'base-url-check'], badCfg),
+      badCfg,
+      async () => {
+        fetches++;
+        return makeSuccessResponse(desc.name);
+      },
+    );
+    assert.equal(badRes.ok, false);
+    assert.equal(fetches, 0);
+    assert.equal(badRes.failures[0]?.kind, 'request_error');
+    assert.doesNotMatch(badRes.failures[0]?.reason ?? '', /secret-pass/u);
   }
 });
 

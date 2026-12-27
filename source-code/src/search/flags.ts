@@ -27,7 +27,6 @@ export const RESERVED_FLAGS: ReadonlySet<string> = new Set([
   ...COMMON_FLAGS,
   'help',
   'list',
-  'search',
   'env',
   'ai',
   'sanitized_by_ai',

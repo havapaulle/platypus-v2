@@ -28,7 +28,7 @@ export class AIFailureError extends Error {
   }
 }
 
-export function resolveAIErrorLogDir(): string {
+function resolveAIErrorLogDir(): string {
   const base = process.env.TMPDIR?.trim() || tmpdir();
   return join(base, 'platypus');
 }

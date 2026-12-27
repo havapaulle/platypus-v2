@@ -43,7 +43,7 @@ const PROTECTED_PATHS = ['search_queries'] as const;
 
 const MCP_REQUEST_ID = 1;
 
-export type ParallelFreeExtra = ProviderExtra<
+type ParallelFreeExtra = ProviderExtra<
   'parallel_free',
   {
     readonly objective?: string;
@@ -51,7 +51,7 @@ export type ParallelFreeExtra = ProviderExtra<
   }
 >;
 
-export interface ParallelFreeParams extends JsonObject {
+interface ParallelFreeParams extends JsonObject {
   readonly objective: string;
   readonly search_queries: readonly string[];
   readonly client_model?: string;

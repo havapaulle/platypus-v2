@@ -46,7 +46,7 @@ const OPTIONS: readonly OptionSpec[] = [
 
 const PROTECTED_PATHS = ['search_queries', 'advanced_settings'] as const;
 
-export type ParallelExtra = ProviderExtra<
+type ParallelExtra = ProviderExtra<
   'parallel',
   {
     readonly mode?: string;
@@ -55,7 +55,7 @@ export type ParallelExtra = ProviderExtra<
   }
 >;
 
-export interface ParallelParams extends JsonObject {
+interface ParallelParams extends JsonObject {
   readonly search_queries: readonly string[];
   readonly mode?: string;
   readonly objective?: string;

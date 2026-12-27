@@ -87,7 +87,7 @@ function braveSiteQuery(query: string, domains: readonly string[]): string {
   return combined.length <= 400 ? combined : query;
 }
 
-export type BraveExtra = ProviderExtra<
+type BraveExtra = ProviderExtra<
   'brave',
   {
     readonly country?: string;
@@ -99,7 +99,7 @@ export type BraveExtra = ProviderExtra<
   }
 >;
 
-export interface BraveParams extends JsonObject {
+interface BraveParams extends JsonObject {
   readonly q: string;
   readonly count: number;
   readonly freshness?: string;

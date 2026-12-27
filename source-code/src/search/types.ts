@@ -16,8 +16,6 @@ export type JsonObject = { readonly [field: string]: Json | undefined };
 
 export type WebId = (typeof WEB_DESCRIPTORS)[number]['name'];
 
-export type RegisteredId = WebId;
-
 /** 渠道档位：A（需 Key 高质量主力）/ B（需 Key 高性价比）/ C（免 Key 免费兜底）。 */
 export type ProviderTier = 'A' | 'B' | 'C';
 

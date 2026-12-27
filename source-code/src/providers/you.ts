@@ -67,7 +67,7 @@ const PROTECTED_PATHS = [
   'exclude_domains',
 ] as const;
 
-export type YouExtra = ProviderExtra<
+type YouExtra = ProviderExtra<
   'you',
   {
     readonly country?: string;
@@ -77,7 +77,7 @@ export type YouExtra = ProviderExtra<
   }
 >;
 
-export interface YouParams extends JsonObject {
+interface YouParams extends JsonObject {
   readonly query: string;
   readonly count: number;
   readonly freshness?: string;

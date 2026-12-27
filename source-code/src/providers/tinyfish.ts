@@ -75,7 +75,7 @@ const PROTECTED_PATHS = [
   'before_date',
 ] as const;
 
-export type TinyFishExtra = ProviderExtra<
+type TinyFishExtra = ProviderExtra<
   'tinyfish',
   {
     readonly language?: string;
@@ -87,7 +87,7 @@ export type TinyFishExtra = ProviderExtra<
   }
 >;
 
-export interface TinyFishParams extends JsonObject {
+interface TinyFishParams extends JsonObject {
   readonly query: string;
   readonly language?: string;
   readonly location?: string;

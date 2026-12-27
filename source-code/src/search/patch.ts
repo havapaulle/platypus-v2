@@ -80,7 +80,7 @@ function isForbiddenFieldName(name: string): boolean {
 }
 
 /** 拒绝把补丁写进传输、鉴权或请求控制字段，覆盖大小写与连字符/下划线变体。错误信息不回显输入字段名或内容。 */
-export function assertPatchSafeFields(value: Json, depth = 1): void {
+function assertPatchSafeFields(value: Json, depth = 1): void {
   if (value === null || typeof value !== 'object') return;
   if (Array.isArray(value)) {
     for (const item of value) assertPatchSafeFields(item, depth + 1);
@@ -340,7 +340,7 @@ function isAncestorOf(candidate: string, target: string): boolean {
 }
 
 /** 单渠道 GET 传输：只接受可确定编码的顶层标量，限制编码后长度。错误信息不回显输入字段名或内容。 */
-export function assertPatchScalarOnly(patch: JsonObject): void {
+function assertPatchScalarOnly(patch: JsonObject): void {
   const params = new URLSearchParams();
   let entryIndex = 0;
   for (const [key, value] of Object.entries(patch)) {

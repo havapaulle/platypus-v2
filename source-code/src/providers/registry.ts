@@ -10,11 +10,13 @@ import { RESERVED_FLAGS } from '../search/flags.js';
 import { validateProviderOptions } from '../search/schema.js';
 import type {
   AnyWebProviderDescriptor,
+  JsonObject,
+  ProviderExtra,
   ProviderListItemDTO,
   ProviderTier,
-  RegisteredId,
   WebDescriptorById,
   WebId,
+  WebProviderDescriptor,
 } from '../search/types.js';
 import { anysearchDescriptor } from './anysearch.js';
 import { bingWebDescriptor } from './bing_web.js';
@@ -59,9 +61,6 @@ function validateRegistry(): void {
   for (const desc of WEB_DESCRIPTORS) {
     if (names.has(desc.name)) throw new Error(`重复注册渠道: ${desc.name}`);
     names.add(desc.name);
-    if (desc.tier !== 'A' && desc.tier !== 'B' && desc.tier !== 'C') {
-      throw new Error(`渠道分档非法: ${desc.name}`);
-    }
     if (!desc.platypusProviderDescription.trim()) {
       throw new Error(`渠道缺少 platypusProviderDescription: ${desc.name}`);
     }
@@ -98,41 +97,38 @@ export const ALL_PROVIDERS: readonly AnyWebProviderDescriptor[] = [...WEB_DESCRI
 
 export const WEB_PROVIDER_IDS: readonly WebId[] = WEB_PROVIDERS.map((d) => d.name);
 
-export const REGISTERED_PROVIDER_IDS: readonly RegisteredId[] = WEB_PROVIDER_IDS;
-
-export const WEB_PROVIDER_REGISTRY: WebDescriptorById = {
-  exa: exaDescriptor,
-  keenable: keenableDescriptor,
-  perplexity: perplexityDescriptor,
-  epochal: epochalDescriptor,
-  parallel: parallelDescriptor,
-  brave: braveDescriptor,
-  tavily: tavilyDescriptor,
-  anysearch: anysearchDescriptor,
-  you: youDescriptor,
-  tinyfish: tinyfishDescriptor,
-  linkup: linkupDescriptor,
-  parallel_free: parallelFreeDescriptor,
-  bing_web: bingWebDescriptor,
-  quark: quarkDescriptor,
-};
-
-export const WEB_PROVIDER_MAP: ReadonlyMap<WebId, AnyWebProviderDescriptor> = new Map(
-  WEB_PROVIDERS.map((d) => [d.name, d]),
-);
+export const WEB_PROVIDER_REGISTRY: WebDescriptorById = Object.fromEntries(
+  WEB_DESCRIPTORS.map((d) => [d.name, d]),
+) as WebDescriptorById;
 
 export const DEFAULT_RRF_COEFFICIENTS: Readonly<Record<WebId, number>> = Object.fromEntries(
   WEB_PROVIDERS.map((d) => [d.name, d.web.capabilities.coefficient]),
 ) as Record<WebId, number>;
 
 export function isWebProvider(name: string): name is WebId {
-  return WEB_PROVIDER_MAP.has(name as WebId);
+  return Object.hasOwn(WEB_PROVIDER_REGISTRY, name);
 }
 
 export function getWebProvider<K extends WebId>(name: K): WebDescriptorById[K] {
   const desc = WEB_PROVIDER_REGISTRY[name];
   if (!desc) throw new Error(`未知网页渠道: ${name}`);
   return desc;
+}
+
+/**
+ * 单点存在类型边界：将运行时 `WebId` 解包为单个具体 `<Name, E, P>` 描述符传给泛型回调，
+ * 消除调用方的多分支 `switch`，同时保持回调内 `decode -> plan -> buildRequest -> extractRows` 的类型强关联。
+ */
+export function withWebProvider<R>(
+  name: WebId,
+  fn: <Name extends WebId, E, P extends JsonObject>(
+    descriptor: WebProviderDescriptor<Name, E, P>,
+  ) => R,
+): R {
+  const desc = getWebProvider(name);
+  return fn(
+    desc as unknown as WebProviderDescriptor<WebId, ProviderExtra<WebId, JsonObject>, JsonObject>,
+  );
 }
 
 export function getWebProvidersByTier(tier: ProviderTier): readonly AnyWebProviderDescriptor[] {

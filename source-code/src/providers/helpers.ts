@@ -11,7 +11,7 @@ import type { GetConfig } from '../config.js';
 import { type ProviderTier, ResponseError } from '../search/types.js';
 import { safeRequestId } from './safe-http.js';
 
-export type Row = Readonly<Record<string, unknown>>;
+type Row = Readonly<Record<string, unknown>>;
 
 export const TIER_LABELS: Readonly<Record<ProviderTier, string>> = {
   A: '需 Key 高质量',
@@ -109,14 +109,14 @@ export function extractResultsArray(
   return root.results;
 }
 
-export const HTML_NAMESPACE = 'http://www.w3.org/1999/xhtml';
+const HTML_NAMESPACE = 'http://www.w3.org/1999/xhtml';
 
 export type HtmlDocument = DefaultTreeAdapterTypes.Document;
-export type HtmlDocumentFragment = DefaultTreeAdapterTypes.DocumentFragment;
+type HtmlDocumentFragment = DefaultTreeAdapterTypes.DocumentFragment;
 export type HtmlElement = DefaultTreeAdapterTypes.Element;
-export type HtmlComment = DefaultTreeAdapterTypes.CommentNode;
-export type HtmlText = DefaultTreeAdapterTypes.TextNode;
-export type HtmlNode = DefaultTreeAdapterTypes.Node;
+type HtmlComment = DefaultTreeAdapterTypes.CommentNode;
+type HtmlText = DefaultTreeAdapterTypes.TextNode;
+type HtmlNode = DefaultTreeAdapterTypes.Node;
 export type HtmlParentNode = DefaultTreeAdapterTypes.ParentNode;
 
 const INLINE_TAG_NAMES = new Set([

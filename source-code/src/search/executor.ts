@@ -9,7 +9,7 @@
  */
 import type { GetConfig } from '../config.js';
 import { asRecord, asText } from '../providers/helpers.js';
-import { collectConfiguredSecrets, getWebProvider } from '../providers/registry.js';
+import { collectConfiguredSecrets, withWebProvider } from '../providers/registry.js';
 import {
   extractHeaderRequestId,
   formatHttpError,
@@ -45,8 +45,6 @@ import {
 } from './types.js';
 
 const MAX_REASON_CHARS = 160;
-
-export { sanitizeSecretText };
 
 /** 对错误原因文本执行凭据脱敏、控制字符替换与最大 160 码点截断，防止敏感信息或超长报错污染输出。 */
 function sanitizeReason(raw: string, secrets: readonly string[]): string | undefined {
@@ -375,48 +373,6 @@ function prepareProvider<Name extends WebId, E, P extends JsonObject>(
   };
 }
 
-function prepareForWebId(
-  name: WebId,
-  req: SearchRequestDTO,
-  getConfig: GetConfig,
-  secrets: readonly string[],
-): PlannedEntry {
-  switch (name) {
-    case 'exa':
-      return prepareProvider(getWebProvider('exa'), req, getConfig, secrets);
-    case 'keenable':
-      return prepareProvider(getWebProvider('keenable'), req, getConfig, secrets);
-    case 'perplexity':
-      return prepareProvider(getWebProvider('perplexity'), req, getConfig, secrets);
-    case 'epochal':
-      return prepareProvider(getWebProvider('epochal'), req, getConfig, secrets);
-    case 'parallel':
-      return prepareProvider(getWebProvider('parallel'), req, getConfig, secrets);
-    case 'brave':
-      return prepareProvider(getWebProvider('brave'), req, getConfig, secrets);
-    case 'tavily':
-      return prepareProvider(getWebProvider('tavily'), req, getConfig, secrets);
-    case 'anysearch':
-      return prepareProvider(getWebProvider('anysearch'), req, getConfig, secrets);
-    case 'you':
-      return prepareProvider(getWebProvider('you'), req, getConfig, secrets);
-    case 'tinyfish':
-      return prepareProvider(getWebProvider('tinyfish'), req, getConfig, secrets);
-    case 'linkup':
-      return prepareProvider(getWebProvider('linkup'), req, getConfig, secrets);
-    case 'parallel_free':
-      return prepareProvider(getWebProvider('parallel_free'), req, getConfig, secrets);
-    case 'bing_web':
-      return prepareProvider(getWebProvider('bing_web'), req, getConfig, secrets);
-    case 'quark':
-      return prepareProvider(getWebProvider('quark'), req, getConfig, secrets);
-    default: {
-      const exhaustive: never = name;
-      throw new Error(`未知网页渠道: ${String(exhaustive)}`);
-    }
-  }
-}
-
 /**
  * 批量预检入口：先收集全部已配置密钥供后续错误脱敏使用，
  * 再按用户选择顺序逐一完成 `decode` -> `plan` -> 配置检查。
@@ -426,7 +382,9 @@ export function prepareBatch(req: SearchRequestDTO, getConfig: GetConfig): reado
   const entries: PlannedEntry[] = [];
 
   for (const name of req.selection.names) {
-    entries.push(prepareForWebId(name, req, getConfig, secrets));
+    entries.push(
+      withWebProvider(name, (descriptor) => prepareProvider(descriptor, req, getConfig, secrets)),
+    );
   }
 
   return entries;

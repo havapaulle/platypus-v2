@@ -538,7 +538,7 @@ function parseBingDate(raw: string): string | null {
   return null;
 }
 
-export type BingWebExtra = ProviderExtra<
+type BingWebExtra = ProviderExtra<
   'bing_web',
   {
     readonly mkt?: string;
@@ -547,7 +547,7 @@ export type BingWebExtra = ProviderExtra<
   }
 >;
 
-export interface BingWebParams extends JsonObject {
+interface BingWebParams extends JsonObject {
   readonly q: string;
   readonly count: number;
   readonly mkt?: string;

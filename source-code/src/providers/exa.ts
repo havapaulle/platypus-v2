@@ -101,7 +101,7 @@ const PROTECTED_PATHS = [
   'excludeDomains',
 ] as const;
 
-export type ExaExtra = ProviderExtra<
+type ExaExtra = ProviderExtra<
   'exa',
   {
     readonly type?: string;
@@ -115,7 +115,7 @@ export type ExaExtra = ProviderExtra<
   }
 >;
 
-export interface ExaParams extends JsonObject {
+interface ExaParams extends JsonObject {
   readonly query: string;
   readonly numResults: number;
   readonly type?: string;

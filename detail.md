@@ -44,7 +44,7 @@
 | `bing_web` | C 档 | 否 | 0.5 | GET / HTML | 不支持（`dates: 'unsupported'`；单家预检报错，多渠道记 `date_not_supported`） | `q` 追加 `site:` / `-site:`（总长 ≤400） |
 | `quark` | C 档 | 否 | 0.5 | GET / HTML 卡片 JSON | 本地 `utcDay` 复核 `[L,U]`（由卡片 `sourceProps.time` 正 Unix 秒解析，`1970-01-01T00:00:01Z` 至 `2100-01-01T00:00:00Z`） | 本地过滤 |
 
-> 注：知乎、豆包已移出主程序，作为独立薄客户端独立交付（位于仓库 `standalone/`，不随主 skill 发布，不回流为 Z 档）。
+> 注：知乎、豆包已移出主程序，不随主 skill 发布，也不回流为 Z 档。
 
 ---
 
@@ -73,7 +73,7 @@ flowchart LR
 - `search/executor.ts`：批次预检与 `ReadySearch` 工厂（本地构包异常捕获 `request_error`、独立超时、禁止重定向、支持 `json`/`text` 响应读取以承载 MCP SSE 与网页 HTML 渠道、全渠道非 200 错误体丢弃、脱敏）。
 - `search/fuse.ts`：规范化 URL 聚票、单家原序 / 多家 RRF 计分、全局 `max_per_host` 限额及统计扣减。
 - `search/run.ts`：`UnifiedSearchService` 编排并发执行、三态归并、RRF 融合与 AI 清洗，产出 `UnifiedResponseDTO`。
-- `providers/registry.ts`：14 家网页渠道（A/B/C 三档）静态注册表（`WEB_DESCRIPTORS`、`WEB_PROVIDER_REGISTRY`、`formatProviderList`），启动期自检唯一性、分档合法性、描述非空、C 档零 `requiredConfig` 与正系数；新增网页渠道时同步在 `search/executor.ts` 的 `prepareForWebId` 补齐对应 `case` 分支（`never` 穷举保护类型绑定）。
+- `providers/registry.ts`：14 家网页渠道（A/B/C 三档）静态注册表（`WEB_DESCRIPTORS`、自动派生的 `WEB_PROVIDER_REGISTRY`、单点存在类型边界 `withWebProvider`、`formatProviderList`），启动期自检唯一性、分档合法性、描述非空、C 档零 `requiredConfig` 与正系数；新增网页渠道只需新建 `providers/<id>.ts` 并在 `providers/registry.ts` 注册，无需改动 `search/executor.ts`。
 - `providers/*.ts`：各网页渠道 `WebProviderDescriptor` 实现（含新增 C 档 `parallel_free.ts`、`bing_web.ts`、`quark.ts`）与公共 `helpers.ts`（基于 WHATWG HTML5 解析器 `parse5` 的活动 DOM 遍历、文本清洗与 `acorn` 静态脚本 AST 识别，打包内联进单文件产物并附 LICENSE） / `safe-http.ts`。
 - `ai/clean.ts`、`ai/links.ts`、`ai/failure.ts`、`ai/client/openai.ts`、`ai/client/sse.ts`：RRF 后片段清洗、基于 CommonMark/GFM 词法、HTML 标签/`srcset` 解析与双协议合成基准 WHATWG URL 的按上下文链接篡改校验、严格 JSON 校验、失败回退及 `$TMPDIR/platypus/ai-errors-log-<uuid>.txt` 脱敏日志写入。
 - `search/search.test.ts`：v2 全契约测试套件。

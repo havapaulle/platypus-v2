@@ -50,7 +50,7 @@ const PROTECTED_PATHS = [
   'toDate',
 ] as const;
 
-export type LinkupExtra = ProviderExtra<
+type LinkupExtra = ProviderExtra<
   'linkup',
   {
     readonly depth?: string;
@@ -58,7 +58,7 @@ export type LinkupExtra = ProviderExtra<
   }
 >;
 
-export interface LinkupParams extends JsonObject {
+interface LinkupParams extends JsonObject {
   readonly q: string;
   readonly maxResults: number;
   readonly outputType: string;

@@ -25,7 +25,7 @@ import type {
  * 统一搜索服务默认实现。
  * `fetchImpl` 支持测试注入，生产环境默认使用 Node 内置全局 `fetch`。
  */
-export class UnifiedSearchService implements SearchService {
+class UnifiedSearchService implements SearchService {
   async search(
     req: SearchRequestDTO,
     getConfig: GetConfig,

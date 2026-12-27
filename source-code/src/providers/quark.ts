@@ -1165,14 +1165,14 @@ function isExternalHttpUrl(raw: string): boolean {
   return !QUARK_INTERNAL_HOST_RE.test(parsed.hostname);
 }
 
-export type QuarkExtra = ProviderExtra<
+type QuarkExtra = ProviderExtra<
   'quark',
   {
     readonly page?: number;
   }
 >;
 
-export interface QuarkParams extends JsonObject {
+interface QuarkParams extends JsonObject {
   readonly q: string;
   readonly page?: number;
 }

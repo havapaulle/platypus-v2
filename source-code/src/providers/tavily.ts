@@ -80,7 +80,7 @@ const PROTECTED_PATHS = [
   'filter_by_published_date',
 ] as const;
 
-export type TavilyExtra = ProviderExtra<
+type TavilyExtra = ProviderExtra<
   'tavily',
   {
     readonly search_depth?: string;
@@ -92,7 +92,7 @@ export type TavilyExtra = ProviderExtra<
   }
 >;
 
-export interface TavilyParams extends JsonObject {
+interface TavilyParams extends JsonObject {
   readonly query: string;
   readonly max_results: number;
   readonly search_depth?: string;
