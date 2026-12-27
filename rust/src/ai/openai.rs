@@ -178,7 +178,7 @@ async fn read_completion_stream(response: reqwest::Response) -> Result<String, A
         Ok(false)
     };
 
-    let mut drain_lines = |raw_buf: &mut Vec<u8>,
+    let drain_lines = |raw_buf: &mut Vec<u8>,
                            ended: bool,
                            current_event: &mut String,
                            data_lines: &mut Vec<String>,

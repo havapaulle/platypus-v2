@@ -179,7 +179,18 @@ impl ReadySearch {
                             None,
                         );
                     }
-                    let reason = if err.is_connect() {
+                    let mut is_conn_refused = false;
+                    let mut source: Option<&(dyn std::error::Error + 'static)> = Some(&err);
+                    while let Some(e) = source {
+                        if let Some(io_err) = e.downcast_ref::<std::io::Error>() {
+                            if io_err.kind() == std::io::ErrorKind::ConnectionRefused {
+                                is_conn_refused = true;
+                                break;
+                            }
+                        }
+                        source = e.source();
+                    }
+                    let reason = if is_conn_refused {
                         "network_error: ECONNREFUSED".to_string()
                     } else {
                         "network_error".to_string()

@@ -1,9 +1,10 @@
 use platypus::ai::links::{find_newly_added_link, parse_srcset_urls};
 use platypus::config::{config_from_map, parse_env_content};
 use platypus::providers::bing_web::decode_bing_target_url;
+use platypus::providers::helpers::build_get_url;
 use platypus::providers::registry::{
-    all_descriptors, all_web_provider_ids, format_provider_list, get_web_provider,
-    get_web_providers_by_tier,
+    all_descriptors, all_web_provider_ids, find_web_provider, format_provider_list,
+    get_web_provider, get_web_providers_by_tier, validate_registry,
 };
 use platypus::safe_http::sanitize_secret_text;
 use platypus::search::date::{parse_date_window, shift_day, valid_day};
@@ -12,12 +13,13 @@ use platypus::search::filter::{
 };
 use platypus::search::options::{QueryLanguage, detect_query_language, parse_search_request};
 use platypus::search::origin::{
-    cleanup_expired_origin_dirs, resolve_origin_response_max_bytes, serialize_origin_payload,
+    check_owner_uid, cleanup_expired_origin_dirs, resolve_origin_response_max_bytes,
+    serialize_origin_payload,
 };
 use platypus::search::patch::{PatchMergeOptions, apply_patch, parse_patch_text};
 use platypus::search::run::{build_http_client, execute_search};
 use platypus::search::schema::format_provider_help;
-use platypus::search::types::{AIRequestDTO, ProviderTier, WebId};
+use platypus::search::types::{AIRequestDTO, FailureKind, ProviderTier, WebId};
 use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -82,13 +84,15 @@ async fn start_mock_http_server(
 
 #[test]
 fn registry_and_help_invariants() {
+    assert_eq!(validate_registry(), Ok(()));
     let all = all_descriptors();
-    assert_eq!(all.len(), 14);
-    assert_eq!(all_web_provider_ids().len(), 14);
+    assert_eq!(all.len(), 13);
+    assert_eq!(all_web_provider_ids().len(), 13);
+    assert!(find_web_provider(WebId::Quark).is_none());
     let tiers = get_web_providers_by_tier(ProviderTier::A).len()
         + get_web_providers_by_tier(ProviderTier::B).len()
         + get_web_providers_by_tier(ProviderTier::C).len();
-    assert_eq!(tiers, 14);
+    assert_eq!(tiers, 13);
 
     for desc in all {
         let help = format_provider_help(desc);
@@ -102,9 +106,9 @@ fn registry_and_help_invariants() {
     }
 
     let list = format_provider_list(&cfg(&[]));
-    assert_eq!(list.len(), 14);
+    assert_eq!(list.len(), 13);
     let free_cnt = list.iter().filter(|i| i.free && i.configured).count();
-    assert_eq!(free_cnt, 3);
+    assert_eq!(free_cnt, 2);
 }
 
 #[test]
@@ -139,14 +143,61 @@ fn date_window_and_options_preflight() {
 
     let clevel = parse_search_request(
         &s(&["--provider", "clevel", "--search", "测试中文查询"]),
-        &cfg(&[("PLATYPUS_RRF_COEFFICIENTS_ZH", r#"{"quark":2.0}"#)]),
+        &cfg(&[("PLATYPUS_RRF_COEFFICIENTS_ZH", r#"{"bing_web":2.0}"#)]),
         30000,
         AIRequestDTO::default(),
         None,
     )
     .unwrap();
     assert_eq!(clevel.selection.mode_str(), "fusion");
-    assert_eq!(clevel.selection.names().len(), 3);
+    assert_eq!(clevel.selection.names().len(), 2);
+
+    // Unregistered provider `quark` must be rejected in selection & RRF coefficients
+    assert!(parse_search_request(&s(&["--provider", "quark", "--search", "node"]), &empty, 30000, AIRequestDTO::default(), None).is_err());
+    assert!(parse_search_request(
+        &s(&["--provider", "clevel", "--search", "测试"]),
+        &cfg(&[("PLATYPUS_RRF_COEFFICIENTS_ZH", r#"{"quark":2.0}"#)]),
+        30000,
+        AIRequestDTO::default(),
+        None,
+    ).is_err());
+
+    // P2-4: upper bound matches JS Number.MAX_SAFE_INTEGER (9007199254740991)
+    let snip_err = parse_search_request(
+        &s(&["--provider", "exa", "--search", "node", "--snippet_max_chars", "0"]),
+        &empty,
+        30000,
+        AIRequestDTO::default(),
+        None,
+    )
+    .err()
+    .unwrap()
+    .0;
+    assert!(snip_err.contains("1-9007199254740991"), "got: {snip_err}");
+    let host_err = parse_search_request(
+        &s(&["--provider", "exa", "--search", "node", "--max_per_host", "0"]),
+        &empty,
+        30000,
+        AIRequestDTO::default(),
+        None,
+    )
+    .err()
+    .unwrap()
+    .0;
+    assert!(host_err.contains("1-9007199254740991"), "got: {host_err}");
+
+    // Empty --provider returns full multiline usage prompt
+    let empty_prov_err = parse_search_request(
+        &s(&["--provider", "", "--search", "node"]),
+        &empty,
+        30000,
+        AIRequestDTO::default(),
+        None,
+    )
+    .err()
+    .unwrap()
+    .0;
+    assert!(empty_prov_err.contains("支持的统一网页渠道:"), "got: {empty_prov_err}");
 }
 
 #[test]
@@ -452,8 +503,385 @@ async fn end_to_end_fusion_origin_files_failure_and_ai_clean() {
     }
     let _ = tokio::fs::remove_dir_all(&tmp_dir).await;
 
-    // Verify get_web_provider works for all 14 WebIds
-    for id in WebId::ALL {
-        assert_eq!(get_web_provider(*id).name, *id);
+    // Verify get_web_provider works for all registered providers
+    for id in all_web_provider_ids() {
+        assert_eq!(get_web_provider(id).name, id);
     }
+}
+
+#[test]
+fn p1_p2_regression_unit_checks() {
+    // P1-2: check_owner_uid returns true for current user's newly created dir
+    let dir = std::env::temp_dir().join(format!("platypus-uid-test-{}", uuid::Uuid::new_v4()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let meta = std::fs::symlink_metadata(&dir).unwrap();
+    assert!(check_owner_uid(&meta));
+    let _ = std::fs::remove_dir_all(&dir);
+
+    // P1-4: double HTML entity decoding bypass must be blocked
+    assert!(
+        find_newly_added_link(
+            "See [doc](https://a.test/?x=&amp;amp;y=1) here",
+            "See https://a.test/?x=&y=1 here"
+        )
+        .is_some(),
+        "double-entity-decoded link mutation must be caught"
+    );
+    // P1-4: fenced code block `[a]: /evil-code` must NOT be treated as Markdown ref def
+    assert_eq!(
+        find_newly_added_link("Plain text", "```\n[a]: /evil-code\n```"),
+        None
+    );
+    assert!(
+        find_newly_added_link("```\n[a]: /secret-path\n```", "[click](/secret-path)").is_some(),
+        "code block ref def must not enter whitelist"
+    );
+
+    // P1-5: compound field names & multi-layer escaped quoted values with spaces
+    let redacted = sanitize_secret_text(
+        r#"{\"api_key\":\"super secret spaces\"} \\"token\\":\\"a b c\\" my_token=tok999999"#,
+        &[],
+    );
+    assert!(!redacted.contains("super secret spaces"), "got: {redacted}");
+    assert!(!redacted.contains("a b c"), "got: {redacted}");
+    assert!(!redacted.contains("tok999999"), "got: {redacted}");
+
+    // P2-3: `.env` unquoted inline `#` comment without preceding space
+    let env_vars = parse_env_content("PLATYPUS_EXA_API_KEY=realkey#inlinecomment\n");
+    assert_eq!(
+        env_vars.get("PLATYPUS_EXA_API_KEY").map(String::as_str),
+        Some("realkey")
+    );
+
+    // P3: build_get_url overwrites duplicate query keys from base_url
+    let mut params = serde_json::Map::new();
+    params.insert("q".to_string(), json!("rust"));
+    params.insert("count".to_string(), json!(5));
+    let built = build_get_url("https://api.example.test/search?q=old&keep=1", &params).unwrap();
+    let parsed = Url::parse(&built).unwrap();
+    let pairs: Vec<(String, String)> = parsed
+        .query_pairs()
+        .map(|(k, v)| (k.into_owned(), v.into_owned()))
+        .collect();
+    assert_eq!(
+        pairs,
+        vec![
+            ("q".to_string(), "rust".to_string()),
+            ("keep".to_string(), "1".to_string()),
+            ("count".to_string(), "5".to_string()),
+        ]
+    );
+}
+
+#[tokio::test]
+async fn p2_1_body_timeout_preserves_http_status_200() {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    let handle = tokio::spawn(async move {
+        if let Ok((mut stream, _)) = listener.accept().await {
+            let mut buf = [0u8; 4096];
+            let _ = stream.read(&mut buf).await;
+            let _ = stream
+                .write_all(
+                    b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 500\r\n\r\n{\"results\":[",
+                )
+                .await;
+            let _ = stream.flush().await;
+            tokio::time::sleep(Duration::from_secs(5)).await;
+        }
+    });
+
+    let test_cfg = cfg(&[
+        ("PLATYPUS_EXA_API_KEY", "exa-key"),
+        ("PLATYPUS_EXA_BASE_URL", &format!("http://127.0.0.1:{}", addr.port())),
+    ]);
+    let req = parse_search_request(
+        &s(&["--provider", "exa", "--search", "timeout test"]),
+        &test_cfg,
+        300,
+        AIRequestDTO::default(),
+        None,
+    )
+    .unwrap();
+    let client = build_http_client();
+    let res = execute_search(&req, &test_cfg, &client).await.unwrap();
+    handle.abort();
+
+    assert!(!res.ok);
+    assert_eq!(res.failures.len(), 1);
+    assert_eq!(res.failures[0].kind, FailureKind::Timeout);
+    assert_eq!(res.failures[0].http_status, Some(200));
+    assert_eq!(res.providers["exa"].http_status, Some(200));
+}
+
+#[tokio::test]
+async fn p2_2_openai_sse_bare_cr_eof_and_retry() {
+    let calls = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let calls_c = calls.clone();
+    let (base_url, handle) = start_mock_http_server(Arc::new(move |path, _body| {
+        if path.starts_with("/exa") {
+            (
+                200,
+                "application/json".to_string(),
+                json!({
+                    "results": [
+                        {
+                            "url": "https://example.com/sse-doc",
+                            "title": "SSE Doc",
+                            "highlights": ["Raw noisy snippet"]
+                        }
+                    ]
+                })
+                .to_string(),
+                vec![],
+            )
+        } else if path.starts_with("/ai/v1/chat/completions") {
+            let attempt = calls_c.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            if attempt == 0 {
+                // Retryable 429 with Retry-After-Ms: 10
+                (
+                    429,
+                    "application/json".to_string(),
+                    r#"{"error":"rate limited"}"#.to_string(),
+                    vec![("Retry-After-Ms".to_string(), "10".to_string())],
+                )
+            } else {
+                // Bare `\r` line endings with `data: [DONE]\r\r` at EOF
+                let sse = concat!(
+                    "data: {\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"[\\\"Clean SSE\\\"]\"}}]}\r\r",
+                    "data: {\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}]}\r\r",
+                    "data: [DONE]\r\r"
+                );
+                (200, "text/event-stream".to_string(), sse.to_string(), vec![])
+            }
+        } else {
+            (404, "text/plain".to_string(), "not found".to_string(), vec![])
+        }
+    }))
+    .await;
+
+    let test_cfg = cfg(&[
+        ("PLATYPUS_EXA_API_KEY", "exa-key"),
+        ("PLATYPUS_EXA_BASE_URL", &format!("{base_url}/exa")),
+        ("PLATYPUS_AI_FORMAT", "openai"),
+        ("PLATYPUS_AI_API_KEY", "ai-key"),
+        ("PLATYPUS_AI_MODEL", "mock-model"),
+        ("PLATYPUS_AI_STREAM", "true"),
+        ("PLATYPUS_AI_BASE_URL", &format!("{base_url}/ai/v1")),
+    ]);
+    let req = parse_search_request(
+        &s(&["--provider", "exa", "--search", "sse test"]),
+        &test_cfg,
+        5_000,
+        AIRequestDTO {
+            enabled: true,
+            prompt: None,
+            timeout_raw: None,
+        },
+        None,
+    )
+    .unwrap();
+    let client = build_http_client();
+    let res = execute_search(&req, &test_cfg, &client).await.unwrap();
+    handle.abort();
+
+    assert!(res.ok);
+    assert_eq!(res.ai.status, "ok");
+    assert_eq!(res.results[0].cleaned_snippet.as_deref(), Some("Clean SSE"));
+    assert_eq!(calls.load(std::sync::atomic::Ordering::SeqCst), 2);
+}
+
+#[tokio::test]
+async fn p2_5_remaining_eight_providers_end_to_end_mock() {
+    let seen_paths = Arc::new(std::sync::Mutex::new(Vec::<(String, String)>::new()));
+    let seen_c = seen_paths.clone();
+
+    let (base_url, handle) = start_mock_http_server(Arc::new(move |path, body| {
+        seen_c.lock().unwrap().push((path.clone(), body.clone()));
+        if path.starts_with("/perplexity/search") {
+            let parsed: Value = serde_json::from_str(&body).unwrap_or(Value::Null);
+            assert_eq!(parsed["search_after_date_filter"], "01/01/2026");
+            assert_eq!(parsed["search_before_date_filter"], "01/11/2026");
+            (
+                200,
+                "application/json".to_string(),
+                json!({
+                    "results": [{"url": "https://p.example/1", "title": "Pplx", "snippet": "Pplx snip", "date": "2026-01-05"}]
+                })
+                .to_string(),
+                vec![],
+            )
+        } else if path.starts_with("/epochal/v1/search") {
+            let parsed: Value = serde_json::from_str(&body).unwrap_or(Value::Null);
+            assert_eq!(parsed["published_after"], "2026-01-01T00:00:00Z");
+            assert_eq!(parsed["published_before"], "2026-01-10T23:59:59Z");
+            (
+                200,
+                "application/json".to_string(),
+                json!({
+                    "results": [{"url": "https://e.example/1", "title": "Epochal", "snippet": "Epochal snip", "published_at": "2026-01-06T00:00:00Z"}]
+                })
+                .to_string(),
+                vec![],
+            )
+        } else if path.starts_with("/parallel/v1/search") {
+            let parsed: Value = serde_json::from_str(&body).unwrap_or(Value::Null);
+            assert_eq!(parsed["advanced_settings"]["source_policy"]["after_date"], "2026-01-01");
+            (
+                200,
+                "application/json".to_string(),
+                json!({
+                    "results": [{"url": "https://par.example/1", "title": "Parallel", "excerpts": ["Par snip"], "publish_date": "2026-01-07"}]
+                })
+                .to_string(),
+                vec![],
+            )
+        } else if path.starts_with("/brave/res/v1/web/search") {
+            assert!(path.contains("freshness=2026-01-01to2026-01-10"), "brave path: {path}");
+            (
+                200,
+                "application/json".to_string(),
+                json!({
+                    "web": {"results": [{"url": "https://b.example/1", "title": "Brave", "description": "Brave snip", "page_age": "2026-01-04T00:00:00"}]}
+                })
+                .to_string(),
+                vec![],
+            )
+        } else if path.starts_with("/anysearch/v1/search") {
+            (
+                200,
+                "application/json".to_string(),
+                json!({
+                    "code": 0,
+                    "data": {"results": [{"url": "https://a.example/1", "title": "AnySearch", "snippet": "Any snip", "published_at": "2026-01-03T12:00:00Z"}]}
+                })
+                .to_string(),
+                vec![],
+            )
+        } else if path.starts_with("/you/v1/search") {
+            let parsed: Value = serde_json::from_str(&body).unwrap_or(Value::Null);
+            assert_eq!(parsed["freshness"], "2026-01-01to2026-01-10");
+            (
+                200,
+                "application/json".to_string(),
+                json!({
+                    "results": {"web": [{"url": "https://y.example/1", "title": "You", "contents": {"highlights": ["You snip"]}, "page_age": "2026-01-08"}]}
+                })
+                .to_string(),
+                vec![],
+            )
+        } else if path.starts_with("/tinyfish/") {
+            assert!(path.contains("after_date=2026-01-01"), "tinyfish path: {path}");
+            assert!(path.contains("before_date=2026-01-10"), "tinyfish path: {path}");
+            (
+                200,
+                "application/json".to_string(),
+                json!({
+                    "results": [{"url": "https://tf.example/1", "title": "TinyFish", "snippet": "TF snip", "date": "2026-01-09"}]
+                })
+                .to_string(),
+                vec![],
+            )
+        } else if path.starts_with("/linkup/v1/search") {
+            let parsed: Value = serde_json::from_str(&body).unwrap_or(Value::Null);
+            assert_eq!(parsed["fromDate"], "2026-01-01");
+            assert_eq!(parsed["toDate"], "2026-01-10");
+            (
+                200,
+                "application/json".to_string(),
+                json!({
+                    "results": [{"url": "https://lu.example/1", "name": "Linkup", "content": "Linkup snip", "publishedAt": "2026-01-02"}]
+                })
+                .to_string(),
+                vec![],
+            )
+        } else {
+            (404, "text/plain".to_string(), format!("unknown path {path}"), vec![])
+        }
+    }))
+    .await;
+
+    let test_cfg = cfg(&[
+        ("PLATYPUS_PERPLEXITY_API_KEY", "k-pplx"),
+        ("PLATYPUS_PERPLEXITY_BASE_URL", &format!("{base_url}/perplexity")),
+        ("PLATYPUS_EPOCHAL_API_KEY", "k-epochal"),
+        ("PLATYPUS_EPOCHAL_BASE_URL", &format!("{base_url}/epochal")),
+        ("PLATYPUS_PARALLEL_API_KEY", "k-par"),
+        ("PLATYPUS_PARALLEL_BASE_URL", &format!("{base_url}/parallel")),
+        ("PLATYPUS_BRAVE_API_KEY", "k-brave"),
+        ("PLATYPUS_BRAVE_BASE_URL", &format!("{base_url}/brave")),
+        ("PLATYPUS_ANYSEARCH_API_KEY", "k-any"),
+        ("PLATYPUS_ANYSEARCH_BASE_URL", &format!("{base_url}/anysearch")),
+        ("PLATYPUS_YOU_API_KEY", "k-you"),
+        ("PLATYPUS_YOU_BASE_URL", &format!("{base_url}/you")),
+        ("PLATYPUS_TINYFISH_API_KEY", "k-tf"),
+        ("PLATYPUS_TINYFISH_BASE_URL", &format!("{base_url}/tinyfish")),
+        ("PLATYPUS_LINKUP_API_KEY", "k-lu"),
+        ("PLATYPUS_LINKUP_BASE_URL", &format!("{base_url}/linkup")),
+    ]);
+
+    let req = parse_search_request(
+        &s(&[
+            "--provider",
+            "perplexity,epochal,parallel,brave,anysearch,you,tinyfish,linkup",
+            "--search",
+            "rust lts",
+            "--between",
+            "2026-01-01,2026-01-10",
+            "--limit",
+            "20",
+        ]),
+        &test_cfg,
+        10_000,
+        AIRequestDTO::default(),
+        None,
+    )
+    .unwrap();
+
+    let client = build_http_client();
+    let res = execute_search(&req, &test_cfg, &client).await.unwrap();
+
+    assert!(res.ok, "failures: {:?}", res.failures);
+    assert_eq!(res.successful_providers.len(), 8);
+    assert_eq!(res.failures.len(), 0);
+    assert_eq!(res.results.len(), 8);
+
+    // Date boundary checks: Linkup <= 1970-01-01 fails single-provider planning; Perplexity 9999-12-31 skips cleanly in fusion
+    let edge_req = parse_search_request(
+        &s(&[
+            "--provider",
+            "linkup",
+            "--search",
+            "epoch",
+            "--before",
+            "1970-01-01",
+        ]),
+        &test_cfg,
+        5_000,
+        AIRequestDTO::default(),
+        None,
+    )
+    .unwrap();
+    assert!(execute_search(&edge_req, &test_cfg, &client).await.is_err());
+
+    let pplx_max_req = parse_search_request(
+        &s(&[
+            "--provider",
+            "perplexity,epochal",
+            "--search",
+            "far future",
+            "--before",
+            "9999-12-31",
+        ]),
+        &test_cfg,
+        5_000,
+        AIRequestDTO::default(),
+        None,
+    )
+    .unwrap();
+    let pplx_max_res = execute_search(&pplx_max_req, &test_cfg, &client).await.unwrap();
+    assert_eq!(pplx_max_res.skipped.len(), 1);
+    assert_eq!(pplx_max_res.skipped[0].provider, WebId::Perplexity);
+
+    handle.abort();
 }

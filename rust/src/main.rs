@@ -1,7 +1,8 @@
 use platypus::CLI_COMMAND;
 use platypus::config::load_config;
 use platypus::providers::registry::{
-    all_web_provider_ids, format_provider_list, get_web_provider, get_web_providers_by_tier,
+    all_web_provider_ids, find_web_provider, format_provider_list, get_web_providers_by_tier,
+    validate_registry,
 };
 use platypus::search::options::parse_search_request;
 use platypus::search::run::{build_http_client, execute_search};
@@ -194,6 +195,7 @@ fn parse_provider_timeout(raw: Option<&str>) -> Result<u64, String> {
 }
 
 async fn run_cli() -> Result<bool, String> {
+    validate_registry()?;
     let args: Vec<String> = std::env::args().skip(1).collect();
     let opts = parse_wrapper(&args)?;
 
@@ -203,11 +205,11 @@ async fn run_cli() -> Result<bool, String> {
             return Ok(true);
         }
         Command::ProviderHelp(name) => {
-            let Some(id) = WebId::from_name(&name) else {
+            let Some(desc) = WebId::from_name(&name).and_then(find_web_provider) else {
                 let ids: Vec<&str> = all_web_provider_ids().iter().map(|i| i.as_str()).collect();
                 return Err(format!("未知网页渠道: {name}（支持: {}）", ids.join(", ")));
             };
-            println!("{}", format_provider_help(get_web_provider(id)));
+            println!("{}", format_provider_help(desc));
             return Ok(true);
         }
         Command::List => {

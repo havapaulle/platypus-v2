@@ -99,25 +99,45 @@ pub fn extract_results_array(
 
 pub fn build_get_url(base_url: &str, params: &JsonObject) -> Result<String, String> {
     let mut url = Url::parse(base_url).map_err(|_| "上游服务根地址不是有效 URL".to_string())?;
-    {
-        let mut pairs = url.query_pairs_mut();
-        for (name, value) in params {
-            if value.is_null() {
-                continue;
+    let mut merged: Vec<(String, String)> = url
+        .query_pairs()
+        .map(|(k, v)| (k.into_owned(), v.into_owned()))
+        .collect();
+    for (name, value) in params {
+        if value.is_null() {
+            continue;
+        }
+        let encoded = match value {
+            Value::String(s) => s.clone(),
+            Value::Array(arr) => arr
+                .iter()
+                .map(|item| match item {
+                    Value::String(s) => s.clone(),
+                    other => other.to_string(),
+                })
+                .collect::<Vec<_>>()
+                .join(","),
+            other => other.to_string(),
+        };
+        if let Some(pos) = merged.iter().position(|(k, _)| k == name) {
+            merged[pos].1 = encoded;
+            let mut idx = pos + 1;
+            while idx < merged.len() {
+                if merged[idx].0 == *name {
+                    merged.remove(idx);
+                } else {
+                    idx += 1;
+                }
             }
-            let encoded = match value {
-                Value::String(s) => s.clone(),
-                Value::Array(arr) => arr
-                    .iter()
-                    .map(|item| match item {
-                        Value::String(s) => s.clone(),
-                        other => other.to_string(),
-                    })
-                    .collect::<Vec<_>>()
-                    .join(","),
-                other => other.to_string(),
-            };
-            pairs.append_pair(name, &encoded);
+        } else {
+            merged.push((name.clone(), encoded));
+        }
+    }
+    url.set_query(None);
+    if !merged.is_empty() {
+        let mut pairs = url.query_pairs_mut();
+        for (k, v) in merged {
+            pairs.append_pair(&k, &v);
         }
     }
     Ok(url.to_string())

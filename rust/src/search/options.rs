@@ -1,6 +1,6 @@
 use crate::config::GetConfig;
 use crate::providers::registry::{
-    all_web_provider_ids, default_rrf_coefficient, get_web_providers_by_tier,
+    all_web_provider_ids, default_rrf_coefficient, find_web_provider, get_web_providers_by_tier,
 };
 use crate::search::date::parse_date_window;
 use crate::search::filter::{display, matches_domain, normalize_domain, parse_site_path};
@@ -114,7 +114,7 @@ fn parse_coefficients(
         )));
     };
     for (key, value) in obj {
-        let Some(id) = WebId::from_name(&key) else {
+        let Some(id) = WebId::from_name(&key).filter(|id| find_web_provider(*id).is_some()) else {
             return Err(PreflightError(format!(
                 "{env_name} 必须为支持的渠道名到正数的 JSON 对象"
             )));
@@ -154,8 +154,8 @@ enum RawSelection {
 
 fn parse_provider_selection(raw: Option<&str>) -> Result<RawSelection, PreflightError> {
     let all_ids: Vec<&str> = all_web_provider_ids().iter().map(|id| id.as_str()).collect();
-    let Some(raw) = raw else {
-        return Err(PreflightError(
+    let missing_provider_err = || {
+        PreflightError(
             [
                 "缺少必填参数 --provider（单渠道 / 逗号多渠道 / alevel / blevel / clevel / all）。示例：".to_string(),
                 format!("  单渠道: {CLI_COMMAND} --provider exa --search '关键词'"),
@@ -165,11 +165,14 @@ fn parse_provider_selection(raw: Option<&str>) -> Result<RawSelection, Preflight
                 format!("支持的统一网页渠道: {}", all_ids.join(", ")),
             ]
             .join("\n"),
-        ));
+        )
+    };
+    let Some(raw) = raw else {
+        return Err(missing_provider_err());
     };
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(PreflightError("缺少必填参数 --provider".to_string()));
+        return Err(missing_provider_err());
     }
     if trimmed == "all" {
         return Ok(RawSelection::Fusion(all_web_provider_ids()));
@@ -201,7 +204,7 @@ fn parse_provider_selection(raw: Option<&str>) -> Result<RawSelection, Preflight
                 "--provider {item} 不能与其他渠道混用"
             )));
         }
-        let Some(id) = WebId::from_name(item) else {
+        let Some(id) = WebId::from_name(item).filter(|id| find_web_provider(*id).is_some()) else {
             return Err(PreflightError(format!(
                 "--provider 仅支持 all 或以下网页渠道: {}（zhihu/doubao 已移出主程序，请使用独立工具）",
                 all_ids.join(", ")

@@ -1,7 +1,7 @@
 use crate::config::GetConfig;
 use crate::providers::{
     WebProviderDescriptor, anysearch, bing_web, brave, epochal, exa, keenable, linkup, parallel,
-    parallel_free, perplexity, quark, tavily, tinyfish, you,
+    parallel_free, perplexity, tavily, tinyfish, you,
 };
 use crate::search::flags::is_reserved_flag;
 use crate::search::types::{ProviderListItemDTO, ProviderTier, WebId};
@@ -97,17 +97,16 @@ pub fn all_descriptors() -> &'static [&'static WebProviderDescriptor] {
         &linkup::DESCRIPTOR,
         &parallel_free::DESCRIPTOR,
         &bing_web::DESCRIPTOR,
-        &quark::DESCRIPTOR,
     ];
     ALL
 }
 
+pub fn find_web_provider(id: WebId) -> Option<&'static WebProviderDescriptor> {
+    all_descriptors().iter().copied().find(|d| d.name == id)
+}
+
 pub fn get_web_provider(id: WebId) -> &'static WebProviderDescriptor {
-    all_descriptors()
-        .iter()
-        .copied()
-        .find(|d| d.name == id)
-        .expect("all WebId variants registered")
+    find_web_provider(id).expect("registered WebId")
 }
 
 pub fn all_web_provider_ids() -> Vec<WebId> {
