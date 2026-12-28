@@ -1,0 +1,185 @@
+# Platypus DTO-Aligned CLI Parameter Reference (Scheme 2: auto CLI-to-JSON -> --extra-json pipeline)
+provider: exa
+endpoint: POST https://api.exa.ai/search
+spec_source: "https://api.exa.ai/openapi.json"
+platypus_defaults: "type=auto, contents.highlights=true (passing --contents.highlights.* auto-upgrades boolean default to object)"
+cli_usage: "Pass upstream parameters directly as CLI flags (e.g. --objective \"...\" or --contents.highlights.maxCharacters 2000). Platypus automatically converts unregistered flags into JSON and runs them through the --extra-json security pipeline."
+standard_dto_flags: # Unified Platypus CLI flags (already adapted from upstream fields)
+  --search: {type: "string (required)", description: "Search query string"}
+  --limit: {type: "integer (1-50, default 5)", description: "Maximum number of results"}
+  --snippet_max_chars: {type: "integer (default 1000)", description: "Maximum snippet characters per result"}
+  --include_domains: {type: "string (repeatable or JSON array)", description: "Only include results from these domains"}
+  --exclude_domains: {type: "string (repeatable or JSON array)", description: "Exclude results from these domains"}
+  --after: {type: "YYYY-MM-DD", description: "Published on or after date (inclusive)"}
+  --before: {type: "YYYY-MM-DD", description: "Published on or before date (inclusive)"}
+  --between: {type: "YYYY-MM-DD,YYYY-MM-DD", description: "Published within date range (inclusive)"}
+  --title_contains: {type: "string", description: "Local filter: title must contain text"}
+  --url_contains: {type: "string", description: "Local filter: URL must contain text"}
+  --site_path: {type: "host/path", description: "Local filter: restrict to host/path prefix"}
+  --max_per_host: {type: "integer", description: "Max results per host"}
+  # Upstream fields rewritten to Standard DTO flags above: query -> --search | numResults -> --limit | includeDomains -> --include_domains | excludeDomains -> --exclude_domains | startPublishedDate/endPublishedDate -> --after/--before/--between
+provider_flags:
+  --moderation:
+    type: "boolean"
+    description: "Enable content moderation to filter unsafe content from search results."
+  --contents:
+    type: "object"
+    description: "Content options for text, highlights, summary, extras, and freshness controls."
+  --contents.text:
+    type: "boolean | object"
+    description: "Text extraction options for each result."
+  --contents.text.maxCharacters:
+    type: "integer"
+    description: "Maximum character limit for the full page text. Useful for controlling response size and API costs."
+  --contents.text.includeHtmlTags:
+    type: "boolean"
+    description: "If true, include lightweight HTML tags in returned text instead of plain markdown-style text."
+  --contents.text.linkStyle:
+    type: "\"full\" | \"citation\""
+    enum: ["full", "citation"]
+    description: "Keeps the page's links in the returned text, in the chosen format. Links are removed from the text when omitted."
+  --contents.text.verbosity:
+    type: "enum(compact|standard|full)"
+    enum: ["compact", "standard", "full"]
+    description: "Controls text rendering verbosity. compact focuses on main content, standard includes more surrounding page context, and full requests the most complete rendered text. Some pages may produce identical standard and full output."
+  --contents.text.includeSections:
+    type: "array<string>"
+    description: "Best-effort. Only include content classified into these semantic page sections. Section classification may be unavailable or incomplete for some pages; validate output if strict filtering is required."
+  --contents.text.excludeSections:
+    type: "array<string>"
+    description: "Exclude content classified into these semantic page sections. Section classification is best-effort."
+  --contents.highlights:
+    type: "boolean | object"
+    description: "Text snippets the LLM identifies as most relevant from each page."
+  --contents.highlights.query:
+    type: "string"
+    description: "Custom query that guides which highlights the LLM picks."
+  --contents.highlights.verbosity:
+    type: "enum(low|medium|high)"
+    enum: ["low", "medium", "high"]
+    description: "Preset highlight length: `low`, `medium`, and `high` allocate progressively larger token budgets for the returned highlights. With highlights.dynamic, the preset sets a single shared budget across the whole result set instead of a per-URL budget. Exact budgets are tuned by Exa and may change. Not compatible with max..."
+  --contents.highlights.dynamic:
+    type: "boolean"
+    description: "Enable Dynamic Highlights (research preview): considers all results together and allocates a single shared context budget across the result set instead of a per-document budget. Not compatible with maxCharacters. Beta: requires the `Exa-Beta: dynamic-highlights-2026-08-28` request header; requests setting `dynamic` ..."
+  --contents.highlights.maxCharacters:
+    type: "integer"
+    description: "Maximum number of characters to return for highlights. Controls the total length of highlight text returned per URL. Not compatible with highlights.dynamic."
+  --contents.highlights.numSentences:
+    type: "integer"
+    description: "Deprecated. Use `maxCharacters` instead. Currently mapped to a character budget of about 1333 characters per sentence. Pass highlights: true for default highlights, or { query } to guide selection with your own query."
+  --contents.highlights.highlightsPerUrl:
+    type: "integer"
+    description: "Deprecated. Currently ignored. Pass highlights: true for default highlights, or { query } to guide selection with your own query."
+  --contents.summary:
+    type: "object"
+    description: "Summary of the webpage."
+  --contents.summary.query:
+    type: "string"
+    description: "Custom query for the LLM-generated summary."
+  --contents.summary.schema:
+    type: "object"
+    description: "JSON schema for structured output from summary. See https://json-schema.org/overview/what-is-jsonschema for JSON Schema documentation."
+  --contents.extras:
+    type: "object"
+    description: "Extra parameters to pass."
+  --contents.extras.links:
+    type: "integer"
+    description: "Number of URLs to return from each webpage."
+  --contents.extras.imageLinks:
+    type: "integer"
+    description: "Number of images to return for each result."
+  --contents.extras.richImageLinks:
+    type: "integer"
+    description: "Number of rich image links to return for each result."
+  --contents.extras.richLinks:
+    type: "integer"
+    description: "Deprecated. Number of rich links to return for each result."
+  --contents.extras.codeBlocks:
+    type: "integer"
+    description: "Deprecated. Number of code blocks to return for each result."
+  --contents.livecrawlTimeout:
+    type: "integer"
+    description: "The timeout for livecrawling in milliseconds."
+  --contents.maxAgeHours:
+    type: "integer"
+    description: "Maximum age of cached content, in hours, up to 720. Cached content younger than this is used, and older pages are fetched fresh. If that fetch fails, the latest cached copy, when there is one, is returned instead, whatever its age. `0` returns live content, fetched within the last 60 seconds. `-1` always uses the ca..."
+  --contents.snapshotAsOf:
+    type: "string"
+    description: "Return the newest stored version of each page as of this instant. Accepts an ISO 8601 date-time (`2026-01-15T00:00:00Z`) or a date-only value (`2026-01-15`), which is interpreted as midnight UTC. Historical requests are served from stored versions only and never fetch the live page."
+  --contents.context:
+    type: "boolean | object"
+    description: "Deprecated. Use `highlights` or `text` instead. Returns page contents as a combined context string."
+  --contents.context.maxCharacters:
+    type: "integer"
+    minimum: 1
+    maximum: 1000000
+    description: "Maximum character limit for the context string."
+  --contents.livecrawl:
+    type: "enum(never|always|fallback|preferred)"
+    enum: ["never", "always", "fallback", "preferred"]
+    description: "Deprecated. Use `maxAgeHours` instead. Does not guarantee freshly fetched content. Cannot be combined with `maxAgeHours`."
+  --contents.subpages:
+    type: "integer"
+    description: "Deprecated. The number of subpages to crawl for each result. The actual number crawled may be limited by system constraints. To crawl subpages, send the result URLs to `/contents` with `subpages`."
+  --contents.subpageTarget:
+    type: "string | array<string>"
+    description: "Deprecated. Term to find specific subpages of search results. Can be a single string or an array of strings. To target subpages, send the result URLs to `/contents` with `subpageTarget`."
+  --additionalQueries:
+    type: "array<string>"
+    description: "Additional query variations for deep-search variants. Only works with a deep-search type. When provided, these queries are used alongside the main query for broader results."
+  --type:
+    type: "\"auto\" | \"lite\" | \"deep-lite\" | \"deep\" | \"instant\" | \"fast\" | \"deep-reasoning\" | string"
+    default: "auto"
+    enum: ["auto", "lite", "deep-lite", "deep", "instant", "fast", "deep-reasoning"]
+    description: "The search mode to use. Defaults to `auto`, a balanced mode recommended for most applications."
+  --category:
+    type: "enum(company|publication|news|personal site|financial report|people)"
+    enum: ["company", "publication", "news", "personal site", "financial report", "people"]
+    description: "Legacy. Use `query` instead. Focuses results on one kind of page. In new integrations, describe the kind of page you want in the query, such as \"10-K filings\" or \"peer-reviewed papers\". `company` and `people` do not support `startPublishedDate` or `endPublishedDate`, and `people` also does not support `excludeDomain..."
+  --userLocation:
+    type: "string | object"
+    description: "The end user's location, as a two-letter ISO 3166-1 country code (e.g. `US`) or an object with `country`, a `latitude` and `longitude` pair, or both. The country localizes results. Coordinates are used only for queries that name no place but depend on where the user is, such as \"coffee near me\". They do not set a co..."
+  --userLocation.country:
+    type: "string"
+    description: "The two-letter ISO 3166-1 country code of the user, e.g. `US`."
+  --compliance:
+    type: "enum(hipaa)"
+    enum: ["hipaa"]
+    description: "Enterprise-only compliance mode. Set to `hipaa` for HIPAA mode. Requires cache-only retrieval with supported parameters. See the HIPAA docs for details."
+  --outputSchema:
+    type: "object"
+    description: "JSON schema for synthesized output. Supported root types are \"text\" and \"object\". When provided, the response includes an output object whose content matches this schema. Works with every search type except `lite` and adds about 2 seconds of synthesis latency on top of the selected search type. Object schemas are li..."
+  --outputSchema.type:
+    type: "string"
+  --outputSchema.description:
+    type: "string"
+  --objective:
+    type: "string"
+    description: "The broader goal this search serves: the task the caller is working on, beyond the query itself. When exposing this field to an agent as a tool parameter, describe it as: \"Goal for this search turn; say which documents should rank first, which should be excluded, and what specific facts or figures to pull from them.\""
+  --systemPrompt:
+    type: "string"
+    description: "Additional instructions that guide generated output or agent behavior. Use this for source preferences, novelty constraints, duplication constraints, or other behavior guidance."
+  --decisions:
+    type: "object"
+    description: "Typed questions answered from the search results and returned in `decisions`."
+  --decisions.questions:
+    type: "object"
+    description: "1 to 100 named questions. Each answer is returned under the question's name. Names are 1 to 64 letters, digits, underscores or hyphens. A question's name, instructions and criteria together are at most 5,000 characters, and all questions' together at most 15,000."
+  --decisions.decisionPrompt:
+    type: "string"
+    maxLength: 5000
+    description: "Guidance applied to every question, such as which company the questions are about or which sources count as evidence. At most 5,000 characters."
+  --startCrawlDate:
+    type: "string"
+    description: "Deprecated. Ignored by the API. Setting it adds an `IGNORED_FIELD` warning to the response's `warnings`."
+  --endCrawlDate:
+    type: "string"
+    description: "Deprecated. Ignored by the API. Setting it adds an `IGNORED_FIELD` warning to the response's `warnings`."
+  --context:
+    type: "boolean | object"
+    description: "Deprecated. Use `highlights` or `text` instead. Returns page contents as a combined context string."
+  --context.maxCharacters:
+    type: "integer"
+    minimum: 1
+    maximum: 1000000
+    description: "Maximum character limit for the context string."

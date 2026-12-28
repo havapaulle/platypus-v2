@@ -1,0 +1,9 @@
+# Platypus DTO-Aligned CLI Parameter Reference (Scheme 2: auto CLI-to-JSON -> --extra-json pipeline)
+provider: doubao
+endpoint: Z-tier exclusive parameter mode (unified DTO unsupported)
+spec_source: "Tenant console docs (placeholder adapter; does not support --search or --providers)"
+platypus_defaults: "Exclusive provider mode only (supports_unified_dto=false)"
+cli_usage: "Pass upstream parameters directly as CLI flags (e.g. --objective \"...\" or --contents.highlights.maxCharacters 2000). Platypus automatically converts unregistered flags into JSON and runs them through the --extra-json security pipeline."
+standard_dto_flags: [] # Z-tier exclusive provider: standard DTO flags are NOT supported
+provider_flags:
+  {} # No additional provider flags documented yet

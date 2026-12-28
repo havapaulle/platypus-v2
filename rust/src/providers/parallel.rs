@@ -8,66 +8,14 @@ use crate::search::filter::{compute_candidate_count, display, truncate_snippet};
 use crate::search::patch::PatchMergeOptions;
 use crate::search::schema::merge_provider_params;
 use crate::search::types::{
-    AuditTime, Capabilities, CommonDTO, DateCheckMode, HitFields, JsonObject, OptionKind,
+    AuditTime, Capabilities, CommonDTO, DateCheckMode, HitFields, JsonObject,
     OptionSpec, PlanResult, PreflightError, ProviderPlan, ProviderTier, RawResponseVO,
     ResponseError, ResponseFormat, WebId,
 };
 use serde_json::{Map, Value, json};
 use std::collections::BTreeMap;
 
-static OPTIONS: &[OptionSpec] = &[
-    OptionSpec {
-        flag: "mode",
-        path: &["mode"],
-        kind: OptionKind::Enum,
-        many: false,
-        switch: false,
-        choices: Some(&["fast", "turbo", "basic", "advanced"]),
-        min: None,
-        max: None,
-        max_items: None,
-        max_length: None,
-        pattern: None,
-        pattern_hint: None,
-        excludes: None,
-        help: "计费档位（默认 fast 控费，升级档位仅限单家）",
-        default_hint: Some("fast"),
-    },
-    OptionSpec {
-        flag: "objective",
-        path: &["objective"],
-        kind: OptionKind::Text,
-        many: false,
-        switch: false,
-        choices: None,
-        min: None,
-        max: None,
-        max_items: None,
-        max_length: None,
-        pattern: None,
-        pattern_hint: None,
-        excludes: None,
-        help: "检索目标描述",
-        default_hint: None,
-    },
-    OptionSpec {
-        flag: "max_chars_total",
-        path: &["max_chars_total"],
-        kind: OptionKind::Int,
-        many: false,
-        switch: false,
-        choices: None,
-        min: Some(1.0),
-        max: None,
-        max_items: None,
-        max_length: None,
-        pattern: None,
-        pattern_hint: None,
-        excludes: None,
-        help: "总摘要字符数上限",
-        default_hint: None,
-    },
-];
+static OPTIONS: &[OptionSpec] = &[];
 
 static PROTECTED_PATHS: &[&str] = &["search_queries", "advanced_settings"];
 
@@ -241,6 +189,15 @@ pub static DESCRIPTOR: WebProviderDescriptor = WebProviderDescriptor {
     required_config: &["PLATYPUS_PARALLEL_API_KEY"],
     options: OPTIONS,
     protected_paths: PROTECTED_PATHS,
+    default_params_hint: "mode=fast（控费锁定）",
+    common_flags_hint: &[
+        "--objective <文本> — 自然语言检索目标说明",
+        "--mode <fast|turbo|basic|advanced> — 检索档位（basic/advanced 按量费用较高）",
+        "--max_chars_total <整数> — 全部摘录总字符预算",
+        "--include_image_url <bool> / --include_favicon_url <bool> — 附加预览图/图标 URL",
+    ],
+    dto_mapping_hint: "search_queries -> --search | advanced_settings -> 由 --limit / --include_domains / --exclude_domains / --after 管理",
+    doc_file: "references/provider-cli/parallel.yaml",
     summary: "Parallel Search v1 (POST /v1/search)",
     platypus_provider_description: "A 档需 Key 高质量主力（默认 RRF 1.5，付费/需 PLATYPUS_PARALLEL_API_KEY）。优势：中英文质量与长摘录均处第一梯队，原生支持多域包含/排除、站点路径前缀及日期下界（上界本地复核），速率上限远高于免 Key 版 parallel_free。劣势：默认锁定 fast 档控费，升级 basic/advanced 或超额按量扣费较高。",
     adapter: &ADAPTER,

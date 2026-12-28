@@ -16,7 +16,7 @@ use platypus::search::origin::{
     check_owner_uid, cleanup_expired_origin_dirs, resolve_origin_response_max_bytes,
     serialize_origin_payload,
 };
-use platypus::search::patch::{PatchMergeOptions, apply_patch, parse_patch_text};
+use platypus::search::patch::{PatchMergeOptions, apply_patch, cli_args_to_json, parse_patch_text};
 use platypus::search::run::{build_http_client, execute_search};
 use platypus::search::schema::format_provider_help;
 use platypus::search::types::{
@@ -104,6 +104,8 @@ fn registry_and_help_invariants() {
     for desc in all {
         let help = format_provider_help(desc);
         assert!(help.contains(desc.name.as_str()));
+        assert!(help.contains("单渠道完整参数用法"));
+        assert!(help.contains(desc.doc_file));
         for env_var in desc.required_config {
             assert!(help.contains(env_var));
         }
@@ -1003,4 +1005,184 @@ async fn provider_split_and_zhihu_doubao_exclusive_dto_errors() {
                 .is_err()
         );
     }
+}
+
+#[tokio::test]
+async fn v2_cli_to_json_generator_and_bool_to_object_merge() {
+    // 1. patch.rs bool -> object merge upgrade (e.g. Exa contents.highlights: true -> object)
+    let merged = json!({
+        "query": "rust",
+        "type": "auto",
+        "contents": { "highlights": true }
+    })
+    .as_object()
+    .unwrap()
+    .clone();
+    let generated = json!({ "query": "rust" }).as_object().unwrap().clone();
+    let patch_upgrade =
+        parse_patch_text(r#"{"contents":{"highlights":{"query":"rust async","maxCharacters":2000}}}"#)
+            .unwrap();
+    let applied = apply_patch(
+        &merged,
+        &generated,
+        &PatchMergeOptions {
+            patch: &patch_upgrade,
+            protected_paths: &["query", "numResults"],
+            scalar_only: false,
+        },
+    )
+    .unwrap();
+    assert_eq!(applied["contents"]["highlights"]["query"], "rust async");
+    assert_eq!(applied["contents"]["highlights"]["maxCharacters"], 2000);
+
+    // Still reject object -> scalar overwrite
+    let obj_merged = json!({ "contents": { "highlights": { "maxCharacters": 1000 } } })
+        .as_object()
+        .unwrap()
+        .clone();
+    let patch_downgrade = parse_patch_text(r#"{"contents":{"highlights":false}}"#).unwrap();
+    assert!(
+        apply_patch(
+            &obj_merged,
+            &serde_json::Map::new(),
+            &PatchMergeOptions {
+                patch: &patch_downgrade,
+                protected_paths: &[],
+                scalar_only: false,
+            },
+        )
+        .is_err()
+    );
+
+    // 2. Universal CLI-to-JSON generator unit checks (types, nesting, repeated array, security blocks)
+    use platypus::search::types::CliArgument;
+    let built = cli_args_to_json(
+        &[
+            CliArgument { path: "objective".into(), raw: Some("Find docs".into()) },
+            CliArgument { path: "contents.highlights.query".into(), raw: Some("async".into()) },
+            CliArgument { path: "contents.highlights.maxCharacters".into(), raw: Some("1800".into()) },
+            CliArgument { path: "exact_match".into(), raw: None },
+            CliArgument { path: "additionalQueries".into(), raw: Some("q1".into()) },
+            CliArgument { path: "additionalQueries".into(), raw: Some("q2".into()) },
+        ],
+        &["query", "numResults"],
+    )
+    .unwrap();
+    assert_eq!(built["objective"], "Find docs");
+    assert_eq!(built["contents"]["highlights"]["query"], "async");
+    assert_eq!(built["contents"]["highlights"]["maxCharacters"], 1800);
+    assert_eq!(built["exact_match"], true);
+    assert_eq!(built["additionalQueries"], json!(["q1", "q2"]));
+
+    // Security pipeline blocks protected paths & forbidden transport/auth keys
+    assert!(cli_args_to_json(&[CliArgument { path: "numResults".into(), raw: Some("10".into()) }], &["numResults"]).is_err());
+    assert!(cli_args_to_json(&[CliArgument { path: "api_key".into(), raw: Some("sk-1".into()) }], &[]).is_err());
+    assert!(cli_args_to_json(&[CliArgument { path: "stream".into(), raw: Some("true".into()) }], &[]).is_err());
+    assert!(cli_args_to_json(&[CliArgument { path: "__proto__.x".into(), raw: Some("1".into()) }], &[]).is_err());
+
+    // 3. End-to-end mock HTTP verifying unregistered --foo / --a.b flags flow through extra-json pipeline
+    let captured_exa = Arc::new(std::sync::Mutex::new(Value::Null));
+    let captured_tav = Arc::new(std::sync::Mutex::new(Value::Null));
+    let cap_exa_c = captured_exa.clone();
+    let cap_tav_c = captured_tav.clone();
+
+    let (base_url, handle) = start_mock_http_server(Arc::new(move |path, body| {
+        if path.starts_with("/exa/search") {
+            *cap_exa_c.lock().unwrap() = serde_json::from_str(&body).unwrap_or(Value::Null);
+            (
+                200,
+                "application/json".to_string(),
+                json!({ "results": [{ "url": "https://exa.test/1", "title": "Exa", "highlights": ["ok"] }] }).to_string(),
+                vec![],
+            )
+        } else if path.starts_with("/tavily/search") {
+            *cap_tav_c.lock().unwrap() = serde_json::from_str(&body).unwrap_or(Value::Null);
+            (
+                200,
+                "application/json".to_string(),
+                json!({ "results": [{ "url": "https://tav.test/1", "title": "Tav", "content": "ok" }] }).to_string(),
+                vec![],
+            )
+        } else {
+            (404, "text/plain".to_string(), "not found".to_string(), vec![])
+        }
+    }))
+    .await;
+
+    let test_cfg = cfg(&[
+        ("PLATYPUS_EXA_API_KEY", "k-exa"),
+        ("PLATYPUS_EXA_BASE_URL", &format!("{base_url}/exa")),
+        ("PLATYPUS_TAVILY_API_KEY", "k-tav"),
+        ("PLATYPUS_TAVILY_BASE_URL", &format!("{base_url}/tavily")),
+        ("PLATYPUS_BRAVE_API_KEY", "k-brave"),
+        ("PLATYPUS_LINKUP_API_KEY", "k-linkup"),
+        ("PLATYPUS_KEENABLE_API_KEY", "k-keen"),
+        ("PLATYPUS_PERPLEXITY_API_KEY", "k-pplx"),
+    ]);
+    let client = build_http_client();
+
+    // Exa: unregistered --objective + nested --contents.highlights.* upgrades boolean default seamlessly
+    let exa_req = parse_search_request(
+        &s(&[
+            "--provider", "exa",
+            "--search", "rust traits",
+            "--objective", "Find official trait docs",
+            "--contents.highlights.query", "trait bounds",
+            "--contents.highlights.maxCharacters", "1500",
+        ]),
+        &test_cfg,
+        5_000,
+        AIRequestDTO::default(),
+        None,
+    )
+    .unwrap();
+    let exa_res = execute_search(&exa_req, &test_cfg, &client).await.unwrap();
+    assert!(exa_res.ok);
+    let sent_exa = captured_exa.lock().unwrap().clone();
+    assert_eq!(sent_exa["objective"], "Find official trait docs");
+    assert_eq!(sent_exa["contents"]["highlights"]["query"], "trait bounds");
+    assert_eq!(sent_exa["contents"]["highlights"]["maxCharacters"], 1500);
+
+    // Tavily: unregistered --chunks_per_source + --include_domains_mode + --exact_match
+    let tav_req = parse_search_request(
+        &s(&[
+            "--provider", "tavily",
+            "--search", "\"rust async\"",
+            "--include_domains", "doc.rust-lang.org",
+            "--search_depth", "advanced",
+            "--chunks_per_source", "3",
+            "--include_domains_mode", "prefer",
+            "--exact_match", "true",
+        ]),
+        &test_cfg,
+        5_000,
+        AIRequestDTO::default(),
+        None,
+    )
+    .unwrap();
+    let tav_res = execute_search(&tav_req, &test_cfg, &client).await.unwrap();
+    assert!(tav_res.ok);
+    let sent_tav = captured_tav.lock().unwrap().clone();
+    assert_eq!(sent_tav["search_depth"], "advanced");
+    assert_eq!(sent_tav["chunks_per_source"], 3);
+    assert_eq!(sent_tav["include_domains_mode"], "prefer");
+    assert_eq!(sent_tav["exact_match"], true);
+
+    // Provider guardrails still hold when parameters arrive via CLI-to-JSON generator
+    let bad_brave = parse_search_request(&s(&["--provider", "brave", "--search", "x", "--result_filter", "videos"]), &test_cfg, 5_000, AIRequestDTO::default(), None).unwrap();
+    assert!(execute_search(&bad_brave, &test_cfg, &client).await.is_err());
+
+    let bad_brave_nested = parse_search_request(&s(&["--provider", "brave", "--search", "x", "--foo.bar", "1"]), &test_cfg, 5_000, AIRequestDTO::default(), None).unwrap();
+    assert!(execute_search(&bad_brave_nested, &test_cfg, &client).await.is_err());
+
+    let bad_linkup = parse_search_request(&s(&["--provider", "linkup", "--search", "x", "--outputType", "structured"]), &test_cfg, 5_000, AIRequestDTO::default(), None).unwrap();
+    assert!(execute_search(&bad_linkup, &test_cfg, &client).await.is_err());
+
+    let bad_keenable = parse_search_request(&s(&["--provider", "keenable", "--search", "x", "--moderation", "strict", "--disable_cards", "true"]), &test_cfg, 5_000, AIRequestDTO::default(), None).unwrap();
+    assert!(execute_search(&bad_keenable, &test_cfg, &client).await.is_err());
+
+    let bad_pplx = parse_search_request(&s(&["--provider", "perplexity", "--search", "x", "--last_updated_after_filter", "2026-01-01"]), &test_cfg, 5_000, AIRequestDTO::default(), None).unwrap();
+    assert!(execute_search(&bad_pplx, &test_cfg, &client).await.is_err());
+
+    handle.abort();
 }

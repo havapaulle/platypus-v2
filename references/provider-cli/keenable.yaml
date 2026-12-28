@@ -1,0 +1,50 @@
+# Platypus DTO-Aligned CLI Parameter Reference (Scheme 2: auto CLI-to-JSON -> --extra-json pipeline)
+provider: keenable
+endpoint: POST https://api.keenable.ai/v1/search
+spec_source: "https://api.keenable.ai/openapi.json"
+platypus_defaults: "mode=pro, snippet_max_length=<snippet_max_chars>"
+cli_usage: "Pass upstream parameters directly as CLI flags (e.g. --objective \"...\" or --contents.highlights.maxCharacters 2000). Platypus automatically converts unregistered flags into JSON and runs them through the --extra-json security pipeline."
+standard_dto_flags: # Unified Platypus CLI flags (already adapted from upstream fields)
+  --search: {type: "string (required)", description: "Search query string"}
+  --limit: {type: "integer (1-50, default 5)", description: "Maximum number of results"}
+  --snippet_max_chars: {type: "integer (default 1000)", description: "Maximum snippet characters per result"}
+  --include_domains: {type: "string (repeatable or JSON array)", description: "Only include results from these domains"}
+  --exclude_domains: {type: "string (repeatable or JSON array)", description: "Exclude results from these domains"}
+  --after: {type: "YYYY-MM-DD", description: "Published on or after date (inclusive)"}
+  --before: {type: "YYYY-MM-DD", description: "Published on or before date (inclusive)"}
+  --between: {type: "YYYY-MM-DD,YYYY-MM-DD", description: "Published within date range (inclusive)"}
+  --title_contains: {type: "string", description: "Local filter: title must contain text"}
+  --url_contains: {type: "string", description: "Local filter: URL must contain text"}
+  --site_path: {type: "host/path", description: "Local filter: restrict to host/path prefix"}
+  --max_per_host: {type: "integer", description: "Max results per host"}
+  # Upstream fields rewritten to Standard DTO flags above: query -> --search | max_results -> --limit | site -> --include_domains | exclude_domains -> --exclude_domains | published_after/published_before -> --after/--before/--between | snippet_max_length -> --snippet_max_chars
+provider_flags:
+  --mode:
+    type: "string"
+    enum: ["pro", "realtime"]
+    description: "Search mode. \"pro\" returns higher-quality results and is slower. \"realtime\" is the fastest mode, for latency-sensitive calls. Both modes take the same parameters and have the same list price; an organization can have its own price for each, and GET /v1/billing lists the prices that apply to yours. A query that is a ..."
+  --acquired_after:
+    type: "string"
+    description: "Filter: pages acquired after this date (YYYY-MM-DD, ISO 8601, or relative like \"7d\")"
+  --acquired_before:
+    type: "string"
+    description: "Keep pages Keenable indexed at or before this point. A bare `YYYY-MM-DD` includes that whole day; pass a timestamp to cut at an exact instant. Same formats as `published_after`."
+  --query_time:
+    type: "string"
+    description: "Leave empty for a normal search. An upper time bound for a point-in-time search: the web as it stood at this moment, with every page newer than it excluded. It sets no lower bound, so this is not a recency filter; for recent results use published_after. Accepts an ISO 8601 datetime (e.g. \"2026-09-20T00:00:00Z\"), a Y..."
+  --disable_cards:
+    type: "boolean"
+    default: false
+    description: "Set to `true` to leave cards (results at `https://cards.keenable.ai/w/<id>` that Keenable writes for queries such as prices or company facts) out of the results; ordinary web pages take their place. Supported in every documented search mode; a mode that does not support it answers `400` with `invalid_parameter`."
+  --moderation:
+    type: "string"
+    enum: ["moderate", "strict", "", null]
+    description: "Filters unsafe results. \"moderate\" and \"strict\" remove results that a safety model judges unsafe at that level; results are removed, never replaced, so a query can return fewer results or none. Omit it, or send null or an empty string, for no moderation. An empty string counts as not sent. Supported in \"pro\" and \"re..."
+  --objective:
+    type: "string"
+    maxLength: 1000
+    description: "Strongly encouraged: always fill this in. Write 2-3 natural sentences, with no field labels and no line breaks, that cover: the facts, figures, dates or names a useful page would state (only ones you actually know; never guess); task context the query does not state (who, where, when, eligibility, date window); whic..."
+  --client_model:
+    type: "string"
+    maxLength: 100
+    description: "The exact, versioned id of the model making the call, such as `claude-opus-5-5`, `gpt-5.5` or `anthropic/claude-sonnet-4.5`. At most 100 characters. Leave it out when you don't know the exact id. Used for analytics only: it never changes the results or fails the request. `null`, an empty value, a family name such as..."

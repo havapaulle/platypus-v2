@@ -9,7 +9,7 @@ use crate::search::filter::{compute_candidate_count, truncate_snippet};
 use crate::search::patch::PatchMergeOptions;
 use crate::search::schema::merge_provider_params;
 use crate::search::types::{
-    AuditTime, Capabilities, CommonDTO, DateCheckMode, HitFields, JsonObject, OptionKind,
+    AuditTime, Capabilities, CommonDTO, DateCheckMode, HitFields, JsonObject,
     OptionSpec, PlanResult, PreflightError, ProviderPlan, ProviderTier, RawResponseVO,
     ResponseError, ResponseFormat, WebId,
 };
@@ -20,28 +20,14 @@ use serde_json::{Map, Value, json};
 use std::sync::OnceLock;
 use url::Url;
 
-static OPTIONS: &[OptionSpec] = &[OptionSpec {
-    flag: "page",
-    path: &["page"],
-    kind: OptionKind::Int,
-    many: false,
-    switch: false,
-    choices: None,
-    min: Some(1.0),
-    max: Some(10.0),
-    max_items: None,
-    max_length: None,
-    pattern: None,
-    pattern_hint: None,
-    excludes: None,
-    help: "分页页码 (1-10)",
-    default_hint: None,
-}];
+static OPTIONS: &[OptionSpec] = &[];
 
 static PROTECTED_PATHS: &[&str] = &["q"];
+
 const QUARK_BASE_URL: &str = "https://quark.sm.cn/s";
 
 const QUARK_BLOCKED_TAGS: &[&str] = &["div", "form", "iframe", "section", "main"];
+
 const QUARK_BLOCKED_CLASS_TOKENS: &[&str] = &[
     "captcha",
     "captcha-box",
@@ -540,6 +526,12 @@ pub static DESCRIPTOR: WebProviderDescriptor = WebProviderDescriptor {
     required_config: &[],
     options: OPTIONS,
     protected_paths: PROTECTED_PATHS,
+    default_params_hint: "GET /s 移动端 HTML 卡片解析（免 Key，未在主注册表默认启用）",
+    common_flags_hint: &[
+        "--page <1..10> — 分页页码",
+    ],
+    dto_mapping_hint: "q -> --search",
+    doc_file: "references/provider-cli/quark.yaml",
     summary: "Quark Web HTML Search (GET /s)",
     platypus_provider_description: "C 档免费兜底免 Key（默认 RRF 0.5，完全免费/无需配置 API Key）。直连夸克/神马搜索网页端点并基于 WHATWG HTML5 解析器（parse5）提取内嵌 JSON 卡片。优势：零配置中文兜底，实测 7/8 成功、延迟约 2.6s，返回结果常带精确发布时间戳（支持本地 utcDay 日期复核）。劣势：偏移动端中文站点且社区博客占比高，无原生域名/日期下推（全部本地后筛），连续高频请求易触发反爬验证（遇 punish/captcha 如实报 failure，不绕过）。",
     adapter: &ADAPTER,

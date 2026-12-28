@@ -1,0 +1,84 @@
+# Platypus DTO-Aligned CLI Parameter Reference (Scheme 2: auto CLI-to-JSON -> --extra-json pipeline)
+provider: brave
+endpoint: GET https://api.search.brave.com/res/v1/web/search
+spec_source: "https://api-dashboard.search.brave.com/openapi.json"
+platypus_defaults: "result_filter=web (GET transport: top-level scalar flags only; result_filter locked to web|news)"
+cli_usage: "Pass upstream parameters directly as CLI flags (e.g. --objective \"...\" or --contents.highlights.maxCharacters 2000). Platypus automatically converts unregistered flags into JSON and runs them through the --extra-json security pipeline."
+standard_dto_flags: # Unified Platypus CLI flags (already adapted from upstream fields)
+  --search: {type: "string (required)", description: "Search query string"}
+  --limit: {type: "integer (1-50, default 5)", description: "Maximum number of results"}
+  --snippet_max_chars: {type: "integer (default 1000)", description: "Maximum snippet characters per result"}
+  --include_domains: {type: "string (repeatable or JSON array)", description: "Only include results from these domains"}
+  --exclude_domains: {type: "string (repeatable or JSON array)", description: "Exclude results from these domains"}
+  --after: {type: "YYYY-MM-DD", description: "Published on or after date (inclusive)"}
+  --before: {type: "YYYY-MM-DD", description: "Published on or before date (inclusive)"}
+  --between: {type: "YYYY-MM-DD,YYYY-MM-DD", description: "Published within date range (inclusive)"}
+  --title_contains: {type: "string", description: "Local filter: title must contain text"}
+  --url_contains: {type: "string", description: "Local filter: URL must contain text"}
+  --site_path: {type: "host/path", description: "Local filter: restrict to host/path prefix"}
+  --max_per_host: {type: "integer", description: "Max results per host"}
+  # Upstream fields rewritten to Standard DTO flags above: q -> --search (+ site: pushdown) | count -> --limit | freshness -> --after/--before/--between
+provider_flags:
+  --country:
+    type: "string"
+    default: "US"
+    enum_sample: ["AR", "AU", "AT", "BE", "BR", "CA", "CL", "DK", "FI", "FR", "DE", "GR", "HK", "IN", "ID"] # total 38 values
+    description: "The 2 character country code where the search results come from, or `ALL` for worldwide."
+  --search_lang:
+    type: "string"
+    default: "en"
+    enum_sample: ["ar", "eu", "bn", "bg", "ca", "zh-hans", "zh-hant", "hr", "cs", "da", "nl", "en", "en-gb", "et", "fi"] # total 52 values
+    description: "The 2 or more character language code for which the search results are provided."
+  --ui_lang:
+    type: "string"
+    default: "en-US"
+    enum_sample: ["es-AR", "en-AU", "de-AT", "nl-BE", "fr-BE", "pt-BR", "en-CA", "fr-CA", "es-CL", "da-DK", "fi-FI", "fr-FR", "de-DE", "el-GR", "zh-HK"] # total 39 values
+    description: "User interface language preferred in response. Usually of the format <language_code>-<country_code>. For more, see [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html#name-accept-language)."
+  --offset:
+    type: "integer"
+    default: 0
+    minimum: 0
+    maximum: 9
+    description: "Zero-based index of the `count`-sized page of results to return, e.g. `count=10` with `offset=1` returns results 11 to 20. The maximum is 9 and pages may overlap."
+  --safesearch:
+    type: "string"
+    default: "moderate"
+    enum: ["off", "moderate", "strict"]
+    description: "Filters search results for adult content. The following values are supported: - **off** - No filtering is done. - **moderate** - Filters explicit content, like images and videos, but allows adult domains in the search results. - **strict** - Drops all adult content."
+  --spellcheck:
+    type: "boolean"
+    default: true
+    description: "Whether to spell check provided query. If the spell checker is enabled, the modified query is always used for search. The modified query can be found in altered key from the query response model."
+  --text_decorations:
+    type: "boolean"
+    default: true
+    description: "Whether display strings (e.g. result snippets) should include decoration markers (e.g. highlighting characters)."
+  --result_filter:
+    type: "array<string>"
+    description: "A comma delimited string of result types to include in the search response (on GET, `result_filter=web,news`; repeating the parameter also works). Not specifying this parameter will return back all result types in search response where data is available and the plan has the corresponding option activated. The respon..."
+  --units:
+    type: "enum(imperial|metric)"
+    enum: ["imperial", "metric"]
+    description: "The measurement units. The following values are supported: - **metric** - The standardized measurement system (km, celsius..) - **imperial** - The British Imperial system of units (mile, fahrenheit..)"
+  --goggles:
+    type: "string | array<string>"
+    description: "Goggles act as a custom re-ranking on top of Brave's search index. The parameter supports both a url where the Goggle is hosted or the definition of the Goggle. For more details, see the [Goggles documentation](/documentation/resources/goggles). The parameter can be a single Goggle or a list of up to 3 Goggles."
+  --extra_snippets:
+    type: "boolean"
+    description: "A snippet is an excerpt from a page you get as a result of the query, and extra_snippets allow you to get up to 5 additional, alternative excerpts."
+  --enable_rich_callback:
+    type: "boolean"
+    default: false
+    description: "Enable rich callback. Allows you to get real time rich results via a callback URL when they are relevant to your query. **NOTE**: Requires `Search` plan."
+  --include_fetch_metadata:
+    type: "boolean"
+    default: false
+    description: "Whether to include `fetched_content_timestamp`, when the page content was last fetched, in each result."
+  --operators:
+    type: "boolean"
+    default: true
+    description: "Whether to apply search operators."
+  --operators_fallback:
+    type: "boolean"
+    default: false
+    description: "Whether to try relaxed operator matching first, falling back to the original results if no matches succeed."

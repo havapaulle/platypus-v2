@@ -334,12 +334,12 @@ pub fn format_provider_help(desc: &WebProviderDescriptor) -> String {
         format!("简介: {}", desc.platypus_provider_description),
         if desc.supports_unified_dto {
             format!(
-                "用法: {CLI_COMMAND} --provider {} --search <关键词> [--limit 5] [公共交集选项] [专属选项]",
+                "用法: {CLI_COMMAND} --provider {} --search <关键词> [--limit 5] [标准 DTO 选项] [--<上游参数> <值> ... | --extra-json '<JSON>']",
                 desc.name
             )
         } else {
             format!(
-                "用法: {CLI_COMMAND} --provider {} [渠道专属选项 / --extra-json]（不支持统一 DTO 标准字段，且不可用于 --providers）",
+                "用法: {CLI_COMMAND} --provider {} [--<上游参数> <值> ... | --extra-json '<JSON>']（不支持统一 DTO 标准字段，且不可用于 --providers）",
                 desc.name
             )
         },
@@ -348,13 +348,32 @@ pub fn format_provider_help(desc: &WebProviderDescriptor) -> String {
             "默认 RRF 系数: {} | 传输: {} | 日期支持: {}",
             caps.coefficient, caps.transport, caps.dates
         ),
+        format!("适配器默认参数: {}", desc.default_params_hint),
         String::new(),
-        "专属选项（单渠道专用，自动从 schema 生成）:".to_string(),
+        "单渠道完整参数用法（通用 CLI 参数转 JSON 生成器 → --extra-json 安全校验管线）:".to_string(),
+        "  - 所有标准 DTO 之外的 `--foo val` / `--a.b.c val` 标志均会自动推断类型（bool/int/float/array/object/string），".to_string(),
+        "    展开点号嵌套路径、聚合重复标志为数组，并统一走 --extra-json 受保护路径与安全字段校验管线。".to_string(),
+        "  - 也可直接手写 `--extra-json '<JSON对象>'` 或 `--extra-json-file <本地路径>`（与 CLI 上游标志互斥）。".to_string(),
+        if caps.transport == "GET" {
+            "  - 本渠道为 GET 传输，上游透传仅接受顶层标量（字符串/有限数/布尔），不可传嵌套对象或数组。".to_string()
+        } else {
+            "  - 本渠道为 POST JSON 传输，支持任意嵌套对象（如 `--contents.highlights.query \"...\"` 会自动升级默认布尔开关）。".to_string()
+        },
+        String::new(),
+        "常用上游参数速查（L1，直接以 --参数名 值 传入）:".to_string(),
     ];
 
-    if desc.options.is_empty() {
-        lines.push("  (无专属选项)".to_string());
+    if desc.common_flags_hint.is_empty() {
+        lines.push("  (无高频默认推荐参数，请按需查阅下方完整 YAML 文档)".to_string());
     } else {
+        for hint in desc.common_flags_hint {
+            lines.push(format!("  {hint}"));
+        }
+    }
+
+    if !desc.options.is_empty() {
+        lines.push(String::new());
+        lines.push("内置强校验专属选项:".to_string());
         for spec in desc.options {
             let type_tag = if spec.many {
                 let repeat = match spec.max_items {
@@ -369,42 +388,12 @@ pub fn format_provider_help(desc: &WebProviderDescriptor) -> String {
                 Some(c) => format!(" ({})", c.join("|")),
                 None => String::new(),
             };
-            let mut range_parts = Vec::new();
-            match (spec.min, spec.max) {
-                (Some(min), Some(max)) => range_parts.push(format!("范围:{min}..{max}")),
-                (Some(min), None) => range_parts.push(format!(">={min}")),
-                (None, Some(max)) => range_parts.push(format!("<={max}")),
-                (None, None) => {}
-            }
-            if let Some(max_len) = spec.max_length {
-                range_parts.push(format!("≤{max_len}字符"));
-            }
-            let range_tag = if range_parts.is_empty() {
-                String::new()
-            } else {
-                format!(" [{}]", range_parts.join(", "))
-            };
             let def_tag = match spec.default_hint {
                 Some(d) => format!(" 默认:{d}"),
                 None => String::new(),
             };
-            let exclude_tag = match spec.excludes {
-                Some(ex) if !ex.is_empty() => format!(
-                    " 互斥:{}",
-                    ex.iter()
-                        .map(|e| format!("--{e}"))
-                        .collect::<Vec<_>>()
-                        .join(", ")
-                ),
-                _ => String::new(),
-            };
-            let switch_tag = if spec.kind == OptionKind::Bool && spec.switch {
-                " (可省值表示 true)"
-            } else {
-                ""
-            };
             lines.push(format!(
-                "  --{} <{type_tag}{choice_tag}>{range_tag}{switch_tag}{def_tag}{exclude_tag} — {}",
+                "  --{} <{type_tag}{choice_tag}>{def_tag} — {}",
                 spec.flag, spec.help
             ));
         }
@@ -412,15 +401,20 @@ pub fn format_provider_help(desc: &WebProviderDescriptor) -> String {
 
     lines.push(String::new());
     lines.push(format!(
-        "受保护路径（由公共交集管理，禁止专属参数或补丁覆盖）: {}",
-        desc.protected_paths.join(", ")
+        "标准 DTO 已接管字段（受保护路径，禁止通过上游参数或 --extra-json 覆盖）: {}",
+        if desc.protected_paths.is_empty() {
+            "(无)".to_string()
+        } else {
+            desc.protected_paths.join(", ")
+        }
     ));
+    if !desc.dto_mapping_hint.is_empty() {
+        lines.push(format!("DTO 字段对齐映射: {}", desc.dto_mapping_hint));
+    }
     lines.push(String::new());
-    lines.push("逃生通道（仅单渠道，与上述专属选项互斥）:".to_string());
-    lines.push("  --extra-json '<对象>' | --extra-json-file <路径>".to_string());
-    lines.push(
-        "  仅用于上游已变、schema 尚未覆盖的字段；不可覆盖公共交集字段或传输/鉴权字段。"
-            .to_string(),
-    );
+    lines.push(format!(
+        "完整上游参数文档（L2，DTO 已对齐 YAML）: {}",
+        desc.doc_file
+    ));
     lines.join("\n")
 }

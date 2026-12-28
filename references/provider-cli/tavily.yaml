@@ -1,0 +1,100 @@
+# Platypus DTO-Aligned CLI Parameter Reference (Scheme 2: auto CLI-to-JSON -> --extra-json pipeline)
+provider: tavily
+endpoint: POST https://api.tavily.com/search
+spec_source: "https://docs.tavily.com/documentation/api-reference/openapi.json"
+platypus_defaults: "search_depth=basic, topic=general"
+cli_usage: "Pass upstream parameters directly as CLI flags (e.g. --objective \"...\" or --contents.highlights.maxCharacters 2000). Platypus automatically converts unregistered flags into JSON and runs them through the --extra-json security pipeline."
+standard_dto_flags: # Unified Platypus CLI flags (already adapted from upstream fields)
+  --search: {type: "string (required)", description: "Search query string"}
+  --limit: {type: "integer (1-50, default 5)", description: "Maximum number of results"}
+  --snippet_max_chars: {type: "integer (default 1000)", description: "Maximum snippet characters per result"}
+  --include_domains: {type: "string (repeatable or JSON array)", description: "Only include results from these domains"}
+  --exclude_domains: {type: "string (repeatable or JSON array)", description: "Exclude results from these domains"}
+  --after: {type: "YYYY-MM-DD", description: "Published on or after date (inclusive)"}
+  --before: {type: "YYYY-MM-DD", description: "Published on or before date (inclusive)"}
+  --between: {type: "YYYY-MM-DD,YYYY-MM-DD", description: "Published within date range (inclusive)"}
+  --title_contains: {type: "string", description: "Local filter: title must contain text"}
+  --url_contains: {type: "string", description: "Local filter: URL must contain text"}
+  --site_path: {type: "host/path", description: "Local filter: restrict to host/path prefix"}
+  --max_per_host: {type: "integer", description: "Max results per host"}
+  # Upstream fields rewritten to Standard DTO flags above: query -> --search | max_results -> --limit | include_domains -> --include_domains | exclude_domains -> --exclude_domains | start_date/end_date/filter_by_published_date -> --after/--before/--between
+provider_flags:
+  --search_depth:
+    type: "string"
+    default: "basic"
+    enum: ["advanced", "basic", "fast", "ultra-fast"]
+    description: "Controls the latency vs. relevance tradeoff and how `results[].content` is generated: - `advanced`: Highest relevance with increased latency. Best for detailed, high-precision queries. Returns multiple semantically relevant snippets per URL (configurable via `chunks_per_source`). - `basic`: A balanced option for rel..."
+  --chunks_per_source:
+    type: "integer"
+    default: 3
+    minimum: 1
+    maximum: 3
+    description: "Chunks are short content snippets (about 500 characters each for `basic` and `fast`, 800 for `advanced`) pulled directly from the source. Use `chunks_per_source` to define the maximum number of relevant chunks returned per source and to control the `content` length. Chunks will appear in the `content` field as: `<ch..."
+  --topic:
+    type: "string"
+    default: "general"
+    enum: ["general", "news", "finance"]
+    description: "The category of the search.`news` is useful for retrieving real-time updates, particularly about politics, sports, and major current events covered by mainstream media sources. `general` is for broader, more general-purpose searches that may include a wide range of sources."
+  --time_range:
+    type: "string"
+    enum: ["day", "week", "month", "year", "d", "w", "m", "y"]
+    description: "The time range back from the current date to filter results by publish date. Continuously updated pages, such as weather forecasts and prices, keep old publish dates and get filtered out. For those, leave `time_range` unset and use `max_age_hours`. By default, results with no detectable published date are not remove..."
+  --include_published_date:
+    type: "boolean"
+    default: false
+    description: "Include a `published_date` field in each result. The date is Tavily's best estimate of when the source was published or last updated, so it can be later than the original publish date. Results with no detectable date return `null`. Automatically enabled when `topic` is `news`. **Note**: this feature is currently in ..."
+  --max_age_hours:
+    type: "integer"
+    minimum: -1
+    maximum: 720
+    description: "The maximum age in hours of Tavily's cached copy of each result. Accepted values: - unset (default): Tavily serves cached copies and fetches pages live as needed. - `1` to `720` (30 days): only return a cached copy fetched within that many hours. - `0`: always fetch the page live. - `-1`: never fetch live. Use this ..."
+  --include_answer:
+    type: "boolean | enum(basic|advanced)"
+    default: false
+    enum: ["basic", "advanced"]
+    description: "Include an LLM-generated answer to the provided query. `basic` or `true` returns a quick answer. `advanced` returns a more detailed answer."
+  --include_raw_content:
+    type: "boolean | enum(markdown|text)"
+    default: false
+    enum: ["markdown", "text"]
+    description: "Include the cleaned and parsed HTML content of each search result. `markdown` or `true` returns search result content in markdown format. `text` returns the plain text from the results and may increase latency."
+  --include_images:
+    type: "boolean"
+    default: false
+    description: "Include images in the response. Returns both a top-level `images` list of query-related images and an `images` array inside each result object with images extracted from that specific source."
+  --include_image_descriptions:
+    type: "boolean"
+    default: false
+    description: "When `include_images` is `true`, also add a descriptive text for each image."
+  --include_favicon:
+    type: "boolean"
+    default: false
+    description: "Whether to include the favicon URL for each result."
+  --include_domains_mode:
+    type: "string"
+    default: "restrict"
+    enum: ["restrict", "prefer"]
+    description: "Controls how `include_domains` is applied. `restrict` limits results to only the listed domains. `prefer` also searches the rest of the web, so results outside `include_domains` can still surface, rather than excluding them. Defaults to `restrict`, so `include_domains` acts as a hard filter unless set to `prefer`. S..."
+  --country:
+    type: "string"
+    enum_sample: ["afghanistan", "albania", "algeria", "andorra", "angola", "argentina", "armenia", "australia", "austria", "azerbaijan", "bahamas", "bahrain", "bangladesh", "barbados", "belarus"] # total 166 values
+    description: "Boost search results from a specific country. This will prioritize content from the selected country in the search results. Available only if topic is `general`."
+  --language:
+    type: "string"
+    description: "Boost search results in a specific language. Accepts an ISO 639-1 code (e.g. `en`, `fr`, `zh-cn`) or an English language name (e.g. `english`, `french`). By default this only boosts matching-language results in ranking; pass `filter_by_language: true` to strictly filter out non-matching results instead. For best res..."
+  --filter_by_language:
+    type: "boolean"
+    default: false
+    description: "Strictly filter out search results that don't match the `language` parameter, instead of only boosting them in ranking. Requires `language` to be set; returns a 400 error otherwise."
+  --auto_parameters:
+    type: "boolean"
+    default: false
+    description: "When `auto_parameters` is enabled, Tavily automatically configures search parameters based on your query's content and intent. You can still set other parameters manually, and your explicit values will override the automatic ones. The parameters `include_answer`, `include_raw_content`, and `max_results` must always ..."
+  --exact_match:
+    type: "boolean"
+    default: false
+    description: "Ensure that only search results containing the exact quoted phrase(s) in the query are returned, bypassing synonyms or semantic variations. Wrap target phrases in quotes within your query (e.g. `\"John Smith\" CEO Acme Corp`). Punctuation is typically ignored inside quotes."
+  --safe_search:
+    type: "boolean"
+    default: false
+    description: "Whether to filter out adult or unsafe content from results. Not supported for `fast` or `ultra-fast` search depths."

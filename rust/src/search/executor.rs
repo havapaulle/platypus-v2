@@ -11,7 +11,7 @@ use crate::search::filter::{
     sanitize_hit_fields,
 };
 use crate::search::origin::resolve_origin_response_max_bytes;
-use crate::search::patch::PatchMergeOptions;
+use crate::search::patch::{PatchMergeOptions, cli_args_to_json};
 use crate::search::types::{
     AuditTime, FailureKind, FailureVO, NormalizedHitVO, OutcomeVO, PlanResult, PlanningIssueKind,
     PreflightError, ProviderPlan, RawResponseVO, ResponseError, ResponseFormat, SearchRequestDTO,
@@ -498,14 +498,36 @@ pub fn prepare_batch(
 
     for name in req.selection.names() {
         let desc = get_web_provider(name);
+        let registered_flags: std::collections::HashSet<&str> =
+            desc.options.iter().map(|s| s.flag).collect();
+        let (registered_tokens, unregistered_tokens): (Vec<_>, Vec<_>) = tokens
+            .iter()
+            .cloned()
+            .partition(|tok| registered_flags.contains(tok.path.as_str()));
+
         let extra = desc.adapter.decode(
-            tokens,
+            &registered_tokens,
             desc.options,
             desc.protected_paths,
             name.as_str(),
         )?;
-        let patch_opts = req.patch.as_ref().map(|p| PatchMergeOptions {
-            patch: &p.value,
+        let generated_cli_patch = if !unregistered_tokens.is_empty() {
+            Some(cli_args_to_json(&unregistered_tokens, desc.protected_paths)?)
+        } else {
+            None
+        };
+        let effective_patch_value = match (req.patch.as_ref(), generated_cli_patch.as_ref()) {
+            (Some(p), None) => Some(&p.value),
+            (None, Some(cli_p)) => Some(cli_p),
+            (None, None) => None,
+            (Some(_), Some(_)) => {
+                return Err(PreflightError(
+                    "--extra-json / --extra-json-file 与渠道专属参数互斥".to_string(),
+                ));
+            }
+        };
+        let patch_opts = effective_patch_value.map(|val| PatchMergeOptions {
+            patch: val,
             protected_paths: desc.protected_paths,
             scalar_only: desc.adapter.patch_scalar_only(),
         });

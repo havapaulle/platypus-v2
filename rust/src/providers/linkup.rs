@@ -7,49 +7,14 @@ use crate::search::filter::{compute_candidate_count, display, truncate_snippet};
 use crate::search::patch::PatchMergeOptions;
 use crate::search::schema::merge_provider_params;
 use crate::search::types::{
-    AuditTime, Capabilities, CommonDTO, DateCheckMode, HitFields, JsonObject, OptionKind,
+    AuditTime, Capabilities, CommonDTO, DateCheckMode, HitFields, JsonObject,
     OptionSpec, PlanResult, PlanningIssue, PlanningIssueKind, PreflightError, ProviderPlan,
     ProviderTier, RawResponseVO, ResponseError, ResponseFormat, SkipReason, WebId,
 };
 use serde_json::{Map, Value, json};
 use std::collections::BTreeMap;
 
-static OPTIONS: &[OptionSpec] = &[
-    OptionSpec {
-        flag: "depth",
-        path: &["depth"],
-        kind: OptionKind::Enum,
-        many: false,
-        switch: false,
-        choices: Some(&["flash", "fast", "standard", "deep"]),
-        min: None,
-        max: None,
-        max_items: None,
-        max_length: None,
-        pattern: None,
-        pattern_hint: None,
-        excludes: None,
-        help: "检索深度（deep 费用较高，仅单家可用）",
-        default_hint: Some("standard"),
-    },
-    OptionSpec {
-        flag: "includeImages",
-        path: &["includeImages"],
-        kind: OptionKind::Bool,
-        many: false,
-        switch: false,
-        choices: None,
-        min: None,
-        max: None,
-        max_items: None,
-        max_length: None,
-        pattern: None,
-        pattern_hint: None,
-        excludes: None,
-        help: "是否包含图片结果",
-        default_hint: None,
-    },
-];
+static OPTIONS: &[OptionSpec] = &[];
 
 static PROTECTED_PATHS: &[&str] = &[
     "q",
@@ -133,6 +98,11 @@ impl WebAdapter for LinkupAdapter {
         }
 
         let params = merge_provider_params(OPTIONS, &defaults, &generated, extra, patch)?;
+        if params.get("outputType").and_then(|v| v.as_str()) != Some("searchResults") {
+            return Err(PreflightError(
+                "Linkup outputType 必须保持 searchResults 以兼容统一响应解析".to_string(),
+            ));
+        }
         Ok(PlanResult::Ready(ProviderPlan {
             provider: WebId::Linkup,
             params,
@@ -206,6 +176,14 @@ pub static DESCRIPTOR: WebProviderDescriptor = WebProviderDescriptor {
     required_config: &["PLATYPUS_LINKUP_API_KEY"],
     options: OPTIONS,
     protected_paths: PROTECTED_PATHS,
+    default_params_hint: "depth=standard, outputType=searchResults（锁定响应结构）",
+    common_flags_hint: &[
+        "--depth <standard|deep> — 检索深度（deep 费用较高）",
+        "--maxTokensPerSnippet <整数> — 单条摘要最大近似 token 预算",
+        "--includeImages <bool> — 是否附带图片结果",
+    ],
+    dto_mapping_hint: "q -> --search | maxResults -> --limit | includeDomains/excludeDomains -> --include_domains/--exclude_domains | fromDate/toDate -> --after/--before/--between",
+    doc_file: "references/provider-cli/linkup.yaml",
     summary: "Linkup Search API (POST /v1/search)",
     platypus_provider_description: "B 档需 Key 高性价比备选（默认 RRF 0.5，需 PLATYPUS_LINKUP_API_KEY）。优势：额度尚可，默认 depth=standard + searchResults，原生支持多域包含/排除与日期筛选（同日自动本地精筛）。劣势：质量约 70 分档，中文覆盖偏弱且偶见内容农场，deep 档费用较高，日期须晚于 1970-01-01。",
     adapter: &ADAPTER,

@@ -6,7 +6,7 @@ use crate::search::filter::{compute_candidate_count, display, truncate_snippet};
 use crate::search::patch::PatchMergeOptions;
 use crate::search::schema::merge_provider_params;
 use crate::search::types::{
-    AuditTime, Capabilities, CommonDTO, DateCheckMode, HitFields, JsonObject, OptionKind,
+    AuditTime, Capabilities, CommonDTO, DateCheckMode, HitFields, JsonObject,
     OptionSpec, PlanResult, PreflightError, ProviderPlan, ProviderTier, RawResponseVO,
     ResponseError, ResponseFormat, WebId,
 };
@@ -14,42 +14,7 @@ use async_trait::async_trait;
 use futures_util::StreamExt;
 use serde_json::{Map, Value, json};
 
-static OPTIONS: &[OptionSpec] = &[
-    OptionSpec {
-        flag: "objective",
-        path: &["objective"],
-        kind: OptionKind::Text,
-        many: false,
-        switch: false,
-        choices: None,
-        min: None,
-        max: None,
-        max_items: None,
-        max_length: None,
-        pattern: None,
-        pattern_hint: None,
-        excludes: None,
-        help: "自然语言检索目标描述（默认与 --search 相同）",
-        default_hint: None,
-    },
-    OptionSpec {
-        flag: "client_model",
-        path: &["client_model"],
-        kind: OptionKind::Text,
-        many: false,
-        switch: false,
-        choices: None,
-        min: None,
-        max: None,
-        max_items: None,
-        max_length: Some(100),
-        pattern: None,
-        pattern_hint: None,
-        excludes: None,
-        help: "可选调用方模型标识",
-        default_hint: None,
-    },
-];
+static OPTIONS: &[OptionSpec] = &[];
 
 static PROTECTED_PATHS: &[&str] = &["search_queries"];
 const MCP_REQUEST_ID: i64 = 1;
@@ -564,6 +529,13 @@ pub static DESCRIPTOR: WebProviderDescriptor = WebProviderDescriptor {
     required_config: &[],
     options: OPTIONS,
     protected_paths: PROTECTED_PATHS,
+    default_params_hint: "MCP tools/call web_search（免 Key，固定 fast 档）",
+    common_flags_hint: &[
+        "--objective <文本> — 自然语言检索目标说明",
+        "--client_model <文本> — 调用方模型名称标识",
+    ],
+    dto_mapping_hint: "search_queries -> --search (+ site: 下推)",
+    doc_file: "references/provider-cli/parallel_free.yaml",
     summary: "Parallel Free MCP Web Search (POST /mcp)",
     platypus_provider_description: "C 档免费兜底免 Key（默认 RRF 0.8，完全免费/无需配置 API Key）。走 Parallel 托管免 Key MCP HTTP 端点（https://mcp.parallel.ai/mcp），与付费 parallel 为两个独立渠道（all 模式分别计票）。优势：零配置开箱可用，实测 8/8 成功、摘要均长约 828 字、长摘录信息密度高，支持 site: 裸域名下推与本地日期复核。劣势：匿名限流较严格且固定 fast 档，依赖厂商免费策略，无法原生下推排除域名或日期范围。",
     adapter: &ADAPTER,

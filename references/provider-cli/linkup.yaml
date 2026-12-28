@@ -1,0 +1,51 @@
+# Platypus DTO-Aligned CLI Parameter Reference (Scheme 2: auto CLI-to-JSON -> --extra-json pipeline)
+provider: linkup
+endpoint: POST https://api.linkup.so/v1/search
+spec_source: "https://api.linkup.so/v1/openapi.json"
+platypus_defaults: "depth=standard, outputType=searchResults (outputType is protected to preserve response parser)"
+cli_usage: "Pass upstream parameters directly as CLI flags (e.g. --objective \"...\" or --contents.highlights.maxCharacters 2000). Platypus automatically converts unregistered flags into JSON and runs them through the --extra-json security pipeline."
+standard_dto_flags: # Unified Platypus CLI flags (already adapted from upstream fields)
+  --search: {type: "string (required)", description: "Search query string"}
+  --limit: {type: "integer (1-50, default 5)", description: "Maximum number of results"}
+  --snippet_max_chars: {type: "integer (default 1000)", description: "Maximum snippet characters per result"}
+  --include_domains: {type: "string (repeatable or JSON array)", description: "Only include results from these domains"}
+  --exclude_domains: {type: "string (repeatable or JSON array)", description: "Exclude results from these domains"}
+  --after: {type: "YYYY-MM-DD", description: "Published on or after date (inclusive)"}
+  --before: {type: "YYYY-MM-DD", description: "Published on or before date (inclusive)"}
+  --between: {type: "YYYY-MM-DD,YYYY-MM-DD", description: "Published within date range (inclusive)"}
+  --title_contains: {type: "string", description: "Local filter: title must contain text"}
+  --url_contains: {type: "string", description: "Local filter: URL must contain text"}
+  --site_path: {type: "host/path", description: "Local filter: restrict to host/path prefix"}
+  --max_per_host: {type: "integer", description: "Max results per host"}
+  # Upstream fields rewritten to Standard DTO flags above: q -> --search | maxResults -> --limit | includeDomains/excludeDomains -> --include_domains/--exclude_domains | fromDate/toDate -> --after/--before/--between
+provider_flags:
+  --structuredOutputSchema:
+    type: "any"
+    description: "Required only when `outputType` is `structured`. Provide a JSON schema (as a string) representing the desired response format. The root must be of type `object`."
+  --depth:
+    type: "string"
+    enum: ["deep", "fast", "flash", "standard"]
+    description: "Defines the search mode. `flash` is lowest latency: ranked sources and snippets in a few hundred milliseconds, built for low-latency use cases. `fast` is higher-quality one-shot retrieval in about a second — the recommended default for most agentic applications. `standard` is a single pass of agentic search for quer..."
+  --includeImages:
+    type: "boolean | string"
+    default: false
+    description: "Defines whether the API should include images in its results."
+  --includeInlineCitations:
+    type: "boolean | string"
+    default: false
+    description: "Relevant only when `outputType` is `sourcedAnswer`. Defines whether the answer should include inline citations."
+  --includeSources:
+    type: "boolean | string"
+    default: false
+    description: "Relevant only when `outputType` is `structured`. Defines whether the response should include sources. **Please note that it modifies the schema of the response, see below**"
+  --maxTokensPerSnippet:
+    type: "integer"
+    minimum: 1
+    maximum: 9007199254740991
+    description: "Best-effort upper bound on the approximate number of tokens returned per snippet. Snippets from sources where compression does not apply may exceed this budget."
+  --tune:
+    type: "object"
+    description: "[BETA] Optional inline ranking preferences to buff or nerf matching hostnames and URL path patterns. Cannot be combined with `includeDomains`."
+  --tune.rules:
+    type: "array<object>"
+    description: "[BETA] Up to 1000 inline buff/nerf rules for this search request."

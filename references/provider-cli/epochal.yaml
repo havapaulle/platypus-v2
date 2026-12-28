@@ -1,0 +1,35 @@
+# Platypus DTO-Aligned CLI Parameter Reference (Scheme 2: auto CLI-to-JSON -> --extra-json pipeline)
+provider: epochal
+endpoint: POST https://api.epochal.com/v1/search
+spec_source: "Official Markdown docs (docs.epochal.com/reference/search.md) & Rust SDK (no public OpenAPI)"
+platypus_defaults: "include_text=false, max_snippet_characters=<snippet_max_chars>"
+cli_usage: "Pass upstream parameters directly as CLI flags (e.g. --objective \"...\" or --contents.highlights.maxCharacters 2000). Platypus automatically converts unregistered flags into JSON and runs them through the --extra-json security pipeline."
+standard_dto_flags: # Unified Platypus CLI flags (already adapted from upstream fields)
+  --search: {type: "string (required)", description: "Search query string"}
+  --limit: {type: "integer (1-50, default 5)", description: "Maximum number of results"}
+  --snippet_max_chars: {type: "integer (default 1000)", description: "Maximum snippet characters per result"}
+  --include_domains: {type: "string (repeatable or JSON array)", description: "Only include results from these domains"}
+  --exclude_domains: {type: "string (repeatable or JSON array)", description: "Exclude results from these domains"}
+  --after: {type: "YYYY-MM-DD", description: "Published on or after date (inclusive)"}
+  --before: {type: "YYYY-MM-DD", description: "Published on or before date (inclusive)"}
+  --between: {type: "YYYY-MM-DD,YYYY-MM-DD", description: "Published within date range (inclusive)"}
+  --title_contains: {type: "string", description: "Local filter: title must contain text"}
+  --url_contains: {type: "string", description: "Local filter: URL must contain text"}
+  --site_path: {type: "host/path", description: "Local filter: restrict to host/path prefix"}
+  --max_per_host: {type: "integer", description: "Max results per host"}
+  # Upstream fields rewritten to Standard DTO flags above: query -> --search | num_results -> --limit | domains -> --include_domains | exclude_domains -> --exclude_domains | published_after/published_before -> --after/--before/--between | max_snippet_characters -> --snippet_max_chars
+provider_flags:
+  --languages:
+    type: "array<string>"
+    description: "Language codes to filter results (repeatable flag, e.g. --languages zh --languages en)."
+  --location:
+    type: "string | object"
+    description: "2-letter ISO country code (e.g. US, CN) or coordinate object (--location.latitude / --location.longitude / --location.country)."
+  --categories:
+    type: "array<string>"
+    enum: ["company", "research paper", "news", "pdf", "github", "personal site", "financial report"]
+    description: "Vertical category filters (repeatable flag)."
+  --include_text:
+    type: "boolean"
+    default: false
+    description: "Return full page text (increases API cost)."

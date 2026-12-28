@@ -1,0 +1,66 @@
+# Platypus DTO-Aligned CLI Parameter Reference (Scheme 2: auto CLI-to-JSON -> --extra-json pipeline)
+provider: perplexity
+endpoint: POST https://api.perplexity.ai/search
+spec_source: "https://docs.perplexity.ai/openapi.json"
+platypus_defaults: "search_type=web"
+cli_usage: "Pass upstream parameters directly as CLI flags (e.g. --objective \"...\" or --contents.highlights.maxCharacters 2000). Platypus automatically converts unregistered flags into JSON and runs them through the --extra-json security pipeline."
+standard_dto_flags: # Unified Platypus CLI flags (already adapted from upstream fields)
+  --search: {type: "string (required)", description: "Search query string"}
+  --limit: {type: "integer (1-50, default 5)", description: "Maximum number of results"}
+  --snippet_max_chars: {type: "integer (default 1000)", description: "Maximum snippet characters per result"}
+  --include_domains: {type: "string (repeatable or JSON array)", description: "Only include results from these domains"}
+  --exclude_domains: {type: "string (repeatable or JSON array)", description: "Exclude results from these domains"}
+  --after: {type: "YYYY-MM-DD", description: "Published on or after date (inclusive)"}
+  --before: {type: "YYYY-MM-DD", description: "Published on or before date (inclusive)"}
+  --between: {type: "YYYY-MM-DD,YYYY-MM-DD", description: "Published within date range (inclusive)"}
+  --title_contains: {type: "string", description: "Local filter: title must contain text"}
+  --url_contains: {type: "string", description: "Local filter: URL must contain text"}
+  --site_path: {type: "host/path", description: "Local filter: restrict to host/path prefix"}
+  --max_per_host: {type: "integer", description: "Max results per host"}
+  # Upstream fields rewritten to Standard DTO flags above: query -> --search | max_results -> --limit | search_domain_filter -> --include_domains | search_after_date_filter/search_before_date_filter -> --after/--before/--between
+provider_flags:
+  --max_tokens_per_page:
+    type: "integer"
+    minimum: 1
+    maximum: 1000000
+    description: "Maximum tokens of page text in each result's `snippet`, 1 to 1,000,000. Lower values return shorter snippets. When omitted, a default applies. Does not change the price."
+  --search_type:
+    type: "string"
+    default: "web"
+    enum: ["web", "fast", "people"]
+    description: "Search type: `web` for general web search, `fast` for lower-latency web search, or `people` for people search. `max_results` above 20 is only supported for `people`."
+  --country:
+    type: "string"
+    maxLength: 2
+    minLength: 2
+    description: "ISO 3166-1 alpha-2 country code, such as `US`. Returns results more relevant to that country."
+  --latitude:
+    type: "number"
+    minimum: -90
+    maximum: 90
+    description: "Latitude of the user's location, -90 to 90, such as `37.7749`. Returns results near that point, for example for a query such as `coffee shops near me`. Send it together with `longitude`."
+  --longitude:
+    type: "number"
+    minimum: -180
+    maximum: 180
+    description: "Longitude of the user's location, -180 to 180, such as `-122.4194`. Send it together with `latitude`."
+  --search_language_filter:
+    type: "array<string>"
+    description: "ISO 639-1 language codes, such as `en` or `fr`. Returns results in those languages. Up to 20 codes."
+  --display_server_time:
+    type: "boolean"
+    default: false
+    description: "When `true`, the response includes `server_time`."
+  --snapshot_as_of:
+    type: "string"
+    description: "Search the web as of this RFC 3339 time with a time zone, such as `2026-11-01T00:00:00Z`. Each result comes from the copy of the page saved at or before this time. It must not be in the future or more than 365 days ago. Cannot be combined with `search_recency_filter`, the publication date filters, the last-updated f..."
+  --last_updated_after_filter:
+    type: "string"
+    description: "Return results updated after this date (MM/DD/YYYY)"
+  --last_updated_before_filter:
+    type: "string"
+    description: "Return results updated before this date (MM/DD/YYYY)"
+  --search_recency_filter:
+    type: "string"
+    enum: ["hour", "day", "week", "month", "year"]
+    description: "Filter by publication recency (hour/day/week/month/year)"

@@ -6,119 +6,16 @@ use crate::providers::{BuiltRequest, WebAdapter, WebProviderDescriptor};
 use crate::search::date::{mdy, shift_day, valid_day};
 use crate::search::filter::{compute_candidate_count, display, truncate_snippet};
 use crate::search::patch::PatchMergeOptions;
-use crate::search::schema::{decode_extension_args, merge_provider_params};
+use crate::search::schema::merge_provider_params;
 use crate::search::types::{
-    AuditTime, Capabilities, CliArgument, CommonDTO, DateCheckMode, HitFields, JsonObject,
-    OptionKind, OptionSpec, PlanResult, PlanningIssue, PlanningIssueKind, PreflightError,
+    AuditTime, Capabilities, CommonDTO, DateCheckMode, HitFields, JsonObject,
+    OptionSpec, PlanResult, PlanningIssue, PlanningIssueKind, PreflightError,
     ProviderPlan, ProviderTier, RawResponseVO, ResponseError, ResponseFormat, SkipReason, WebId,
 };
 use serde_json::{Map, Value, json};
 use std::collections::BTreeMap;
 
-static OPTIONS: &[OptionSpec] = &[
-    OptionSpec {
-        flag: "search_type",
-        path: &["search_type"],
-        kind: OptionKind::Enum,
-        many: false,
-        switch: false,
-        choices: Some(&["web", "fast", "people"]),
-        min: None,
-        max: None,
-        max_items: None,
-        max_length: None,
-        pattern: None,
-        pattern_hint: None,
-        excludes: None,
-        help: "搜索类型",
-        default_hint: Some("web"),
-    },
-    OptionSpec {
-        flag: "country",
-        path: &["country"],
-        kind: OptionKind::Text,
-        many: false,
-        switch: false,
-        choices: None,
-        min: None,
-        max: None,
-        max_items: None,
-        max_length: None,
-        pattern: Some(r"^[A-Za-z]{2}$"),
-        pattern_hint: Some("必须为 2 位 ISO 3166-1 国家代码"),
-        excludes: None,
-        help: "国家/地区代码（如 US, CN）",
-        default_hint: None,
-    },
-    OptionSpec {
-        flag: "search_language_filter",
-        path: &["search_language_filter"],
-        kind: OptionKind::Text,
-        many: true,
-        switch: false,
-        choices: None,
-        min: None,
-        max: None,
-        max_items: Some(20),
-        max_length: None,
-        pattern: Some(r"^[A-Za-z]{2}$"),
-        pattern_hint: Some("每项必须为 2 位 ISO 639-1 语言代码"),
-        excludes: None,
-        help: "语言代码过滤（可重复传入）",
-        default_hint: None,
-    },
-    OptionSpec {
-        flag: "search_recency_filter",
-        path: &["search_recency_filter"],
-        kind: OptionKind::Enum,
-        many: false,
-        switch: false,
-        choices: Some(&["hour", "day", "week", "month", "year"]),
-        min: None,
-        max: None,
-        max_items: None,
-        max_length: None,
-        pattern: None,
-        pattern_hint: None,
-        excludes: None,
-        help: "相对时间窗口（不能与公共日期参数混用）",
-        default_hint: None,
-    },
-    OptionSpec {
-        flag: "last_updated_after_filter",
-        path: &["last_updated_after_filter"],
-        kind: OptionKind::Text,
-        many: false,
-        switch: false,
-        choices: None,
-        min: None,
-        max: None,
-        max_items: None,
-        max_length: None,
-        pattern: Some(r"^\d{2}/\d{2}/\d{4}$"),
-        pattern_hint: Some("必须为 MM/DD/YYYY 格式"),
-        excludes: None,
-        help: "最后更新起始日期 (MM/DD/YYYY)",
-        default_hint: None,
-    },
-    OptionSpec {
-        flag: "last_updated_before_filter",
-        path: &["last_updated_before_filter"],
-        kind: OptionKind::Text,
-        many: false,
-        switch: false,
-        choices: None,
-        min: None,
-        max: None,
-        max_items: None,
-        max_length: None,
-        pattern: Some(r"^\d{2}/\d{2}/\d{4}$"),
-        pattern_hint: Some("必须为 MM/DD/YYYY 格式"),
-        excludes: None,
-        help: "最后更新截止日期 (MM/DD/YYYY)",
-        default_hint: None,
-    },
-];
+static OPTIONS: &[OptionSpec] = &[];
 
 static PROTECTED_PATHS: &[&str] = &[
     "query",
@@ -157,22 +54,6 @@ impl WebAdapter for PerplexityAdapter {
             request_id: "safe",
             response_format: ResponseFormat::Json,
         }
-    }
-
-    fn decode(
-        &self,
-        tokens: &[CliArgument],
-        options: &[OptionSpec],
-        protected_paths: &[&'static str],
-        provider_name: &str,
-    ) -> Result<JsonObject, PreflightError> {
-        let extra = decode_extension_args(provider_name, options, protected_paths, tokens)?;
-        validate_mdy_date("last_updated_after_filter", extra.get("last_updated_after_filter"))?;
-        validate_mdy_date(
-            "last_updated_before_filter",
-            extra.get("last_updated_before_filter"),
-        )?;
-        Ok(extra)
     }
 
     fn plan(
@@ -216,6 +97,14 @@ impl WebAdapter for PerplexityAdapter {
         }
 
         let params = merge_provider_params(OPTIONS, &defaults, &generated, extra, patch)?;
+        validate_mdy_date(
+            "last_updated_after_filter",
+            params.get("last_updated_after_filter"),
+        )?;
+        validate_mdy_date(
+            "last_updated_before_filter",
+            params.get("last_updated_before_filter"),
+        )?;
         if params.contains_key("search_recency_filter")
             && (common.dates.lower.is_some() || common.dates.upper.is_some())
         {
@@ -293,6 +182,16 @@ pub static DESCRIPTOR: WebProviderDescriptor = WebProviderDescriptor {
     required_config: &["PLATYPUS_PERPLEXITY_API_KEY"],
     options: OPTIONS,
     protected_paths: PROTECTED_PATHS,
+    default_params_hint: "search_type=web",
+    common_flags_hint: &[
+        "--search_type <web|fast|people> — 搜索类型",
+        "--country <2位国家码> — 国家/地区定向（如 US, CN）",
+        "--search_language_filter <语言码>（可重复传参） — 语言过滤（如 en, zh）",
+        "--search_recency_filter <hour|day|week|month|year> — 相对时间窗（不可与公共日期参数混用）",
+        "--max_tokens_per_page <整数> — 单页摘录最大 token 预算",
+    ],
+    dto_mapping_hint: "query -> --search | max_results -> --limit | search_domain_filter -> --include_domains | search_after_date_filter/search_before_date_filter -> --after/--before/--between",
+    doc_file: "references/provider-cli/perplexity.yaml",
     summary: "Perplexity Search API (POST /search)",
     platypus_provider_description: "A 档需 Key 高质量主力（默认 RRF 1.5，付费/需 PLATYPUS_PERPLEXITY_API_KEY）。优势：中英文政策、实时新闻与权威事实核验表现突出，原生支持多域包含、双边日期以及国家/语言过滤。劣势：排除域名走本地后筛，按次计费成本偏高。",
     adapter: &ADAPTER,

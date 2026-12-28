@@ -7,151 +7,14 @@ use crate::search::filter::{compute_candidate_count, display, truncate_snippet};
 use crate::search::patch::PatchMergeOptions;
 use crate::search::schema::merge_provider_params;
 use crate::search::types::{
-    AuditTime, Capabilities, CommonDTO, DateCheckMode, HitFields, JsonObject, OptionKind,
+    AuditTime, Capabilities, CommonDTO, DateCheckMode, HitFields, JsonObject,
     OptionSpec, PlanResult, PreflightError, ProviderPlan, ProviderTier, RawResponseVO,
     ResponseError, ResponseFormat, WebId,
 };
 use serde_json::{Map, Value, json};
 use std::collections::BTreeMap;
 
-static OPTIONS: &[OptionSpec] = &[
-    OptionSpec {
-        flag: "mode",
-        path: &["mode"],
-        kind: OptionKind::Enum,
-        many: false,
-        switch: false,
-        choices: Some(&["pro", "realtime"]),
-        min: None,
-        max: None,
-        max_items: None,
-        max_length: None,
-        pattern: None,
-        pattern_hint: None,
-        excludes: None,
-        help: "搜索模式",
-        default_hint: Some("pro"),
-    },
-    OptionSpec {
-        flag: "safety_mode",
-        path: &["safety_mode"],
-        kind: OptionKind::Enum,
-        many: false,
-        switch: false,
-        choices: Some(&["off", "moderate", "strict"]),
-        min: None,
-        max: None,
-        max_items: None,
-        max_length: None,
-        pattern: None,
-        pattern_hint: None,
-        excludes: None,
-        help: "安全过滤级别（moderate/strict 不能与 --disable_cards true 同用）",
-        default_hint: None,
-    },
-    OptionSpec {
-        flag: "disable_cards",
-        path: &["disable_cards"],
-        kind: OptionKind::Bool,
-        many: false,
-        switch: false,
-        choices: None,
-        min: None,
-        max: None,
-        max_items: None,
-        max_length: None,
-        pattern: None,
-        pattern_hint: None,
-        excludes: None,
-        help: "是否禁用卡片结果（为 true 时不能与 --safety_mode moderate/strict 同用）",
-        default_hint: None,
-    },
-    OptionSpec {
-        flag: "acquired_after",
-        path: &["acquired_after"],
-        kind: OptionKind::Text,
-        many: false,
-        switch: false,
-        choices: None,
-        min: None,
-        max: None,
-        max_items: None,
-        max_length: None,
-        pattern: None,
-        pattern_hint: None,
-        excludes: None,
-        help: "抓取起始时间",
-        default_hint: None,
-    },
-    OptionSpec {
-        flag: "acquired_before",
-        path: &["acquired_before"],
-        kind: OptionKind::Text,
-        many: false,
-        switch: false,
-        choices: None,
-        min: None,
-        max: None,
-        max_items: None,
-        max_length: None,
-        pattern: None,
-        pattern_hint: None,
-        excludes: None,
-        help: "抓取截止时间",
-        default_hint: None,
-    },
-    OptionSpec {
-        flag: "query_time",
-        path: &["query_time"],
-        kind: OptionKind::Text,
-        many: false,
-        switch: false,
-        choices: None,
-        min: None,
-        max: None,
-        max_items: None,
-        max_length: None,
-        pattern: None,
-        pattern_hint: None,
-        excludes: None,
-        help: "查询基准时间（支持 Unix 秒字符串）",
-        default_hint: None,
-    },
-    OptionSpec {
-        flag: "session_id",
-        path: &["session_id"],
-        kind: OptionKind::Text,
-        many: false,
-        switch: false,
-        choices: None,
-        min: None,
-        max: None,
-        max_items: None,
-        max_length: Some(128),
-        pattern: None,
-        pattern_hint: None,
-        excludes: None,
-        help: "会话标识",
-        default_hint: None,
-    },
-    OptionSpec {
-        flag: "objective",
-        path: &["objective"],
-        kind: OptionKind::Text,
-        many: false,
-        switch: false,
-        choices: None,
-        min: None,
-        max: None,
-        max_items: None,
-        max_length: Some(5000),
-        pattern: None,
-        pattern_hint: None,
-        excludes: None,
-        help: "检索目标说明",
-        default_hint: None,
-    },
-];
+static OPTIONS: &[OptionSpec] = &[];
 
 static PROTECTED_PATHS: &[&str] = &[
     "query",
@@ -221,13 +84,16 @@ impl WebAdapter for KeenableAdapter {
 
         let params = merge_provider_params(OPTIONS, &defaults, &generated, extra, patch)?;
         let safety_mode = params.get("safety_mode").and_then(|v| v.as_str());
+        let moderation = params.get("moderation").and_then(|v| v.as_str());
         let disable_cards = params.get("disable_cards").and_then(|v| v.as_bool());
-        if let Some(sm) = safety_mode {
-            if sm != "off" && disable_cards == Some(true) {
-                return Err(PreflightError(
-                    "--safety_mode moderate/strict 不能与 --disable_cards true 同用".to_string(),
-                ));
-            }
+        if disable_cards == Some(true)
+            && (safety_mode.is_some_and(|sm| sm != "off" && !sm.is_empty())
+                || moderation.is_some_and(|m| m == "moderate" || m == "strict"))
+        {
+            return Err(PreflightError(
+                "--moderation / --safety_mode (moderate/strict) 不能与 --disable_cards true 同用"
+                    .to_string(),
+            ));
         }
 
         Ok(PlanResult::Ready(ProviderPlan {
@@ -300,6 +166,16 @@ pub static DESCRIPTOR: WebProviderDescriptor = WebProviderDescriptor {
     required_config: &["PLATYPUS_KEENABLE_API_KEY"],
     options: OPTIONS,
     protected_paths: PROTECTED_PATHS,
+    default_params_hint: "mode=pro, snippet_max_length=<snippet_max_chars>",
+    common_flags_hint: &[
+        "--objective <文本 (≤1000字符)> — 自然语言检索目标描述（官方强烈推荐用于复杂查证）",
+        "--mode <pro|realtime> — 搜索模式（pro 高质量 / realtime 低延迟）",
+        "--moderation <moderate|strict> — 内容安全审核级别（替代已弃用的 safety_mode，与 --disable_cards true 互斥）",
+        "--disable_cards <bool> — 是否禁用卡片结果仅返普通网页",
+        "--acquired_after <日期> / --acquired_before <日期> / --query_time <时间> — 抓取/时点筛选",
+    ],
+    dto_mapping_hint: "query -> --search | max_results -> --limit | site -> --include_domains | exclude_domains -> --exclude_domains | published_after/published_before -> --after/--before/--between | snippet_max_length -> --snippet_max_chars",
+    doc_file: "references/provider-cli/keenable.yaml",
     summary: "Keenable Web Search (POST /v1/search)",
     platypus_provider_description: "A 档需 Key 高质量主力（默认 RRF 1.5，付费/需 PLATYPUS_KEENABLE_API_KEY）。优势：官方标准原文、精确数字与可引用上下文质量高，默认 mode=pro，原生支持单域 site、多域排除与双边闭区间日期。劣势：多域包含需本地后筛，需关注付费调用额度。",
     adapter: &ADAPTER,

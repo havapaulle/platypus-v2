@@ -1,0 +1,38 @@
+# Platypus DTO-Aligned CLI Parameter Reference (Scheme 2: auto CLI-to-JSON -> --extra-json pipeline)
+provider: anysearch
+endpoint: POST https://api.anysearch.com/v1/search
+spec_source: "Official docs (www.anysearch.com/docs/api-endpoints/v1-search.md; vertical params discovered via GET /v1/sub-domains)"
+platypus_defaults: "format=markdown"
+cli_usage: "Pass upstream parameters directly as CLI flags (e.g. --objective \"...\" or --contents.highlights.maxCharacters 2000). Platypus automatically converts unregistered flags into JSON and runs them through the --extra-json security pipeline."
+standard_dto_flags: # Unified Platypus CLI flags (already adapted from upstream fields)
+  --search: {type: "string (required)", description: "Search query string"}
+  --limit: {type: "integer (1-50, default 5)", description: "Maximum number of results"}
+  --snippet_max_chars: {type: "integer (default 1000)", description: "Maximum snippet characters per result"}
+  --include_domains: {type: "string (repeatable or JSON array)", description: "Only include results from these domains"}
+  --exclude_domains: {type: "string (repeatable or JSON array)", description: "Exclude results from these domains"}
+  --after: {type: "YYYY-MM-DD", description: "Published on or after date (inclusive)"}
+  --before: {type: "YYYY-MM-DD", description: "Published on or before date (inclusive)"}
+  --between: {type: "YYYY-MM-DD,YYYY-MM-DD", description: "Published within date range (inclusive)"}
+  --title_contains: {type: "string", description: "Local filter: title must contain text"}
+  --url_contains: {type: "string", description: "Local filter: URL must contain text"}
+  --site_path: {type: "host/path", description: "Local filter: restrict to host/path prefix"}
+  --max_per_host: {type: "integer", description: "Max results per host"}
+  # Upstream fields rewritten to Standard DTO flags above: query -> --search | max_results -> --limit (domain & date filtering run locally)
+provider_flags:
+  --zone:
+    type: "string"
+    description: "Regional search zone code."
+  --language:
+    type: "string"
+    description: "Preferred result language."
+  --format:
+    type: "string"
+    default: "markdown"
+    enum: ["markdown", "text", "html"]
+    description: "Output snippet format."
+  --tag:
+    type: "string"
+    description: "Vertical domain tag (e.g. finance, code, academic, legal; 39 dynamic tags)."
+  --params:
+    type: "object"
+    description: "Dynamic vertical-specific parameter object (pass nested flags like --params.<field> <value>)."

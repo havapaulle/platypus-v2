@@ -11,7 +11,7 @@ use crate::search::filter::{compute_candidate_count, truncate_snippet};
 use crate::search::patch::PatchMergeOptions;
 use crate::search::schema::merge_provider_params;
 use crate::search::types::{
-    AuditTime, Capabilities, CommonDTO, DateCheckMode, HitFields, JsonObject, OptionKind,
+    AuditTime, Capabilities, CommonDTO, DateCheckMode, HitFields, JsonObject,
     OptionSpec, PlanResult, PlanningIssue, PlanningIssueKind, PreflightError, ProviderPlan,
     ProviderTier, RawResponseVO, ResponseError, ResponseFormat, SkipReason, WebId,
 };
@@ -23,59 +23,7 @@ use serde_json::{Map, Value, json};
 use std::sync::OnceLock;
 use url::Url;
 
-static OPTIONS: &[OptionSpec] = &[
-    OptionSpec {
-        flag: "mkt",
-        path: &["mkt"],
-        kind: OptionKind::Text,
-        many: false,
-        switch: false,
-        choices: None,
-        min: None,
-        max: None,
-        max_items: None,
-        max_length: None,
-        pattern: Some(r"^[A-Za-z]{2}-[A-Za-z]{2}$"),
-        pattern_hint: Some("必须为区域代码（如 en-US, zh-CN）"),
-        excludes: None,
-        help: "市场区域代码（默认按是否含汉字自动选 zh-CN 或 en-US）",
-        default_hint: None,
-    },
-    OptionSpec {
-        flag: "setlang",
-        path: &["setlang"],
-        kind: OptionKind::Text,
-        many: false,
-        switch: false,
-        choices: None,
-        min: None,
-        max: None,
-        max_items: None,
-        max_length: None,
-        pattern: None,
-        pattern_hint: None,
-        excludes: None,
-        help: "界面与检索语言（如 en, zh-Hans）",
-        default_hint: None,
-    },
-    OptionSpec {
-        flag: "cc",
-        path: &["cc"],
-        kind: OptionKind::Text,
-        many: false,
-        switch: false,
-        choices: None,
-        min: None,
-        max: None,
-        max_items: None,
-        max_length: None,
-        pattern: Some(r"^[A-Za-z]{2}$"),
-        pattern_hint: Some("必须为 2 位国家代码"),
-        excludes: None,
-        help: "国家代码（如 US, CN）",
-        default_hint: None,
-    },
-];
+static OPTIONS: &[OptionSpec] = &[];
 
 static PROTECTED_PATHS: &[&str] = &["q", "count"];
 const BING_BASE_URL: &str = "https://www.bing.com/search";
@@ -874,6 +822,14 @@ pub static DESCRIPTOR: WebProviderDescriptor = WebProviderDescriptor {
     required_config: &[],
     options: OPTIONS,
     protected_paths: PROTECTED_PATHS,
+    default_params_hint: "GET /search HTML 解析（免 Key，不支持日期筛选）",
+    common_flags_hint: &[
+        "--mkt <市场码> — 市场区域（如 zh-CN, en-US）",
+        "--setlang <语言码> — 界面语言（如 zh-hans, en）",
+        "--cc <国家码> — 国家代码（如 CN, US）",
+    ],
+    dto_mapping_hint: "q -> --search (+ site:/-site: 下推) | count -> --limit",
+    doc_file: "references/provider-cli/bing_web.yaml",
     summary: "Bing Web HTML Search (GET /search)",
     platypus_provider_description: "C 档免费兜底免 Key（默认 RRF 0.5，完全免费/无需配置 API Key）。直连 Bing 网页搜索并基于 WHATWG HTML5 解析器（parse5）解析结果页（本地解码 /ck/a 参数还原真实直链）。优势：零配置开箱可用、实测 8/8 连通，支持 site: / -site: 域名查询下推。劣势：摘要较短（均长约 127 字），不支持精确日期筛选（传日期参数时单家预检报错、多渠道自动跳过），且易受机房 IP 反爬/验证码影响（遇拦截如实报 failure，不绕过）。",
     adapter: &ADAPTER,

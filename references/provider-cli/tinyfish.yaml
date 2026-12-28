@@ -1,0 +1,64 @@
+# Platypus DTO-Aligned CLI Parameter Reference (Scheme 2: auto CLI-to-JSON -> --extra-json pipeline)
+provider: tinyfish
+endpoint: GET https://agent.tinyfish.ai/v1/search
+spec_source: "https://agent.tinyfish.ai/v1/openapi/search"
+platypus_defaults: "GET transport: top-level scalar flags only"
+cli_usage: "Pass upstream parameters directly as CLI flags (e.g. --objective \"...\" or --contents.highlights.maxCharacters 2000). Platypus automatically converts unregistered flags into JSON and runs them through the --extra-json security pipeline."
+standard_dto_flags: # Unified Platypus CLI flags (already adapted from upstream fields)
+  --search: {type: "string (required)", description: "Search query string"}
+  --limit: {type: "integer (1-50, default 5)", description: "Maximum number of results"}
+  --snippet_max_chars: {type: "integer (default 1000)", description: "Maximum snippet characters per result"}
+  --include_domains: {type: "string (repeatable or JSON array)", description: "Only include results from these domains"}
+  --exclude_domains: {type: "string (repeatable or JSON array)", description: "Exclude results from these domains"}
+  --after: {type: "YYYY-MM-DD", description: "Published on or after date (inclusive)"}
+  --before: {type: "YYYY-MM-DD", description: "Published on or before date (inclusive)"}
+  --between: {type: "YYYY-MM-DD,YYYY-MM-DD", description: "Published within date range (inclusive)"}
+  --title_contains: {type: "string", description: "Local filter: title must contain text"}
+  --url_contains: {type: "string", description: "Local filter: URL must contain text"}
+  --site_path: {type: "host/path", description: "Local filter: restrict to host/path prefix"}
+  --max_per_host: {type: "integer", description: "Max results per host"}
+  # Upstream fields rewritten to Standard DTO flags above: query -> --search | include_domains/exclude_domains -> --include_domains/--exclude_domains | after_date/before_date -> --after/--before/--between
+provider_flags:
+  --purpose:
+    type: "string"
+    maxLength: 2000
+    minLength: 1
+    description: "Why this search is being run — the underlying goal or task the results will be used for. Used to better rank results against your intent."
+  --location:
+    type: "string"
+    description: "Country code for geo-targeted results"
+  --language:
+    type: "string"
+    description: "Language code for result language"
+  --domain_type:
+    type: "string"
+    enum: ["web", "news", "research_paper"]
+    description: "Type of search to perform: \"web\" for standard results, \"news\" for news articles, \"research_paper\" for academic papers. Defaults to \"web\"."
+  --recency_minutes:
+    type: "integer"
+    minimum: 1
+    maximum: 5256000
+    description: "Return results from the past N minutes (1 to 5,256,000)."
+  --pub_year_min:
+    type: "integer"
+    minimum: 0
+    maximum: 9999
+    description: "Return research papers published on or after this year (0-9999, inclusive). Only supported for domain_type=research_paper."
+  --pub_year_max:
+    type: "integer"
+    minimum: 0
+    maximum: 9999
+    description: "Return research papers published on or before this year (0-9999, inclusive). Only supported for domain_type=research_paper."
+  --page:
+    type: "integer"
+    minimum: 0
+    maximum: 10
+    description: "Page number for pagination, starting from 0 (max 10)"
+  --include_thumbnail:
+    type: "string"
+    enum: ["true", "false"]
+    description: "When \"true\", each result includes a thumbnail_url when available. Defaults to false."
+  --fetch:
+    type: "string"
+    maxLength: 256
+    description: "JSON-encoded fetch configuration object."

@@ -1,0 +1,42 @@
+# Platypus DTO-Aligned CLI Parameter Reference (Scheme 2: auto CLI-to-JSON -> --extra-json pipeline)
+provider: parallel
+endpoint: POST https://api.parallel.ai/v1/search
+spec_source: "https://docs.parallel.ai/public-openapi.json"
+platypus_defaults: "mode=fast (cost-controlled default)"
+cli_usage: "Pass upstream parameters directly as CLI flags (e.g. --objective \"...\" or --contents.highlights.maxCharacters 2000). Platypus automatically converts unregistered flags into JSON and runs them through the --extra-json security pipeline."
+standard_dto_flags: # Unified Platypus CLI flags (already adapted from upstream fields)
+  --search: {type: "string (required)", description: "Search query string"}
+  --limit: {type: "integer (1-50, default 5)", description: "Maximum number of results"}
+  --snippet_max_chars: {type: "integer (default 1000)", description: "Maximum snippet characters per result"}
+  --include_domains: {type: "string (repeatable or JSON array)", description: "Only include results from these domains"}
+  --exclude_domains: {type: "string (repeatable or JSON array)", description: "Exclude results from these domains"}
+  --after: {type: "YYYY-MM-DD", description: "Published on or after date (inclusive)"}
+  --before: {type: "YYYY-MM-DD", description: "Published on or before date (inclusive)"}
+  --between: {type: "YYYY-MM-DD,YYYY-MM-DD", description: "Published within date range (inclusive)"}
+  --title_contains: {type: "string", description: "Local filter: title must contain text"}
+  --url_contains: {type: "string", description: "Local filter: URL must contain text"}
+  --site_path: {type: "host/path", description: "Local filter: restrict to host/path prefix"}
+  --max_per_host: {type: "integer", description: "Max results per host"}
+  # Upstream fields rewritten to Standard DTO flags above: search_queries -> --search | advanced_settings -> managed by --limit, --include_domains, --exclude_domains, --after
+provider_flags:
+  --objective:
+    type: "string"
+    description: "Natural-language description of the underlying question or goal driving the search. Used together with search_queries to focus results on the most relevant content. Should be self-contained with enough context to understand the intent of the search."
+  --mode:
+    type: "enum(turbo|fast|basic|advanced)"
+    enum: ["turbo", "fast", "basic", "advanced"]
+    description: "Search mode preset: supported values are `turbo`, `fast`, `basic`, and `advanced`. Turbo mode is optimized for the fastest responses. Use Fast mode for high quality search within a 1-second latency budget. Basic mode offers low latency and works best with 2-3 high-quality search_queries. Advanced mode provides highe..."
+  --max_chars_total:
+    type: "integer"
+    description: "Upper bound on total characters across excerpts from all results."
+  --client_model:
+    type: "string"
+    description: "The model generating this request and consuming the results. Enables optimizations and tailors default settings for the model's capabilities."
+  --include_image_url:
+    type: "boolean"
+    default: false
+    description: "Include each result's `image_url`: the preview image its page names in an `og:image` or `twitter:image` tag, as recorded when the page was crawled. Omitted on results without one."
+  --include_favicon_url:
+    type: "boolean"
+    default: false
+    description: "Include each result's `favicon_url`: the icon its page names in a `<link rel=\"icon\">` (else `apple-touch-icon`) tag, as recorded when the page was crawled. Omitted on results without one."

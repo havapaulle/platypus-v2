@@ -33,12 +33,12 @@ fn help_text() -> String {
 {}
 {}
 {}
-  --provider 仅接受单个渠道（--provider exa），支持渠道专属参数与 --extra-json；
+  --provider 仅接受单个渠道（--provider exa），支持任意上游参数直传（通用 CLI 转 JSON 生成器自动走 --extra-json 安全校验管线）或显式 --extra-json；
   --providers 接受 >= 1 个支持统一 DTO 的渠道（--providers exa,you）、档位（--providers alevel / blevel / clevel）或全渠道（--providers all）；
-  渠道专属参数仅限 --provider 单渠道；名字即上游字段路径，如 --type neural --contents.text true。
-  --providers 多渠道模式只接受公共交集与全局控制，不接受任何专属参数；违规整批预检失败。
+  上游参数直传仅限 --provider 单渠道；直接写上游字段路径（如 --objective \"...\" --contents.highlights.maxCharacters 2000），系统自动转 JSON 并拦截受保护/敏感字段。
+  --providers 多渠道模式只接受公共交集与全局控制，不接受任何上游专属参数；违规整批预检失败。
   Z 档渠道（supports_unified_dto=false）仅支持渠道专属参数模式，不可用于 --providers。
-  查看单渠道专属参数: {CLI_COMMAND} --provider <渠道> --help
+  查看单渠道完整参数用法与文档路径: {CLI_COMMAND} --provider <渠道> --help（或 --provider <渠道> help）
 交集选项:
   --limit <1-50> (默认 5)  --snippet_max_chars <正整数> (默认 1000)
   --max_per_host <正整数> (按主机限额：适用于防止单站刷屏，但可能裁掉同站多篇高相关文档)
@@ -94,7 +94,7 @@ fn parse_wrapper(args: &[String]) -> Result<WrapperOptions, String> {
             return Err("无效参数".to_string());
         }
 
-        if option == "--help" {
+        if option == "--help" || (option == "help" && !opts.provider_args.is_empty()) {
             if i + 1 == args.len() {
                 if opts.provider_args.len() == 2
                     && opts.provider_args[0] == "--provider"
@@ -112,8 +112,10 @@ fn parse_wrapper(args: &[String]) -> Result<WrapperOptions, String> {
                     }
                 }
             }
-            opts.command = Command::Help;
-            return Ok(opts);
+            if option == "--help" {
+                opts.command = Command::Help;
+                return Ok(opts);
+            }
         }
 
         if option == "list" && opts.provider_args.is_empty() {

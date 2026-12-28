@@ -1,4 +1,5 @@
-use crate::search::types::{JsonObject, PreflightError};
+use crate::search::flags::is_reserved_flag;
+use crate::search::types::{CliArgument, JsonObject, PreflightError};
 use regex::Regex;
 use serde_json::{Map, Value};
 use std::collections::HashSet;
@@ -415,6 +416,10 @@ fn merge_object_into(
                 if let (Value::Object(t_obj), Value::Object(s_obj)) = (existing, value) {
                     merge_object_into(t_obj, s_obj, depth + 1)?;
                 }
+            } else if existing.is_boolean() && value_is_obj {
+                // Allow upgrading an adapter's boolean default (e.g. exa contents.highlights: true)
+                // into a structured upstream object (e.g. {"query": "...", "maxCharacters": 2000}).
+                *existing = value.clone();
             } else if existing_is_obj != value_is_obj {
                 return Err(PreflightError(format!(
                     "--extra-json 不能用对象与非对象互相覆盖（第 {depth} 层）"
@@ -427,6 +432,160 @@ fn merge_object_into(
         }
     }
     Ok(())
+}
+
+fn infer_cli_value(raw: Option<&str>) -> Value {
+    let Some(text) = raw else {
+        return Value::Bool(true);
+    };
+    match text {
+        "true" => return Value::Bool(true),
+        "false" => return Value::Bool(false),
+        "null" => return Value::Null,
+        _ => {}
+    }
+
+    static INT_RE: OnceLock<Regex> = OnceLock::new();
+    let int_re = INT_RE.get_or_init(|| Regex::new(r"^-?(?:0|[1-9]\d*)$").unwrap());
+    if int_re.is_match(text) {
+        if let Ok(v) = text.parse::<i64>() {
+            if v.unsigned_abs() <= 9_007_199_254_740_991 {
+                return Value::Number(v.into());
+            }
+        }
+    }
+
+    static FLOAT_RE: OnceLock<Regex> = OnceLock::new();
+    let float_re = FLOAT_RE.get_or_init(|| Regex::new(r"^-?(?:0|[1-9]\d*)\.\d+$").unwrap());
+    if float_re.is_match(text) {
+        if let Ok(v) = text.parse::<f64>() {
+            if v.is_finite() {
+                if let Some(num) = serde_json::Number::from_f64(v) {
+                    return Value::Number(num);
+                }
+            }
+        }
+    }
+
+    if (text.starts_with('[') && text.ends_with(']'))
+        || (text.starts_with('{') && text.ends_with('}'))
+    {
+        if let Ok(parsed) = serde_json::from_str::<Value>(text) {
+            if parsed.is_array() || parsed.is_object() {
+                return parsed;
+            }
+        }
+    }
+
+    Value::String(text.to_string())
+}
+
+fn insert_nested_cli_value(
+    target: &mut JsonObject,
+    segments: &[&str],
+    value: Value,
+    full_flag: &str,
+) -> Result<(), PreflightError> {
+    if segments.is_empty() {
+        return Ok(());
+    }
+    let head = segments[0];
+    if segments.len() == 1 {
+        if let Some(existing) = target.get_mut(head) {
+            if existing.is_object() && value.is_object() {
+                if let (Value::Object(t_obj), Value::Object(s_obj)) = (existing, &value) {
+                    merge_object_into(t_obj, s_obj, 1)?;
+                }
+                return Ok(());
+            }
+            if existing.is_boolean() && value.is_object() {
+                *existing = value;
+                return Ok(());
+            }
+            if existing.is_object() || value.is_object() {
+                return Err(PreflightError(format!(
+                    "参数路径冲突: {full_flag} 不能用对象与非对象互相覆盖"
+                )));
+            }
+            if let Value::Array(arr) = existing {
+                arr.push(value);
+            } else {
+                let prev = existing.clone();
+                *existing = Value::Array(vec![prev, value]);
+            }
+        } else {
+            target.insert(head.to_string(), value);
+        }
+        return Ok(());
+    }
+
+    match target.get_mut(head) {
+        Some(Value::Object(child)) => {
+            insert_nested_cli_value(child, &segments[1..], value, full_flag)
+        }
+        Some(Value::Bool(_)) => {
+            let mut child = Map::new();
+            insert_nested_cli_value(&mut child, &segments[1..], value, full_flag)?;
+            target.insert(head.to_string(), Value::Object(child));
+            Ok(())
+        }
+        Some(_) => Err(PreflightError(format!(
+            "参数路径冲突: {full_flag} 的上级路径已设为非对象值"
+        ))),
+        None => {
+            let mut child = Map::new();
+            insert_nested_cli_value(&mut child, &segments[1..], value, full_flag)?;
+            target.insert(head.to_string(), Value::Object(child));
+            Ok(())
+        }
+    }
+}
+
+/// 通用 CLI 参数转 JSON 生成器：
+/// 将未在 OptionSpec 中显式注册的 `--foo val` / `--a.b.c val` 参数自动转换为嵌套 JSON 对象，
+/// 并复用 `--extra-json` 安全字段与受保护路径校验管线。
+pub fn cli_args_to_json(
+    tokens: &[CliArgument],
+    protected_paths: &[&'static str],
+) -> Result<JsonObject, PreflightError> {
+    let mut out = Map::new();
+    for token in tokens {
+        let full_flag = format!("--{}", token.path);
+        let segs: Vec<&str> = token.path.split('.').collect();
+        if segs.is_empty()
+            || segs.len() > MAX_PATCH_DEPTH
+            || segs
+                .iter()
+                .any(|s| s.is_empty() || FORBIDDEN_KEY_SEGMENTS.contains(s))
+        {
+            return Err(PreflightError(format!("非法渠道参数路径: {full_flag}")));
+        }
+        if is_reserved_flag(&token.path) || is_reserved_flag(segs[0]) {
+            return Err(PreflightError(format!(
+                "{full_flag} 与保留参数名冲突，禁止作为上游透传参数"
+            )));
+        }
+        if protected_paths.iter().any(|p| {
+            *p == token.path.as_str()
+                || is_ancestor_of(p, &token.path)
+                || is_ancestor_of(&token.path, p)
+        }) {
+            return Err(PreflightError(format!(
+                "{full_flag} 由标准 DTO 公共交集参数管理，禁止覆盖；请改用对应标准 DTO 参数（--search / --limit / --include_domains / --exclude_domains / --after / --before / --between / --snippet_max_chars）"
+            )));
+        }
+        let value = infer_cli_value(token.raw.as_deref());
+        insert_nested_cli_value(&mut out, &segs, value, &full_flag)?;
+    }
+
+    assert_patch_safe_fields(&Value::Object(out.clone()), 1)?;
+    let encoded_len = serde_json::to_string(&out).map(|s| s.len()).unwrap_or(0);
+    if encoded_len > MAX_PATCH_BYTES {
+        return Err(PreflightError(format!(
+            "透传参数序列化后不能超过 {MAX_PATCH_BYTES} 字节"
+        )));
+    }
+    Ok(out)
 }
 
 pub struct PatchMergeOptions<'a> {

@@ -1,0 +1,94 @@
+# Platypus DTO-Aligned CLI Parameter Reference (Scheme 2: auto CLI-to-JSON -> --extra-json pipeline)
+provider: you
+endpoint: POST https://ydc-index.io/v1/search
+spec_source: "https://you.com/docs/openapi/web-search.json"
+platypus_defaults: "extraction.extraction_mode=highlights (auto language=ZH-HANS for Chinese queries)"
+cli_usage: "Pass upstream parameters directly as CLI flags (e.g. --objective \"...\" or --contents.highlights.maxCharacters 2000). Platypus automatically converts unregistered flags into JSON and runs them through the --extra-json security pipeline."
+standard_dto_flags: # Unified Platypus CLI flags (already adapted from upstream fields)
+  --search: {type: "string (required)", description: "Search query string"}
+  --limit: {type: "integer (1-50, default 5)", description: "Maximum number of results"}
+  --snippet_max_chars: {type: "integer (default 1000)", description: "Maximum snippet characters per result"}
+  --include_domains: {type: "string (repeatable or JSON array)", description: "Only include results from these domains"}
+  --exclude_domains: {type: "string (repeatable or JSON array)", description: "Exclude results from these domains"}
+  --after: {type: "YYYY-MM-DD", description: "Published on or after date (inclusive)"}
+  --before: {type: "YYYY-MM-DD", description: "Published on or before date (inclusive)"}
+  --between: {type: "YYYY-MM-DD,YYYY-MM-DD", description: "Published within date range (inclusive)"}
+  --title_contains: {type: "string", description: "Local filter: title must contain text"}
+  --url_contains: {type: "string", description: "Local filter: URL must contain text"}
+  --site_path: {type: "host/path", description: "Local filter: restrict to host/path prefix"}
+  --max_per_host: {type: "integer", description: "Max results per host"}
+  # Upstream fields rewritten to Standard DTO flags above: query -> --search | count -> --limit | freshness -> --between | include_domains/exclude_domains -> --include_domains/--exclude_domains
+provider_flags:
+  --knowledge:
+    type: "object"
+    description: "Enables search over hundreds of licensed and public data sources in `results.knowledge` alongside web search, at no additional cost. [Learn about knowledge](/docs/guides/search/knowledge)."
+  --knowledge.mode:
+    type: "string"
+    enum: ["standard", "pro"]
+    description: "Selects the knowledge retrieval mode. `\"standard\"` runs lookups across licensed data providers for stocks, company financials, prices and rates, macroeconomics, sports, politics, and weather. `\"pro\"` adds structured `people` and `companies` lists. Both modes are included in the base Web Search API price."
+  --knowledge.count:
+    type: "integer"
+    default: 10
+    minimum: 1
+    maximum: 25
+    description: "Maximum number of rows returned per `people` or `companies` card. Applies only when `mode` is `\"pro\"`; ignored in `\"standard\"` mode. Values outside 1–25 return `422`."
+  --extraction:
+    type: "object"
+    description: "Specifies the content to extract from each search result. Omit `extraction` for a plain search that returns snippets only. Available on `POST /v1/search` only. For existing integrations, follow the [migration note](https://you.com/docs/guides/search/retrieve-page-content#migrate-to-extraction). `extraction_mode: \"hi..."
+  --extraction.extraction_mode:
+    type: "string"
+    enum: ["highlights", "full_page"]
+    description: "Specifies which kind of extraction to run. `highlights` returns the passages of each page that address your query in `contents.highlights`, sized for token-sensitive agent workflows. Pass the optional `highlights` object to cap the number of total highlight tokens. `full_page` crawls each result and returns the page..."
+  --extraction.extraction_source:
+    type: "string"
+    default: "blend"
+    enum: ["blend", "cache", "fetch"]
+    description: "Indicates where `full_page` content comes from. Valid only with `extraction_mode: \"full_page\"`. Sending `extraction_source` with `extraction_mode: \"highlights\"` returns `422` (`extraction_source is not supported with extraction_mode highlights`). `blend` serves cached content when it is available and crawls the page..."
+  --extraction.highlights:
+    type: "object"
+    description: "Tuning for `extraction_mode: \"highlights\"`."
+  --extraction.highlights.total_max_tokens:
+    type: "integer"
+    minimum: 1024
+    maximum: 8192
+    description: "Approximate maximum number of tokens returned for `highlights` across a shared pool. Must be between 1024 and 8192. Default's to 8192. For example, given `total_max_tokens = 5000`, if `count` is `10`, you'll get ~500 tokens of highlights per search result, and if `count` is `5`, you'll get ~1000 tokens of highlights..."
+  --extraction.full_page:
+    type: "object"
+    description: "Configures `extraction_mode: \"full_page\"`."
+  --extraction.full_page.extraction_formats:
+    type: "array<string>"
+    default: ["markdown"]
+    description: "Content formats to return, one or both of `markdown` and `html`."
+  --country:
+    type: "string"
+    enum_sample: ["AR", "AU", "AT", "BE", "BR", "CA", "CL", "DK", "FI", "FR", "DE", "HK", "IN", "ID", "IT"] # total 36 values
+    description: "The country code that determines the geographical focus of the web results."
+  --language:
+    type: "string"
+    default: "EN"
+    enum_sample: ["AR", "EU", "BN", "BG", "CA", "ZH-HANS", "ZH-HANT", "HR", "CS", "DA", "NL", "EN", "EN-GB", "ET", "FI"] # total 51 values
+    description: "The language of the web results that will be returned (BCP 47 format)."
+  --boost_domains:
+    type: "array<string>"
+    description: "A list of domains to boost in search ranking. Matching results from these domains receive a fixed relative ranking boost, but this is not a filter. If the boosted domains do not have matching results, results from other domains can still appear. Supports up to 500 domains. Combining with `exclude_domains` is valid. ..."
+  --strict_operators:
+    type: "boolean"
+    default: false
+    description: "Enforce search operators such as quoted phrases and `site:` exactly. By default, when a query's operators match no pages, the search relaxes them and returns the closest matches."
+  --crawl_timeout:
+    type: "integer"
+    default: 10
+    minimum: 1
+    maximum: 60
+    description: "Maximum time, in seconds, to wait when fetching full page content using `extraction_mode: \"full_page\"`. Must be between 1 and 60 seconds. Default is 10 seconds. Not valid when using `extraction_mode: \"highlights\"`."
+  --offset:
+    type: "integer"
+    default: 0
+    minimum: 0
+    maximum: 9
+    description: "Indicates the `offset` for pagination. The `offset` is calculated in multiples of `count`. For example, if `count = 5` and `offset = 1`, results 5–10 will be returned. Range `0 ≤ offset ≤ 9`."
+  --safesearch:
+    type: "string"
+    default: "moderate"
+    enum: ["off", "moderate", "strict"]
+    description: "Configures the safesearch filter for content moderation. This allows you to decide whether to return NSFW content or not."
