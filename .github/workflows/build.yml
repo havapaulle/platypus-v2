@@ -27,13 +27,13 @@ jobs:
             bin_name: platypus
             use_cross: true
             run_tests: false
-          - os: macos-14
+          - os: macos-15
             target: x86_64-apple-darwin
             artifact_name: platypus-macos-x86_64
             bin_name: platypus
             use_cross: false
             run_tests: false
-          - os: macos-14
+          - os: macos-15
             target: aarch64-apple-darwin
             artifact_name: platypus-macos-aarch64
             bin_name: platypus
